@@ -1,16 +1,14 @@
 {
- "generated": "2026-11-28T06:34:24Z",
+ "generated": "2026-11-29T07:20:49Z",
  "status": {
   "result": "partial",
-  "started": "2026-11-28T06:30:54Z",
-  "finished": "2026-11-28T06:34:24Z",
-  "requests": 38,
+  "started": "2026-11-29T06:29:02Z",
+  "finished": "2026-11-29T07:20:49Z",
+  "requests": 127,
   "schedule": {
    "ok": true,
    "events": 47,
-   "changed": [
-    "20261129-hamamatsu"
-   ],
+   "changed": [],
    "error": ""
   },
   "lineage": {
@@ -71,16 +69,19 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: unknown match type kept in Japanese: ＜参戦選手＞ リーグ戦出場全選手、朱里、壮麗亜美、浜辺纏、姫ゆりあ、ビー・プレストリー",
+    "schedule: accepted truncated read of https://wwr-stardom.com/news/news_goods/ (page complete, 44844 bytes)",
+    "schedule: accepted truncated read of https://wwr-stardom.com/news/news_match/ (page complete, 44483 bytes)",
+    "schedule: accepted truncated read of https://wwr-stardom.com/news/news_ppv/ (page complete, 45524 bytes)",
+    "schedule: accepted truncated read of https://wwr-stardom.com/news/news_ticket/ (page complete, 42163 bytes)",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
   },
   "league": {
-   "ok": false,
-   "updated": "2026-11-23",
+   "ok": true,
+   "updated": "2026-11-28",
    "source": "official",
-   "note": "Skipped: no league show finished since 2026-11-23; league unchanged."
+   "note": ""
   },
   "ppv": {
    "ok": true,
@@ -97,9 +98,7 @@
     }
    ],
    "unmatched": [],
-   "changed": [
-    "20261129-hamamatsu"
-   ],
+   "changed": [],
    "block": null,
    "note": "1 listed, 1 read, 0 already seen, 1 matched, 0 unmatched"
   },
@@ -164,7 +163,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-11-28T06:33:19Z",
+    "read": "2026-11-29T06:54:46Z",
     "list": "a5ee44df32943a57"
    }
   },
@@ -8094,7 +8093,7 @@
  "league": {
   "tag": {
    "2026": {
-    "updated": "2026-11-23",
+    "updated": "2026-11-28",
     "source": "official",
     "points": [
      {
@@ -8102,7 +8101,7 @@
        "Suzu Suzuki",
        "Rina Yamashita"
       ],
-      "pts": 9
+      "pts": 11
      },
      {
       "team": [
@@ -8137,14 +8136,14 @@
        "Dark Silueta",
        "Valkyria"
       ],
-      "pts": 7
+      "pts": 9
      },
      {
       "team": [
        "Konami",
        "Rina"
       ],
-      "pts": 7
+      "pts": 9
      },
      {
       "team": [
@@ -8158,7 +8157,7 @@
        "Saya Iida",
        "Utami Hayashishita"
       ],
-      "pts": 9
+      "pts": 11
      },
      {
       "team": [
@@ -8186,7 +8185,7 @@
        "Maika",
        "Hanako"
       ],
-      "pts": 9
+      "pts": 11
      },
      {
       "team": [
@@ -8200,7 +8199,7 @@
        "Mei Seira",
        "Ema Maishima"
       ],
-      "pts": 4
+      "pts": 6
      },
      {
       "team": [
@@ -8221,7 +8220,7 @@
        "Momo Watanabe",
        "Saya Kamitani"
       ],
-      "pts": 10
+      "pts": 12
      }
     ]
    }
