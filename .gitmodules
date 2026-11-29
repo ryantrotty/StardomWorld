@@ -1,0 +1,3 @@
+[submodule "branding-private"]
+	path = branding-private
+	url = https://github.com/ryantrotty/stardom-branding-private.git
