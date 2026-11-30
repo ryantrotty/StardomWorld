@@ -1,53 +1,55 @@
 {
- "generated": "2026-11-29T07:20:49Z",
+ "generated": "2026-11-30T07:14:44Z",
  "status": {
   "result": "partial",
-  "started": "2026-11-29T06:29:02Z",
-  "finished": "2026-11-29T07:20:49Z",
-  "requests": 127,
+  "started": "2026-11-30T06:29:00Z",
+  "finished": "2026-11-30T07:14:44Z",
+  "requests": 167,
   "schedule": {
    "ok": true,
    "events": 47,
-   "changed": [],
+   "changed": [
+    "20261129-hamamatsu"
+   ],
    "error": ""
   },
   "lineage": {
    "ok": false,
    "titles": {
     "world": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 22 (Suzu Suzuki) and all 3 defences confirmed against the Japanese official page."
     },
     "wonder": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 26 (Hanan) and all 5 defences confirmed against the Japanese official page."
     },
     "future": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 14 (Ranna Yagami) and all 11 defences confirmed against the Japanese official page."
     },
     "artist": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 37 (Thekla, Julia Hart, Skye Blue) and all 2 defences confirmed against the Japanese official page."
     },
     "goddess": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 37 (AZM, Miyu Amasaki) and all 3 defences confirmed against the Japanese official page."
     },
     "highspeed": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 28 (Yuna Mizumori) and all 6 defences confirmed against the Japanese official page."
     },
     "newblood": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 6 (Kikyo Furusawa, Rian) and all 0 defences confirmed against the Japanese official page."
     },
     "kawaii": {
      "read": false,
@@ -69,17 +71,30 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: accepted truncated read of https://wwr-stardom.com/news/news_goods/ (page complete, 44844 bytes)",
+    "schedule: accepted truncated read of https://wwr-stardom.com/news/news_event/ (page complete, 44264 bytes)",
     "schedule: accepted truncated read of https://wwr-stardom.com/news/news_match/ (page complete, 44483 bytes)",
-    "schedule: accepted truncated read of https://wwr-stardom.com/news/news_ppv/ (page complete, 45524 bytes)",
-    "schedule: accepted truncated read of https://wwr-stardom.com/news/news_ticket/ (page complete, 42163 bytes)",
+    "schedule: accepted truncated read of https://wwr-stardom.com/schedule/20261205_himeji/ (page complete, 50041 bytes)",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261205_himeji/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261206_kobe/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261213_fuji/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261219_utsunomiya/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261130_spark/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261203_battleclubpro/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261204_ryukyu/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261205_roh/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261206_aew/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261207_judo/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261213_fuji/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261226_akihabara_event/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261227_akihabara_event_day2/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/?ym=202612",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
   },
   "league": {
    "ok": true,
-   "updated": "2026-11-28",
+   "updated": "2026-11-29",
    "source": "official",
    "note": ""
   },
@@ -94,11 +109,14 @@
     {
      "id": "i10418",
      "event": "20261129-hamamatsu",
-     "by": "date"
+     "by": "date",
+     "note": "buy on page"
     }
    ],
    "unmatched": [],
-   "changed": [],
+   "changed": [
+    "20261129-hamamatsu"
+   ],
    "block": null,
    "note": "1 listed, 1 read, 0 already seen, 1 matched, 0 unmatched"
   },
@@ -163,7 +181,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-11-29T06:54:46Z",
+    "read": "2026-11-30T06:51:10Z",
     "list": "a5ee44df32943a57"
    }
   },
@@ -1632,7 +1650,8 @@
      "sale_start": "2026-11-25T12:00:00+09:00",
      "sale_end": "2026-12-16T19:00:00+09:00",
      "replay_end": "2026-12-16T23:59:00+09:00",
-     "watch_url": null
+     "watch_url": null,
+     "buy": "page"
     }
    },
    {
@@ -8093,7 +8112,7 @@
  "league": {
   "tag": {
    "2026": {
-    "updated": "2026-11-28",
+    "updated": "2026-11-29",
     "source": "official",
     "points": [
      {
