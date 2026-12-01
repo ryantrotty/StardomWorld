@@ -2654,6 +2654,8 @@ class MainActivity : Activity() {
         val q = u.encodedQuery ?: return false
         if (Regex("(^|&)tv(b|real)=").containsMatchIn(q)) return false
         if (Regex("(^|&)tv(teams|team|top|wr|ch|scope)=").containsMatchIn(q)) return true
+        // 3.2.0: Ask StarScope (your build): drawn by assets/askscope.js on the empty page.
+        if (askOn() && Regex("(^|&)tvask=").containsMatchIn(q)) return true
         // My Favorites and Recently Watched (2.72.0): only builds with the private sheet, where the viewing history
         // comes from the sheet. Public builds read it from the site's My page, so they keep the real page.
         val sheet = BuildConfig.VIDEO_INDEX_URL.isNotEmpty() && BuildConfig.VIDEO_INDEX_KEY.isNotEmpty()
@@ -2698,6 +2700,8 @@ class MainActivity : Activity() {
     private fun sheetOn(): Boolean = BuildConfig.VIDEO_INDEX_URL.isNotEmpty() && BuildConfig.VIDEO_INDEX_KEY.isNotEmpty()
     private fun scopeLogOn(): Boolean = BuildConfig.VIDEO_INDEX_DRYRUN && sheetOn()
     private fun scopeReadOn(): Boolean = sheetOn() || scopeFilePublic()
+    // 3.2.0: Ask StarScope, your build only (it asks Gemini through the sheet's script, where the key is kept).
+    private fun askOn(): Boolean = scopeLogOn()
 
     private val scopeListLock = Any()   // 2.121.3: the StarScope list file (scopeListLoad / scopeListSave)
 
@@ -3655,6 +3659,31 @@ class MainActivity : Activity() {
         if (::webView.isInitialized) metrics.resume(webView.url)
     }
 
+    // Ask StarScope's voice input (3.2.0). The system's speech screen (Google's on Google TV) listens and gives back
+    // what it heard; nothing to hold down on the remote. Its answer goes to the page's window.__tvAskHeard.
+    private val ASK_VOICE_REQ = 4207
+    private fun askHeard(text: String?, error: String?) {
+        val js = "window.__tvAskHeard && window.__tvAskHeard(" + (if (text == null) "null" else org.json.JSONObject.quote(text)) + "," + (if (error == null) "null" else org.json.JSONObject.quote(error)) + ")"
+        try { webView.evaluateJavascript(js, null) } catch (_: Exception) {}
+    }
+    fun startAskVoice(lang: String) {
+        val i = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, if (lang == "ja") "ja-JP" else "en-US")
+            .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, if (lang == "ja") "StarScopeに質問" else "Ask StarScope")
+            .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+        try { startActivityForResult(i, ASK_VOICE_REQ) }
+        catch (_: android.content.ActivityNotFoundException) { askHeard(null, "no voice input on this TV") }
+        catch (e: Exception) { askHeard(null, e.message ?: e.javaClass.simpleName) }
+    }
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != ASK_VOICE_REQ) return
+        val heard = data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
+        if (resultCode == RESULT_OK && !heard.isNullOrEmpty()) askHeard(heard, null)
+        else askHeard(null, if (resultCode == RESULT_CANCELED) "cancelled" else "nothing heard")
+    }
+
     override fun onPause() {
         metrics.pause()
         super.onPause()
@@ -4096,6 +4125,24 @@ class MainActivity : Activity() {
         @android.webkit.JavascriptInterface
         fun indexSync(reqId: String, payload: String) =
             sheetCall(reqId, payload, setOf("vi_lib", "vi_get", "vi_save", "vi_propose", "vi_thumbs", "vi_translate", "vi_show_venue"), "__tvIndexReply")
+
+        // Ask StarScope (3.2.0, your build; assets/askscope.js). askOn: whether the menu shows it. askSync: the question to
+        // the sheet's script (vi_ask), which asks Gemini for a query; replies to __tvAskReply. askVoice: the TV's own voice
+        // input (the system's speech screen, so the app needs no microphone permission); what was heard goes to
+        // window.__tvAskHeard(text, error).
+        @android.webkit.JavascriptInterface
+        fun askOn(): Boolean = this@MainActivity.askOn()
+
+        @android.webkit.JavascriptInterface
+        fun askSync(reqId: String, payload: String) {
+            if (!this@MainActivity.askOn()) { pageReply("__tvAskReply", reqId, "{\"ok\":false,\"error\":\"not in this build\"}"); return }
+            sheetCall(reqId, payload, setOf("vi_ask"), "__tvAskReply")
+        }
+
+        @android.webkit.JavascriptInterface
+        fun askVoice(lang: String) {
+            this@MainActivity.runOnUiThread { this@MainActivity.startAskVoice(lang) }
+        }
 
         // StarScope video cards (private builds, assets/starcards.js): one list from the sheet, replies to __tvStarCardsReply.
         @android.webkit.JavascriptInterface
@@ -6831,6 +6878,9 @@ class MainActivity : Activity() {
             h += '<div class="tv-sm-item tv-sm-search notranslate" translate="no" data-search="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9aa6b4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="tv-sm-formhost"></span><span class="tv-sm-mic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4DA3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span></div>';
             h += '<div class="tv-sm-list"><div class="tv-sm-logorow"><div class="tv-sm-grp tv-sm-homegrp notranslate" translate="no"><a class="tv-sm-item tv-sm-home notranslate" translate="no" tabindex="0" ' + (shelfMode() ? 'data-shelf="home"' : 'data-go="/" data-homegrp="1"') + ' href="' + BASE + '/" aria-label="Home"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>' + (logo ? '<img src="' + esc(logo) + '" alt="">' : '') + chev() + '</a><div class="tv-sm-subs">' + (shelfMode() ? [] : homeList()).map(function(r) { return '<a class="tv-sm-item tv-sm-sub" tabindex="0" data-go="' + esc(r[1]) + '" href="' + esc(absUrl(r[1])) + '">' + esc(isJa() && r[2] ? r[2] : r[0]) + '</a>'; }).join('') + '</div></div></div>';
             // A to Z by English name; the account (or Log in) is last, set apart by a divider.
+            // 3.2.0: Ask StarScope (your build): one press opens its page, which starts listening.
+            var askOk = false; try { askOk = !!(window.AndroidHost && AndroidHost.askOn && AndroidHost.askOn()); } catch (e) {}
+            if (askOk) h += '<div class="tv-sm-grp notranslate" translate="no"><a class="tv-sm-item tv-sm-ask" tabindex="0" data-go="/mypage?tvask=1" href="' + BASE + '/mypage?tvask=1"><span class="tv-sm-acl"><svg width="26" height="26" viewBox="0 -13 60 60" aria-hidden="true"><g transform="rotate(-32 24 20)"><rect x="9" y="15" width="24" height="10" rx="1.5" fill="#ffffff"/><rect x="3" y="17.5" width="6" height="5" rx="1" fill="#ffffff"/><path d="M33 12.5H40V27.5H33Z" fill="#ffffff"/><ellipse cx="40" cy="20" rx="4.5" ry="8.5" fill="#0B1118" stroke="#ffffff" stroke-width="1.4"/></g><path fill="#F4C242" d="M50.5 -13Q50.5 -4.5 59 -4.5Q50.5 -4.5 50.5 4Q50.5 -4.5 42 -4.5Q50.5 -4.5 50.5 -13Z"/><path d="M23 25L14 45M25 25L34 45M24 25V44" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span>' + esc(T('Ask StarScope', 'StarScopeに質問')) + '</span></span></a></div>';
             h += group(T('Championships', '王座'), CHAMPS, 'champs');
             var facRows = factionRows();
             if (facRows.length) h += group(T('Factions', 'ユニット'), facRows, 'factions');
@@ -12060,6 +12110,8 @@ class MainActivity : Activity() {
         // StarScope card check (2.83.0, assets/cardcheck.js): its own page, /mypage?tvscope=check&set=<id>. After
         // videoindex.js, whose reader it uses on the match pages it fetches.
         if (scopeLogOn()) view.evaluateJavascript(assetText("cardcheck.js"), null)
+        // Ask StarScope (3.2.0, assets/askscope.js): its own page, /mypage?tvask=1 (&q= once a question has been asked).
+        if (askOn() && pPath == "/mypage" && Regex("(^|&)tvask=").containsMatchIn(pQuery)) view.evaluateJavascript(assetText("askscope.js"), null)
         view.evaluateJavascript(assetText("baricons.js"), null)
         view.evaluateJavascript(playerBarJs, null)
         view.evaluateJavascript(hideBodySearchJs, null)

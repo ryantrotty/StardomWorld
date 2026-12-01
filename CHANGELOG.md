@@ -2,6 +2,18 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.2.0
+
+Ask StarScope (your build): ask a question out loud and get the answer from the index.
+- **Menu entry "Ask StarScope"** (telescope icon) right under the search box. One press opens its page (`/mypage?tvask=1`, app-drawn) and starts listening with the TV's own voice input (the system speech screen, so nothing to hold down and no microphone permission). Also: Ask again, Type instead, and four example questions.
+- **How it answers:** what was heard goes to the sheet's script (new `vi_ask` action), where Gemini (no Google Search) only turns it into a query: what to count or list and for whom, with misheard names matched to the sheet's wrestler names. The TV then works the answer out from its own StarScope list and the title histories, so every number is the index's. Nothing is asked of the video site. If Gemini can't be reached, a small phrase reader on the TV has a go.
+- **Questions it knows:** most title reigns ("most decorated" = total reigns; a tag or trios reign counts for each champion), one wrestler's reigns, most frequent partners (tag team = 2 v 2 matches only; team = on the same side in any match), most frequent opponents, head to head, together, a wrestler, most matches (optionally a year), shows or matches in a place, matches with another promotion (AEW, ROH…), title matches, and tournament matches.
+- **Answers:** a one-line answer and a note on what was counted, then a ranked list (links to wrestler pages and to pair or rivalry results) or the first 8 StarScope match cards with "See all with filters ▸" (the usual results page with its filter bar). Shows in a place list the shows and open the Shows page filtered to those venues.
+- **Back** from any link shows the same answer again without listening again (the question is kept in the address, `&q=`).
+- **Debug block** at the bottom stays on screen: what was heard, the query, Gemini model or phrase reader, how each name was matched, venues matched, result counts and time.
+- New results pages (from Ask StarScope's links): `tvscope=p` (two wrestlers on the same side in any match), `tvscope=q` (show, series or title text, such as AEW), `tvscope=pl` (venues); the Shows page takes `spl` and `svid` (a place and its venue ids).
+- **Sheet script:** redeploy it for `vi_ask`. It uses the existing `GEMINI_API_KEY`; `GEMINI_ASK_MODEL` in the script properties can pick a model (default gemini-2.5-flash-lite, then gemini-2.5-flash).
+
 ## 3.1.1
 
 - **No focus glow on Google TV either:** the soft blurred glow around the gold focus ring, dropped on Fire TV in 3.1.0, is now gone on every TV. The ring, its lift and the hero's solid ring stay (docs/DESIGN.md, Focus looks).
