@@ -2,6 +2,16 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.2.2
+
+Ask StarScope: Gemini fixed, and more questions.
+- **Gemini answered nothing (sheet script):** Gemini refused the question format because one of its choices was blank ("mode … cannot be empty"), so every question fell back to the phrase reader. Fixed in `scripts/video_index_log.gs`; **redeploy the script** (new version of the existing deployment).
+- **New questions:** who holds a title now (one title, or every title); a wrestler's first (or latest) logged match, with that match's card; top rated matches (the Top Rated list's Cagematch ratings), optionally for a year or a wrestler, each opening its video; a wrestler's title matches ("how many title matches did Hazuki have").
+- **Names by sound:** when spelling doesn't match, names are also matched by how they sound (c and ck as k, no h, no vowels), so "Mackie ito" finds Maki Itoh even without Gemini.
+- **Phrase reader:** "matches in 2024" is a year, not a place; it also knows the new questions above.
+- **English show names** in answers (shows in a place, first match), the same as the StarScope cards and Shows page.
+- A ranked row with nothing to open (a top rated match with no video yet) is shown dimmed and isn't focusable.
+
 ## 3.2.1
 
 Ask StarScope fixes, after the first try on the TV.

@@ -26,6 +26,14 @@
     if (ja) return m[1] + '年' + (+m[2]) + '月' + (+m[3]) + '日';
     return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1];
   }
+  // English show names, the same way the StarScope cards and Shows page name them (assets/shownames.js).
+  function showEn(v) {
+    var n = v.ss ? (v.ss.ne || v.ss.n) : (v.she || v.sh), raw = v.ss ? v.ss.n : v.sh;
+    if (ja) return raw || n || '';
+    if ((v.ss ? v.ss.ne : v.she)) return n;
+    try { if (window.__tvShowName) return window.__tvShowName.en(String(raw || ''), v.d, true) || raw; } catch (e) {}
+    return raw || '';
+  }
   function u(base, params) { return base + Object.keys(params).filter(function(k) { return params[k] != null && params[k] !== ''; }).map(function(k) { return '&' + k + '=' + encodeURIComponent(params[k]); }).join(''); }
 
   var TEL = '<svg width="40" height="40" viewBox="0 -13 60 60" aria-hidden="true"><g transform="rotate(-32 24 20)"><rect x="9" y="15" width="24" height="10" rx="1.5" fill="#FFFFFF"/><rect x="3" y="17.5" width="6" height="5" rx="1" fill="#FFFFFF"/><path d="M33 12.5H40V27.5H33Z" fill="#FFFFFF"/><ellipse cx="40" cy="20" rx="4.5" ry="8.5" fill="#0B1118" stroke="#FFFFFF" stroke-width="1.4"/></g><path fill="#F4C242" d="M50.5 -13Q50.5 -4.5 59 -4.5Q50.5 -4.5 50.5 4Q50.5 -4.5 42 -4.5Q50.5 -4.5 50.5 -13Z"/><path d="M23 25L14 45M25 25L34 45M24 25V44" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
@@ -106,7 +114,13 @@
       s += Math.min(n, 400) / 40000;   // a tie goes to the busier wrestler
       if (s > bs) { bs = s; best = main; }
     });
-    return bs >= 0.62 ? best : null;
+    if (bs >= 0.62) return best;
+    // 3.2.2: then by sound, for names speech gets wrong ("Mackie ito" for Maki Itoh): c and ck as k, no h, no doubled
+    // letters, no vowels; the busier wrestler wins.
+    function phon(t) { return String(t).replace(/ck/g, 'k').replace(/c/g, 'k').replace(/h/g, '').replace(/(.)\1+/g, '$1').replace(/[aeiouy]/g, ''); }
+    var pk = phon(k), pb = null, pn = -1;
+    if (pk.length >= 3) Object.keys(I.alias).forEach(function(al) { var main = I.alias[al], n = (I.people[main] || {}).n || 0; if (/^[a-z]+$/.test(al) && phon(al) === pk && n > pn) { pn = n; pb = main; } });
+    return pb;
   }
 
   // ---- title histories (the lineage files, as the wrestler pages read them)
@@ -192,6 +206,55 @@
         : T(rows[0].name + ' has the most ' + what + 'title reigns: ' + rows[0].n, rows[0].name + 'が' + what + '最多' + rows[0].n + '回の戴冠');
       R.sub = T('Total reigns across ' + (tk ? 'that title\'s' : 'every') + ' title history; a tag or trios reign counts for each champion.', 'タッグ・トリオの戴冠はそれぞれの選手に数えます。');
       R.rows = rows.map(function(r) { return { name: r.name, detail: byText(r.by), n: r.n, unit: T(r.n === 1 ? 'reign' : 'reigns', '回'), href: '/mypage?tvwr=' + encodeURIComponent(r.name) }; });
+      return R;
+    }
+    if (intent === 'current_champion') {   // 3.2.2: the reign with no end in each title history
+      var now = [];
+      lineages().forEach(function(L) {
+        if (tk && L.id !== tk) return;
+        var cur = (L.reigns || []).filter(function(r) { return !r.end; }).slice(-1)[0];
+        if (cur) now.push({ L: L, r: cur });
+      });
+      if (!now.length) return { say: tk ? T('No current champion on record for that title', 'その王座の現王者は記録にありません') : T('No current champions on record', '現王者の記録がありません'), notes: R.notes };
+      var one = now.length === 1 ? now[0] : null;
+      R.say = one ? T(one.r.champ + ' is the current ' + beltName(one.L) + ' champion', one.r.champ + 'が現' + beltName(one.L) + '王者') : T('Current champions', '現王者');
+      if (one) R.sub = T('Since ' + dateText(one.r.won) + (one.r.defCount != null || one.r.defences ? ' · ' + (one.r.defCount != null ? one.r.defCount : (one.r.defences || []).length) + ' defences' : ''), dateText(one.r.won) + 'から');
+      R.rows = now.map(function(x) {
+        var names = String(x.r.champ).split(/\s*(?:&|,|\/)\s*/), k = resolve(names[0]);
+        return { name: beltName(x.L), detail: x.r.champ + ' · ' + T('since ', '') + dateText(x.r.won) + T('', 'から'), n: '', unit: '', href: names.length === 1 && k ? wrHref(k) : '/mypage?tvch=' + encodeURIComponent(x.L.id) };
+      });
+      return R;
+    }
+    if (intent === 'first_match') {   // 3.2.2: her first logged match (or latest, n = -1)
+      var e0 = needName(a, q.a); if (e0) return e0;
+      var hers = I.matches.filter(function(m) { return sideOf(m, a) >= 0 && m.d.length === 10; }).sort(function(x, z) { return String(x.d).localeCompare(String(z.d)) || ((+x.v.n || 0) - (+z.v.n || 0)); });
+      if (!hers.length) return { say: T('No matches found for ' + nameOf(a), nameOf(a) + 'の試合が見つかりません'), notes: R.notes };
+      var latest = +q.n < 0, pick = latest ? hers[hers.length - 1] : hers[0];
+      R.say = latest ? T(nameOf(a) + '\'s latest match in StarScope: ' + dateText(pick.d), nameOf(a) + 'の最新の試合：' + dateText(pick.d)) : T(nameOf(a) + '\'s first match in StarScope: ' + dateText(pick.d), nameOf(a) + 'の最初の試合：' + dateText(pick.d));
+      var shn = showEn(pick.v);
+      R.sub = [shn, ja ? (pick.v.vnj || pick.v.vn) : pick.v.vn].filter(Boolean).join(' · ') + T(' (the earliest match logged; Stardom World doesn\'t have every show).', '（記録上の最初の試合）');
+      R.cards = [{ id: pick.id, v: pick.v }];
+      R.rows = [{ name: T('Open ' + nameOf(a) + '\'s page', nameOf(a) + 'のページを開く'), detail: '', n: '', unit: '', href: wrHref(a) }];
+      return R;
+    }
+    if (intent === 'top_rated') {   // 3.2.2: the Top Rated list (Cagematch ratings, top_matches.json), matched to its video in the index
+      var TM = (parse(H.topMatchesJson ? H.topMatchesJson() : '') || {}).matches || [];
+      if (q.a) { var e6 = needName(a, q.a); if (e6) return e6; }
+      var picks = TM.filter(function(m) {
+        if (y && String(m.d).slice(0, 4) !== y) return false;
+        if (a && !(m.s || []).some(function(sd) { return sd.some(function(nm) { return resolve(nm) === a; }); })) return false;
+        return true;
+      }).sort(function(x, z) { return (z.r || 0) - (x.r || 0); }).slice(0, n);
+      if (!picks.length) return { say: T('No top rated matches' + (y ? ' in ' + y : '') + (a ? ' with ' + nameOf(a) : ''), '該当する高評価の試合はありません'), sub: T('The Top Rated list holds Cagematch 8.50+ matches with 25+ votes.', 'Top RatedはCagematch 8.50以上・25票以上の試合です。'), notes: R.notes };
+      function videoOf(m) {
+        if (m.u) { var mm = /\/contents\/(\d+)/.exec(m.u); if (mm) return '/contents/' + mm[1]; }
+        var ks = (m.s || []).map(function(sd) { return resolve(sd[0]); });
+        var hit = I.matches.filter(function(x) { return x.d === m.d && ks.every(function(k) { return k && sideOf(x, k) >= 0; }) && (ks.length < 2 || sideOf(x, ks[0]) !== sideOf(x, ks[1])); })[0];
+        return hit ? '/contents/' + hit.id : '';
+      }
+      R.say = T('Top rated matches' + (y ? ' of ' + y : '') + (a ? ' with ' + nameOf(a) : ''), (y ? y + '年の' : '') + (a ? nameOf(a) + 'の' : '') + '高評価の試合');
+      R.sub = T('Cagematch ratings, from the Top Rated list.', 'CagematchのTop Ratedリストから。');
+      R.rows = picks.map(function(m) { return { name: (m.s || []).map(function(sd) { return sd.join(' & '); }).join(' vs '), detail: dateText(m.d) + (m.v ? ' · ' + m.v + T(' votes', '票') : ''), n: '★ ' + Number(m.r).toFixed(2), unit: '', href: videoOf(m) }; });
       return R;
     }
     if (intent === 'reigns_of') {
@@ -285,7 +348,7 @@
       atPlace.forEach(function(m) {
         var v = m.v, sid = String(v.ss && v.vs ? v.vs : (v.sid || ''));
         if (!sid || /^(collection|extra)$/.test(String(v.sr || ''))) return;
-        var s = shows[sid] || (shows[sid] = { sid: sid, d: m.d, name: (v.ss ? (v.ss.ne || v.ss.n) : (v.she || v.sh)) || '', venue: (ja ? (v.vnj || v.vn) : v.vn) || '', first: null, n: 0 });
+        var s = shows[sid] || (shows[sid] = { sid: sid, d: m.d, name: showEn(v), venue: (ja ? (v.vnj || v.vn) : v.vn) || '', first: null, n: 0 });
         s.n++;
         if (!s.first || (+v.n || 99) < (+s.first.n || 99)) s.first = v, s.firstId = m.id;
       });
@@ -307,11 +370,13 @@
       return R;
     }
     if (intent === 'title_matches') {
-      if (!tk) return { say: T('Which title?', 'どの王座ですか？'), notes: R.notes };
-      var th = I.matches.filter(function(m) { return inYear(m, y) && ((m.v.x || {}).tv || []).indexOf(tk) >= 0; }), Lt = lineages().filter(function(L) { return L.id === tk; })[0];
-      R.say = T(th.length + ' ' + (Lt ? beltName(Lt) : tk) + ' title matches', (Lt ? beltName(Lt) : tk) + 'の王座戦は' + th.length + '試合');
+      if (q.a) { var e7 = needName(a, q.a); if (e7) return e7; }
+      if (!tk && !a) return { say: T('Which title?', 'どの王座ですか？'), notes: R.notes };
+      var th = I.matches.filter(function(m) { var tv = (m.v.x || {}).tv || []; return inYear(m, y) && (tk ? tv.indexOf(tk) >= 0 : tv.length > 0) && (!a || sideOf(m, a) >= 0); }), Lt = lineages().filter(function(L) { return L.id === tk; })[0];
+      var tn = tk ? (Lt ? beltName(Lt) : tk) + ' ' : '';
+      R.say = a ? T(nameOf(a) + ' has had ' + th.length + ' ' + tn + 'title matches', nameOf(a) + 'の' + tn + '王座戦は' + th.length + '試合') : T(th.length + ' ' + tn + 'title matches', tn + '王座戦は' + th.length + '試合');
       R.cards = cardsOf(th);
-      R.all = u('/mypage?tvscope=ti', { a: tk });
+      if (!a) R.all = u('/mypage?tvscope=ti', { a: tk });
       return R;
     }
     if (intent === 'competition') {
@@ -332,13 +397,18 @@
     var t = String(text || '').trim(), l = t.toLowerCase(), m;
     if (/decorated|most (title )?reigns|most championships|most titles|最も多く王座|最多戴冠/.test(l)) return { intent: 'top_champions', title: titleKey(l) };
     if ((m = /how many (?:title )?reigns (?:has|does) (.+?)(?: had| have)?\??$/.exec(l))) return { intent: 'reigns_of', a: m[1] };
+    var yr = (/\b(19|20)\d\d\b/.exec(l) || [''])[0];
+    if (/(current|reigning|who holds|who has the)/.test(l) && /champ|title|belt/.test(l)) return { intent: 'current_champion', title: titleKey(l) };
+    if ((m = /(?:when was |what was )?(.+?)(?:'s|s)? (first|debut|latest|last|most recent) match/.exec(l))) return { intent: 'first_match', a: m[1].replace(/^(when was|what was|show me|show)\s+/, ''), n: /latest|last|recent/.test(m[2]) ? -1 : 0 };
+    if (/top rated|best rated|highest rated|best matches|top matches/.test(l)) return { intent: 'top_rated', year: yr };
+    if ((m = /how many (?:(\w+) )?title matches (?:did|has|does) (.+?)(?: have| had)?\??$/.exec(l))) return { intent: 'title_matches', title: titleKey(m[1] || ''), a: m[2] };
     if ((m = /(?:who|which).*(?:has|have) (.+?) (?:teamed|tagged) with (?:the )?most/.exec(l))) return { intent: 'top_partners', a: m[1], mode: /tag/.test(l) ? 'tag' : 'team' };
     if (/(teamed|tag team|tagged|partners?|タッグ|組んだ)/.test(l) && /most|最も|最多/.test(l)) return { intent: 'top_partners', mode: /tag ?team|タッグ/.test(l) ? 'tag' : 'team' };
     if ((m = /(.+?) (?:vs\.?|versus|against) (.+?)\??$/.exec(l))) return { intent: 'head_to_head', a: m[1].replace(/^(show me |show |matches |all )+/, ''), b: m[2] };
     var PROMO = /\b(aew|roh|cmll|njpw|new japan|wave|sendai girls|sendai|swa|tjpw|ice ?ribbon|marigold)\b/.exec(l);
     if (PROMO) return { intent: 'matches_promotion', promotion: PROMO[1].toUpperCase().replace('NEW JAPAN', 'NJPW') };
     if ((m = /shows? (?:from|in|at|held in) (.+?)\??$/.exec(l))) return { intent: 'shows_place', place: m[1].replace(/\b\w/g, function(c) { return c.toUpperCase(); }) };
-    if ((m = /matches? (?:from|in|at|held in) (.+?)\??$/.exec(l))) return { intent: 'matches_place', place: m[1].replace(/\b\w/g, function(c) { return c.toUpperCase(); }) };
+    if ((m = /matches? (?:from|in|at|held in) (.+?)\??$/.exec(l)) && !/^(19|20)\d\d$/.test(m[1].trim())) return { intent: 'matches_place', place: m[1].replace(/\b\w/g, function(c) { return c.toUpperCase(); }) };
     if (/5 ?star|grand prix/.test(l)) return { intent: 'competition', comp: 'stargp', year: (/\b(20\d\d)\b/.exec(l) || [])[1] || '' };
     if (/cinderella/.test(l)) return { intent: 'competition', comp: 'cinderella', year: (/\b(20\d\d)\b/.exec(l) || [])[1] || '' };
     if (/tag league/.test(l)) return { intent: 'competition', comp: 'tagleague', year: (/\b(20\d\d)\b/.exec(l) || [])[1] || '' };
@@ -390,7 +460,7 @@
       if (r.sub) h += '<div class="sub">' + esc(r.sub) + '</div>';
       if (r.rows && r.rows.length) h += '<div class="rows">' + r.rows.map(function(x, i) {
         var rank = r.rows.length > 1 ? '<span class="rk">' + (i + 1) + '</span>' : '';
-        return '<a class="rw" data-f="1" data-k="r' + i + '" href="' + esc(x.href) + '">' + rank + '<span class="rn"><div>' + esc(x.name) + '</div>' + (x.detail ? '<div class="rd">' + esc(x.detail) + '</div>' : '') + '</span>' + (x.n !== '' ? '<span class="rc">' + esc(x.n) + ' ' + esc(x.unit) + '</span>' : '') + '</a>';
+        return (x.href ? '<a class="rw" data-f="1" data-k="r' + i + '" href="' + esc(x.href) + '">' : '<a class="rw" style="opacity:.75">') + rank + '<span class="rn"><div>' + esc(x.name) + '</div>' + (x.detail ? '<div class="rd">' + esc(x.detail) + '</div>' : '') + '</span>' + (x.n !== '' ? '<span class="rc">' + esc(x.n) + ' ' + esc(x.unit) + '</span>' : '') + '</a>';
       }).join('') + '</div>';
       if (r.cards && r.cards.length) {
         var C = window.__tvStarCard;

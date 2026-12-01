@@ -1441,7 +1441,7 @@ function viSaveMany(b) {
 // numbers are the index's, never the model's. Wrestler names the sheet knows are sent with the question so a misheard
 // name comes back spelled the way the index has it. A place also gets the venue ids it matches (country, prefecture,
 // city, area or name), since the TV's list carries only each show's venue id.
-var ASK_INTENTS = ['top_champions', 'reigns_of', 'top_partners', 'top_opponents', 'head_to_head', 'together', 'wrestler',
+var ASK_INTENTS = ['top_champions', 'reigns_of', 'current_champion', 'first_match', 'top_rated', 'top_partners', 'top_opponents', 'head_to_head', 'together', 'wrestler',
   'most_matches', 'shows_place', 'matches_place', 'matches_promotion', 'title_matches', 'competition', 'unknown'];
 var ASK_TITLES = 'world (World of Stardom, red belt), wonder (Wonder of Stardom, white belt), goddess (Goddess of Stardom tag), artist (Artist of Stardom trios), highspeed (High Speed), future (Future of Stardom), newblood (NEW BLOOD Tag), iwgp (IWGP Women\'s), strong (STRONG Women\'s), kawaii (Kawaii)';
 function askNames_() {
@@ -1481,6 +1481,9 @@ function viAsk(b) {
     'Intents:',
     '- top_champions: who has the most title reigns overall, or for one title (title). "Most decorated" means most total reigns.',
     '- reigns_of: how many reigns wrestler a has had (optionally one title).',
+    '- current_champion: who holds a title now (title; "" for every title).',
+    '- first_match: wrestler a\'s first (debut) match in STARDOM; set n to -1 for her latest match instead.',
+    '- top_rated: the best rated matches (optionally a year, optionally with wrestler a).',
     '- top_partners: pairs who teamed most. mode "tag" = only straight 2 v 2 tag matches (tag team, tag partners); mode "team" = on the same side in any match (teamed, teammates, side by side). With a: wrestler a\'s most frequent partners.',
     '- top_opponents: wrestler a\'s most frequent opponents (rivals).',
     '- head_to_head: matches between wrestler a and wrestler b on opposite sides.',
@@ -1490,16 +1493,16 @@ function viAsk(b) {
     '- shows_place: shows held in a place (place: a city, prefecture, country or venue).',
     '- matches_place: matches held in a place.',
     '- matches_promotion: matches involving another promotion or its shows (promotion: AEW, ROH, CMLL, NJPW, WAVE, Sendai Girls, SWA and so on).',
-    '- title_matches: matches for a title (title).',
+    '- title_matches: title matches (title; with a: only wrestler a\'s title matches, any title when title is "").',
     '- competition: matches of a tournament (comp: stargp = 5STAR Grand Prix, cinderella = Cinderella Tournament, tagleague = Goddesses of Stardom Tag League), optionally a year.',
     '- unknown: anything else.',
-    'Title ids: ' + ASK_TITLES + '. Use "" when not given. n is how many results to list (default 10).',
+    'Title ids: ' + ASK_TITLES + '. Leave out any field that is not given. n is how many results to list (default 10).',
     'Known wrestlers: ' + askNames_(),
     'Question: ' + q
   ].join('\n');
   var schema = { type: 'OBJECT', properties: {
     intent: { type: 'STRING', enum: ASK_INTENTS }, a: { type: 'STRING' }, b: { type: 'STRING' },
-    mode: { type: 'STRING', enum: ['tag', 'team', ''] }, title: { type: 'STRING' }, comp: { type: 'STRING' },
+    mode: { type: 'STRING', enum: ['tag', 'team'] }, title: { type: 'STRING' }, comp: { type: 'STRING' },
     place: { type: 'STRING' }, promotion: { type: 'STRING' }, year: { type: 'STRING' }, n: { type: 'INTEGER' }
   }, required: ['intent'] };
   var models = [props.getProperty('GEMINI_ASK_MODEL'), 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'].filter(function(m, k, all) { return m && all.indexOf(m) === k; }), last = '';
