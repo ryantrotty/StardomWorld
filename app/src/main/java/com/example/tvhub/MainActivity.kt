@@ -3659,29 +3659,102 @@ class MainActivity : Activity() {
         if (::webView.isInitialized) metrics.resume(webView.url)
     }
 
-    // Ask StarScope's voice input (3.2.0). The system's speech screen (Google's on Google TV) listens and gives back
-    // what it heard; nothing to hold down on the remote. Its answer goes to the page's window.__tvAskHeard.
+    // Ask StarScope's voice input (3.2.0; 3.2.1: listened to in the app). The speech recognizer runs inside the app (no
+    // screen of its own), so what is heard is typed out on the page as it comes (window.__tvAskVoice) and the final
+    // words go to window.__tvAskHeard. The microphone permission is your build's only (src/privatevoice) and is asked
+    // for once. With no recognizer on the TV, the system's speech screen is tried instead.
     private val ASK_VOICE_REQ = 4207
+    private val ASK_PERM_REQ = 4208
+    private var askRec: android.speech.SpeechRecognizer? = null
+    private var askPendingLang: String? = null
+    private fun askJs(js: String) { runOnUiThread { try { webView.evaluateJavascript(js, null) } catch (_: Exception) {} } }
     private fun askHeard(text: String?, error: String?) {
-        val js = "window.__tvAskHeard && window.__tvAskHeard(" + (if (text == null) "null" else org.json.JSONObject.quote(text)) + "," + (if (error == null) "null" else org.json.JSONObject.quote(error)) + ")"
-        try { webView.evaluateJavascript(js, null) } catch (_: Exception) {}
+        askJs("window.__tvAskHeard && window.__tvAskHeard(" + (if (text == null) "null" else org.json.JSONObject.quote(text)) + "," + (if (error == null) "null" else org.json.JSONObject.quote(error)) + ")")
     }
-    fun startAskVoice(lang: String) {
-        val i = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+    private fun askEvent(ev: String, detail: String) {
+        askJs("window.__tvAskVoice && window.__tvAskVoice(" + org.json.JSONObject.quote(ev) + "," + org.json.JSONObject.quote(detail) + ")")
+    }
+    private fun askErrName(e: Int): String = when (e) {
+        android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "network timeout"
+        android.speech.SpeechRecognizer.ERROR_NETWORK -> "network"
+        android.speech.SpeechRecognizer.ERROR_AUDIO -> "audio (no microphone input)"
+        android.speech.SpeechRecognizer.ERROR_SERVER -> "server"
+        android.speech.SpeechRecognizer.ERROR_CLIENT -> "client"
+        android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "no speech heard"
+        android.speech.SpeechRecognizer.ERROR_NO_MATCH -> "no match"
+        android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "recognizer busy"
+        android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "no microphone permission"
+        else -> "error $e"
+    }
+    private fun askIntent(lang: String): android.content.Intent =
+        android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, if (lang == "ja") "ja-JP" else "en-US")
             .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, if (lang == "ja") "StarScopeに質問" else "Ask StarScope")
             .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 3)
-        try { startActivityForResult(i, ASK_VOICE_REQ) }
-        catch (_: android.content.ActivityNotFoundException) { askHeard(null, "no voice input on this TV") }
-        catch (e: Exception) { askHeard(null, e.message ?: e.javaClass.simpleName) }
+            .putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+    fun stopAskVoice() {
+        try { askRec?.cancel(); askRec?.destroy() } catch (_: Exception) {}
+        askRec = null
+    }
+    fun startAskVoice(lang: String) {
+        stopAskVoice()
+        if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) {
+            askEvent("mode", "no in-app recognizer: system speech screen")
+            try { startActivityForResult(askIntent(lang), ASK_VOICE_REQ) }
+            catch (_: android.content.ActivityNotFoundException) { askHeard(null, "no voice input on this TV") }
+            catch (e: Exception) { askHeard(null, e.message ?: e.javaClass.simpleName) }
+            return
+        }
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            askPendingLang = lang
+            askEvent("perm", "asking for the microphone")
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), ASK_PERM_REQ)
+            return
+        }
+        val r = try { android.speech.SpeechRecognizer.createSpeechRecognizer(this) } catch (e: Exception) { askHeard(null, "recognizer: " + (e.message ?: e.javaClass.simpleName)); return }
+        askRec = r
+        askEvent("mode", "in-app recognizer (" + (if (lang == "ja") "ja-JP" else "en-US") + ")")
+        r.setRecognitionListener(object : android.speech.RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) { askEvent("ready", "") }
+            override fun onBeginningOfSpeech() { askEvent("speech", "") }
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() { askEvent("end", "") }
+            override fun onError(error: Int) {
+                if (askRec !== r) return
+                stopAskVoice()
+                askHeard(null, askErrName(error))
+            }
+            override fun onResults(results: Bundle?) {
+                if (askRec !== r) return
+                val heard = results?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim()
+                stopAskVoice()
+                if (heard.isNullOrEmpty()) askHeard(null, "no match") else askHeard(heard, null)
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                val p = partialResults?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                if (!p.isNullOrBlank()) askEvent("partial", p)
+            }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        try { r.startListening(askIntent(lang)) } catch (e: Exception) { stopAskVoice(); askHeard(null, "start: " + (e.message ?: e.javaClass.simpleName)) }
+    }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != ASK_PERM_REQ) return
+        val lang = askPendingLang ?: "en"
+        askPendingLang = null
+        if (grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) startAskVoice(lang)
+        else askHeard(null, "no microphone permission")
     }
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != ASK_VOICE_REQ) return
         val heard = data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
         if (resultCode == RESULT_OK && !heard.isNullOrEmpty()) askHeard(heard, null)
-        else askHeard(null, if (resultCode == RESULT_CANCELED) "cancelled" else "nothing heard")
+        else askHeard(null, "speech screen: " + (if (resultCode == RESULT_CANCELED) "cancelled" else "result $resultCode") + (if (data == null) ", no data" else ""))
     }
 
     override fun onPause() {
@@ -3692,6 +3765,7 @@ class MainActivity : Activity() {
     // Out of sight (Home, another app, TV off): the page stops its video, timers and background requests (2.68.9).
     // Done in onStop, not onPause, so an overlay drawn over the app (a voice assistant, a system dialog) changes nothing.
     override fun onStop() {
+        stopAskVoice()   // 3.2.1: Ask StarScope stops listening when the app is out of sight
         if (::webView.isInitialized && !rendererDead) {
             try { webView.onPause(); webView.pauseTimers() } catch (_: Exception) {}
         }
@@ -4142,6 +4216,11 @@ class MainActivity : Activity() {
         @android.webkit.JavascriptInterface
         fun askVoice(lang: String) {
             this@MainActivity.runOnUiThread { this@MainActivity.startAskVoice(lang) }
+        }
+
+        @android.webkit.JavascriptInterface
+        fun askVoiceStop() {
+            this@MainActivity.runOnUiThread { this@MainActivity.stopAskVoice() }
         }
 
         // StarScope video cards (private builds, assets/starcards.js): one list from the sheet, replies to __tvStarCardsReply.

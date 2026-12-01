@@ -371,3 +371,4 @@ One filter bar over every match grid drawn from the index: match type pages, Any
 - Example questions: the button style at 44 high, 17/700, radius 20 (chips).
 - Debug block (debug panel style) at the bottom, always on screen.
 - Menu: "Ask StarScope" entry (white telescope, gold star, 26) directly under the search box, menu item look; your build only.
+- 3.2.1: while listening the Ask button reads Stop and the words heard so far show in the question line (22/700 #C9D2DC, ending in …); a voice problem shows in the status in error red. Typing adds a Search button (button style) after the box. The debug block is focusable: focus turns its border gold (look A border, no fill change); Down past it scrolls on.

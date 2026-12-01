@@ -6,6 +6,9 @@
   // index's own and nothing is asked of the video site. If Gemini can't be reached, a small phrase reader here has a go.
   // The question goes into the address (&q=), so Back from a wrestler or results page shows the answer again without
   // listening again. The debug block at the bottom stays on screen.
+  // 3.2.1: the app listens itself (no system speech screen), so the words are typed out on the page as they're heard
+  // and the question is asked as soon as they stop; if voice fails, the box opens with the keyboard (its mic works too)
+  // and a Search button. Every voice step goes into the debug block, which Down can reach.
   if (window.__tvAsk) return;
   var H = window.AndroidHost;
   if (!H || !H.askOn || !H.askOn()) return;
@@ -346,7 +349,7 @@
   }
 
   // ---- the page
-  var S = { status: 'idle', heard: Q.get('q') || '', res: null, dbg: [], typing: false };
+  var S = { status: 'idle', heard: Q.get('q') || '', res: null, dbg: [], vlog: [], typing: false, live: '', msg: '' };
   var root = null;
   function css() {
     return '<style>#tvask{position:fixed;inset:0;z-index:99000;background:#0B1118;overflow:auto;box-sizing:border-box;padding:28px 40px 40px;font-family:Arial,Helvetica,sans-serif;color:#FFFFFF}' +
@@ -363,22 +366,25 @@
       '#tvask .rk{flex:none;width:34px;font-size:22px;font-weight:900;color:#F4C242}#tvask .rn{flex:1 1 auto;min-width:0}#tvask .rn div:first-child{font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tvask .rd{font-size:14px;font-weight:600;color:#9AA6B4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tvask .rc{flex:none;font-size:18px;font-weight:700;color:#C9D2DC}' +
       '#tvask .gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:stretch;margin-bottom:22px}#tvask a.c{display:block;background:#161F2A;border-radius:8px;overflow:hidden;text-decoration:none;outline:none}#tvask a.c:focus{outline:3px solid #F4C242;outline-offset:2px}#tvask .im{aspect-ratio:16/9;background:#172029 center/cover no-repeat}' +
       '#tvask .ex{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 24px}#tvask .ex .bt{height:44px;font-size:17px;border-radius:20px}' +
-      '#tvask .dbg{margin-top:12px;background:#0F151C;border:2px solid #2A323C;border-radius:12px;padding:12px 16px;font-size:13px;color:#FFFFFF;line-height:1.5;word-break:break-all}#tvask .dbg b{display:block;color:#F4C242;font-size:13px;font-weight:800;letter-spacing:.14em;margin-bottom:4px}#tvask .dbg span{color:#9AA6B4}#tvask .dbg .er{color:#FF7A66}</style>';
+      '#tvask .dbg:focus{outline:none;border-color:#F4C242}#tvask .dbg{margin-top:12px;outline:none;background:#0F151C;border:2px solid #2A323C;border-radius:12px;padding:12px 16px;font-size:13px;color:#FFFFFF;line-height:1.5;word-break:break-all}#tvask .dbg b{display:block;color:#F4C242;font-size:13px;font-weight:800;letter-spacing:.14em;margin-bottom:4px}#tvask .dbg span{color:#9AA6B4}#tvask .dbg .er{color:#FF7A66}</style>';
   }
   function statusText() {
-    return { idle: S.heard ? '' : T('Press Ask and say your question', '「質問」を押して話してください'), listen: T('Listening…', '聞いています…'), think: T('Thinking…', '考え中…'), done: '', err: '' }[S.status] || '';
+    if (S.msg) return S.msg;
+    return { idle: S.heard ? '' : T('Press Ask and say your question', '「質問」を押して話してください'), wait: T('Starting the microphone…', 'マイクを準備中…'), listen: T('Listening… speak now', '聞いています…どうぞ'), think: T('Thinking…', '考え中…'), done: '', err: '' }[S.status] || '';
   }
   function draw(focusKey) {
     if (!document.body) return;
     if (!root) { root = document.createElement('div'); root.id = 'tvask'; root.className = 'notranslate'; root.setAttribute('translate', 'no'); document.body.appendChild(root); }
     var r = S.res, h = css();
     h += '<div class="hd"><span class="bar"></span>' + TEL + '<span class="wm">' + T('ASK ', '') + 'STAR<b>SCOPE</b>' + T('', 'に質問') + '</span></div>';
-    h += '<div class="ctl"><button type="button" class="bt" data-f="1" data-k="mic">' + MIC + '<span>' + esc(S.heard ? T('Ask again', 'もう一度質問') : T('Ask', '質問')) + '</span></button>';
-    h += S.typing ? '<form class="qf" data-k="qf"><input type="text" data-f="1" data-k="in" enterkeyhint="search" autocomplete="off" placeholder="' + esc(T('Type a question', '質問を入力')) + '" value="' + esc(S.heard) + '"></form>'
+    var listening = S.status === 'listen' || S.status === 'wait';
+    h += '<div class="ctl"><button type="button" class="bt" data-f="1" data-k="mic">' + MIC + '<span>' + esc(listening ? T('Stop', '停止') : S.heard ? T('Ask again', 'もう一度質問') : T('Ask', '質問')) + '</span></button>';
+    h += S.typing ? '<form class="qf" data-k="qf" action="#"><input type="text" data-f="1" data-k="in" enterkeyhint="search" autocomplete="off" placeholder="' + esc(T('Type or use the keyboard mic', '入力またはキーボードのマイク')) + '" value="' + esc(S.heard) + '"></form><button type="button" class="bt" data-f="1" data-k="go">' + esc(T('Search', '検索')) + '</button>'
       : '<button type="button" class="bt" data-f="1" data-k="type">' + esc(T('Type instead', '入力する')) + '</button>';
-    var stt = statusText(); if (stt) h += '<span class="st' + (S.status === 'listen' || S.status === 'think' ? ' on' : '') + '">' + esc(stt) + '</span>';
+    var stt = statusText(); h += '<span class="st' + (listening || S.status === 'think' ? ' on' : '') + (S.msg ? ' er' : '') + '">' + esc(stt) + '</span>';
     h += '</div>';
-    if (S.heard) h += '<div class="hq">“' + esc(S.heard) + '”</div>';
+    if (listening || S.live) h += '<div class="hq">' + (S.live ? '“' + esc(S.live) + '…”' : '&nbsp;') + '</div>';
+    else if (S.heard) h += '<div class="hq">“' + esc(S.heard) + '”</div>';
     if (r) {
       h += '<div class="say">' + esc(r.say || '') + '</div>';
       if (r.sub) h += '<div class="sub">' + esc(r.sub) + '</div>';
@@ -396,31 +402,74 @@
       if (r.all) h += '<div class="ctl"><a class="bt" data-f="1" data-k="all" href="' + esc(r.all) + '">' + esc(T('See all with filters', 'フィルター付きですべて見る') + ((r.cards && r.cards.length) ? ' (' + r.cards.length + ')' : '')) + ' ▸</a></div>';
     }
     if (!r || r.examples) h += '<div class="ex">' + EXAMPLES.map(function(x, i) { return '<button type="button" class="bt" data-f="1" data-k="x' + i + '">' + esc(x) + '</button>'; }).join('') + '</div>';
-    h += '<div class="dbg"><b>DEBUG</b>' + (S.dbg.length ? S.dbg.map(function(l) { return '<div' + (l.er ? ' class="er"' : '') + '><span>' + esc(l.k) + ':</span> ' + esc(l.v) + '</div>'; }).join('') : '<div><span>' + esc(T('Nothing asked yet', 'まだ質問はありません')) + '</span></div>') + '</div>';
+    h += '<div class="dbg" tabindex="0" data-f="1" data-k="dbg"><b>DEBUG</b>' + (S.vlog.length || S.dbg.length ? S.vlog.concat(S.dbg).map(function(l) { return '<div' + (l.er ? ' class="er"' : '') + '><span>' + esc(l.k) + ':</span> ' + esc(l.v) + '</div>'; }).join('') : '') + (S.vlog.length || S.dbg.length ? '' : (S.dbg.length ? S.dbg.map(function(l) { return '<div' + (l.er ? ' class="er"' : '') + '><span>' + esc(l.k) + ':</span> ' + esc(l.v) + '</div>'; }).join('') : '<div><span>' + esc(T('Nothing asked yet', 'まだ質問はありません')) + '</span></div>')) + '</div>';
     root.innerHTML = h;
-    var qf = root.querySelector('form.qf');
-    if (qf) qf.addEventListener('submit', function(e) { e.preventDefault(); var inp = qf.querySelector('input'); var v = inp ? inp.value.trim() : ''; if (v) { S.typing = false; run(v, 'typed'); } });
+    // The keyboard's Search key reaches the page in different ways on different TVs (submit, an Enter key, or only the
+    // box changing when the keyboard closes): each one asks, once per question.
+    var qf = root.querySelector('form.qf'), inp = qf && qf.querySelector('input');
+    if (qf) qf.addEventListener('submit', function(e) { e.preventDefault(); typed('submit'); });
+    if (inp) {
+      ['keydown', 'keyup', 'keypress'].forEach(function(t) { inp.addEventListener(t, function(e) { if (e.keyCode === 13 || e.keyCode === 66 || e.key === 'Enter') { e.preventDefault(); typed(t); } }); });
+      inp.addEventListener('change', function() { typed('change'); });
+      inp.addEventListener('input', function() { S.heard = inp.value; });
+    }
     var f = focusKey && root.querySelector('[data-k="' + focusKey + '"]');
     if (!f) f = root.querySelector(r && (r.rows || r.cards) ? '[data-k="r0"],[data-k="c0"]' : '[data-k="mic"]') || root.querySelector('[data-f]');
     if (f) try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
   }
   function dbg(k, v, er) { S.dbg.push({ k: k, v: v, er: !!er }); }
+  function vlog(k, v, er) { S.vlog.push({ k: k, v: v, er: !!er }); if (S.vlog.length > 14) S.vlog.shift(); }
+  var lastTyped = '', lastTypedAt = 0;
+  function typed(how) {
+    var inp = root && root.querySelector('form.qf input'), v = inp ? inp.value.trim() : '';
+    if (!v) return;
+    if (v === lastTyped && Date.now() - lastTypedAt < 3000) return;   // the same question from submit and Enter both
+    lastTyped = v; lastTypedAt = Date.now();
+    S.vlog = []; vlog('typed', how);
+    S.typing = false; run(v, 'typed');
+  }
 
   // ---- asking
   var asking = 0;
+  var vT0 = 0;
   function listen() {
-    S.status = 'listen'; draw('mic');
-    try { H.askVoice(ja ? 'ja' : 'en'); } catch (e) { S.status = 'idle'; S.typing = true; dbg('voice', String(e && e.message || e), true); draw('in'); }
+    S.status = 'wait'; S.live = ''; S.msg = ''; S.typing = false; S.vlog = []; S.dbg = []; vT0 = Date.now();
+    vlog('voice', 'start');
+    draw('mic');
+    try { H.askVoice(ja ? 'ja' : 'en'); } catch (e) { voiceFailed(String(e && e.message || e)); }
   }
+  function stopListening() {
+    try { H.askVoiceStop && H.askVoiceStop(); } catch (e) {}
+    vlog('voice', 'stopped by Stop');
+    if (S.live) { var t = S.live; S.live = ''; run(t, 'voice (stopped)'); return; }
+    S.status = 'idle'; draw('mic');
+  }
+  // Voice didn't work: open the box with the keyboard, whose own mic types the question in, and say why.
+  function voiceFailed(why) {
+    vlog('voice failed', why, true);
+    S.status = 'idle'; S.live = ''; S.typing = true;
+    S.msg = why === 'no speech heard' || why === 'no match' ? T('Didn\'t catch that. Press Ask to try again, or use the keyboard mic.', '聞き取れませんでした。もう一度「質問」を押すか、キーボードのマイクをお使いください。')
+      : T('Voice isn\'t working here (' + why + '). Use the keyboard mic or type.', '音声入力が使えません（' + why + '）。キーボードのマイクか入力をお使いください。');
+    draw(why === 'no speech heard' || why === 'no match' ? 'mic' : 'in');
+  }
+  function liveLine() { var el = root && root.querySelector('.hq'); if (el) el.textContent = S.live ? '“' + S.live + '…”' : '\u00a0'; }
+  window.__tvAskVoice = function(ev, detail) {
+    var ms = vT0 ? ' · ' + (Date.now() - vT0) + ' ms' : '';
+    if (ev === 'partial') { S.live = detail; liveLine(); return; }
+    vlog('voice ' + ev, (detail || '') + ms);
+    if (ev === 'perm') { S.msg = T('Allow the microphone on the TV\'s prompt', 'テレビの画面でマイクを許可してください'); draw('mic'); return; }
+    if (ev === 'ready') { S.status = 'listen'; S.msg = ''; draw('mic'); return; }
+    if (ev === 'end') { var st = root && root.querySelector('.st'); if (st) st.textContent = T('Got it…', '確認中…'); }
+  };
   window.__tvAskHeard = function(text, err) {
-    if (text) { run(text, 'voice'); return; }
-    S.status = 'idle';
-    if (err && err !== 'cancelled') { dbg('voice', err, true); if (/no voice/.test(err)) S.typing = true; }
-    draw(S.typing ? 'in' : 'mic');
+    var ms = vT0 ? ' · ' + (Date.now() - vT0) + ' ms' : '';
+    if (text) { vlog('voice heard', text + ms); S.live = ''; S.msg = ''; run(text, 'voice'); return; }
+    if (S.status !== 'wait' && S.status !== 'listen') { vlog('voice', (err || 'ended') + ms); return; }
+    voiceFailed((err || 'nothing heard'));
   };
   function run(text, how) {
     var my = ++asking, t0 = Date.now();
-    S.heard = text; S.res = null; S.status = 'think'; S.dbg = [];
+    S.heard = text; S.res = null; S.status = 'think'; S.dbg = []; S.msg = ''; S.live = '';
     dbg('heard (' + how + ')', text);
     try { history.replaceState(null, '', '/mypage?tvask=1&q=' + encodeURIComponent(text)); } catch (e) {}
     draw('mic');
@@ -470,11 +519,13 @@
     if (!ae || !root.contains(ae)) { if (dir || c === 13 || c === 23) { e.preventDefault(); var f0 = root.querySelector('[data-f]'); if (f0) f0.focus(); } return; }
     if (ae.tagName === 'INPUT' && (c === 37 || c === 39)) return;   // the cursor in the box
     if (c === 13 || c === 23) {
-      if (ae.tagName === 'INPUT') return;   // the form's submit
+      if (ae.tagName === 'INPUT') { e.preventDefault(); e.stopImmediatePropagation(); typed('Enter'); return; }
       e.preventDefault(); e.stopImmediatePropagation();
       var k = ae.getAttribute('data-k') || '';
-      if (k === 'mic') { S.typing = false; listen(); return; }
-      if (k === 'type') { S.typing = true; draw('in'); return; }
+      if (k === 'mic') { if (S.status === 'listen' || S.status === 'wait') stopListening(); else listen(); return; }
+      if (k === 'type') { S.typing = true; S.msg = ''; draw('in'); return; }
+      if (k === 'go') { typed('Search button'); return; }
+      if (k === 'dbg') return;
       if (/^x\d$/.test(k)) { run(EXAMPLES[+k.slice(1)], 'example'); return; }
       if (ae.href) location.href = ae.href;
       return;
@@ -484,6 +535,7 @@
     var n = nearest(ae, dir);
     if (!n && dir === 'l') { if (window.__tvOpenMenu) window.__tvOpenMenu(); return; }
     if (!n && dir === 'u') { root.scrollTop = 0; return; }
+    if (!n && dir === 'd') { root.scrollTop += 300; return; }   // the bottom of a long debug block
     if (n) { try { n.focus({ preventScroll: true }); } catch (e2) { n.focus(); } n.scrollIntoView({ block: 'nearest' }); }
   }, true);
 

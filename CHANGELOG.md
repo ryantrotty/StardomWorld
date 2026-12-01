@@ -2,6 +2,14 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.2.1
+
+Ask StarScope fixes, after the first try on the TV.
+- **Voice is now heard in the app:** the system speech screen opened but its words never came back. The app now runs the TV's speech recognizer itself, so your words are typed out on the page as you speak and the question is asked as soon as you stop. Press **Stop** (the Ask button while listening) to ask with what has been heard so far. The first time, the TV asks to allow the microphone. The microphone permission is in your build only (`app/src/privatevoice`, merged when the private branding folder is there); public builds never ask for it.
+- **When voice doesn't work**, the page says why and opens the text box, so the keyboard's own mic (which already works) can be used. "Didn't catch that" keeps focus on Ask to try again.
+- **Typed or keyboard-mic questions now search:** a **Search** button sits next to the box, and the keyboard's Search key works however the TV sends it (submit, Enter, or the box changing when the keyboard closes), asked once per question.
+- **Debug block reachable:** Down reaches it (gold border on focus) and keeps scrolling to its end. It now also lists every voice step with its time: which recognizer, microphone ready, speech started and ended, what was heard, or the error.
+
 ## 3.2.0
 
 Ask StarScope (your build): ask a question out loud and get the answer from the index.

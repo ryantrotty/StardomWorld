@@ -13,8 +13,8 @@ android {
         applicationId = "com.example.tvhub"
         minSdk = 26
         targetSdk = 34
-        versionCode = 705
-        versionName = "3.2.0"
+        versionCode = 706
+        versionName = "3.2.1"
 
         val startUrl = (project.findProperty("tvhub.startUrl") as String?)
             ?: "https://stardom-world.com"
@@ -76,8 +76,9 @@ android {
     val privateBranding = rootProject.file("branding-private/res")
     if (privateBranding.exists()) {
         sourceSets {
-            getByName("debug") { res.srcDir(privateBranding) }
-            getByName("release") { res.srcDir(privateBranding) }
+            // 3.2.1: plus the microphone permission for Ask StarScope's voice input (your build only).
+            getByName("debug") { res.srcDir(privateBranding); manifest.srcFile("src/privatevoice/AndroidManifest.xml") }
+            getByName("release") { res.srcDir(privateBranding); manifest.srcFile("src/privatevoice/AndroidManifest.xml") }
         }
     }
 
