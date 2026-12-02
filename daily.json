@@ -1,29 +1,17 @@
 {
- "generated": "2026-12-01T06:34:11Z",
+ "generated": "2026-12-02T06:32:58Z",
  "status": {
   "result": "partial",
-  "started": "2026-12-01T06:29:04Z",
-  "finished": "2026-12-01T06:34:11Z",
-  "requests": 63,
+  "started": "2026-12-02T06:28:58Z",
+  "finished": "2026-12-02T06:32:58Z",
+  "requests": 56,
   "schedule": {
    "ok": true,
-   "events": 61,
+   "events": 62,
    "changed": [
-    "20261208-evolution",
-    "20270103-yokohama",
-    "20270109-kyoto",
-    "20270110-chunichi-day1",
-    "20270111-chunichi-day2",
-    "20270112-kanreki",
+    "20261210-marvelous",
     "20270115-takamatsu",
-    "20270116-tokushima",
-    "20270117-okayama",
-    "20270120-korakuen",
-    "20270121-korakuen",
-    "20270123-takadanobaba-event",
-    "20270124-takadanobaba-award",
-    "20270124-takadanobaba-imasta",
-    "20270130-gokigen"
+    "20270116-tokushima"
    ],
    "error": ""
   },
@@ -85,30 +73,8 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: new event 20261208-evolution title translated from Japanese: [Participation from another organization] プロレスリングEvolution",
-    "schedule: new event 20270109-kyoto takes its Japanese title (no English title available): NEW YEAR STARS 2027 in KYOTO",
-    "schedule: new event 20270109-kyoto takes its Japanese venue string: 京都・KBSホール",
-    "schedule: new event 20270110-chunichi-day1 takes its Japanese title (no English title available): NEW YEAR STARS 2027 in SAKAE～Day1～",
-    "schedule: new event 20270110-chunichi-day1 takes its Japanese venue string: 愛知・中日ホール",
-    "schedule: new event 20270111-chunichi-day2 takes its Japanese title (no English title available): NEW YEAR STARS 2027 in SAKAE～Day2～",
-    "schedule: new event 20270111-chunichi-day2 takes its Japanese venue string: 愛知・中日ホール",
-    "schedule: new event 20270112-kanreki title translated from Japanese: [Participation from another organization] 還暦プロレス",
-    "schedule: new event 20270115-takamatsu takes its Japanese title (no English title available): NEW YEAR STARS 2027 in TAKAMATSU",
-    "schedule: new event 20270115-takamatsu takes its Japanese venue string: 高松シンボルタワー",
-    "schedule: new event 20270116-tokushima takes its Japanese title (no English title available): NEW YEAR STARS 2027 in TOKUSHIMA",
-    "schedule: new event 20270116-tokushima takes its Japanese venue string: アスティとくしま",
-    "schedule: new event 20270117-okayama takes its Japanese title (no English title available): NEW YEAR STARS 2027 in OKAYAMA",
-    "schedule: new event 20270117-okayama takes its Japanese venue string: 岡山コンベンションセンター3階コンベンションホール",
-    "schedule: new event 20270120-korakuen takes its Japanese title (no English title available): NEW YEAR STARS 2027 in KORAKUEN～Day1～",
-    "schedule: new event 20270121-korakuen takes its Japanese title (no English title available): NEW YEAR STARS 2027 in KORAKUEN～Day2～",
-    "schedule: new event 20270123-takadanobaba-event takes its Japanese title (no English title available): STARDOM AWARD 2026 in TAKADANOBABA Day1 〜H.A.T.E. 闇ノ撮影会〜",
-    "schedule: new event 20270123-takadanobaba-event takes its Japanese venue string: ベルサール高田馬場",
-    "schedule: new event 20270124-takadanobaba-award takes its Japanese title (no English title available): STARDOM AWARD 2026 in TAKADANOBABA DAY2 〜アワード&2ショット撮影会〜",
-    "schedule: new event 20270124-takadanobaba-award takes its Japanese venue string: ベルサール高田馬場",
-    "schedule: new event 20270124-takadanobaba-imasta takes its Japanese title (no English title available): STARDOM AWARD 2026 in TAKADANOBABA Day2 〜いまスタ！公開生配信〜",
-    "schedule: new event 20270124-takadanobaba-imasta takes its Japanese venue string: ベルサール高田馬場",
-    "schedule: new event 20270130-gokigen takes its Japanese venue string: 清水マリンビル",
-    "schedule: new event 20270130-gokigen title translated from Japanese: [Participation from another organization] ゴキゲンな静岡☆3",
+    "schedule: new event 20261210-marvelous takes its Japanese venue string: 新木場1stRING",
+    "schedule: new event 20261210-marvelous title translated from Japanese: [Participation from another organization] マーベラス",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -143,7 +109,7 @@
   "errors": []
  },
  "schedule": {
-  "updated": "2026-12-01T06:31:49Z",
+  "updated": "2026-12-02T06:31:12Z",
   "note": "Times are Japan time (+09:00). own = a Stardom show.",
   "posters": {
    "202611": "https://wwr-stardom.com/wp/wp-content/uploads/2026/09/pos_fix-1.jpg",
@@ -198,7 +164,10 @@
    "20270123-takadanobaba-event": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/FIX_logo_takadanobaba_award_02-1.png",
    "20270124-takadanobaba-imasta": "https://wwr-stardom.com/wp/wp-content/uploads/2026/10/1%E6%9C%8824%E6%97%A5%E4%BC%9A%E8%A6%8B_%E6%9C%80%E6%96%B0%E5%91%8A%E7%9F%A5.png",
    "20270124-takadanobaba-award": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/FIX_logo_takadanobaba_award_02-1.png",
-   "20270130-gokigen": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/20270130_%E3%82%B4%E3%82%AD%E3%82%B2%E3%83%B3%E9%9D%99%E5%B2%A1_%E5%A4%A7%E4%BC%9A%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpeg"
+   "20270130-gokigen": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/20270130_%E3%82%B4%E3%82%AD%E3%82%B2%E3%83%B3%E9%9D%99%E5%B2%A1_%E5%A4%A7%E4%BC%9A%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpeg",
+   "20261210-marvelous": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261024_marvelous_bracket.jpg",
+   "20270115-takamatsu": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/27.1.15%E9%AB%98%E6%9D%BE%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg",
+   "20270116-tokushima": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/27.1.16%E5%BE%B3%E5%B3%B6%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg"
   },
   "ppv_seen": {
    "i10418": {
@@ -206,7 +175,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-01T06:32:16Z",
+    "read": "2026-12-02T06:31:28Z",
     "list": "a5ee44df32943a57"
    }
   },
@@ -1810,6 +1779,16 @@
     ]
    },
    {
+    "id": "20261210-marvelous",
+    "own": false,
+    "url": "https://wwr-stardom.com/schedule/20261210_marvelous/",
+    "poster": "20261210-marvelous",
+    "title": "[Participation from another organization] マーベラス",
+    "short": "[Participation from another organization] マーベラス",
+    "start": "2026-12-10T19:00:00+09:00",
+    "venue": "新木場1stRING"
+   },
+   {
     "id": "20261212-toyosu-kaiken",
     "own": false,
     "url": "https://wwr-stardom.com/schedule/20261212_toyosu-kaiken/",
@@ -1994,7 +1973,7 @@
     "id": "20270115-takamatsu",
     "own": true,
     "url": "https://wwr-stardom.com/schedule/20270115_takamatsu/",
-    "poster": "202701",
+    "poster": "20270115-takamatsu",
     "title": "NEW YEAR STARS 2027 in TAKAMATSU",
     "short": "NEW YEAR STARS 2027 in TAKAMATSU",
     "start": "2027-01-15T18:30:00+09:00",
@@ -2006,7 +1985,7 @@
     "id": "20270116-tokushima",
     "own": true,
     "url": "https://wwr-stardom.com/schedule/20270116_tokushima/",
-    "poster": "202701",
+    "poster": "20270116-tokushima",
     "title": "NEW YEAR STARS 2027 in TOKUSHIMA",
     "short": "NEW YEAR STARS 2027 in TOKUSHIMA",
     "start": "2027-01-16T17:00:00+09:00",
