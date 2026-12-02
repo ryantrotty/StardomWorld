@@ -396,14 +396,15 @@
   function localQuery(text) {
     var t = String(text || '').trim(), l = t.toLowerCase(), m;
     if (/decorated|most (title )?reigns|most championships|most titles|最も多く王座|最多戴冠/.test(l)) return { intent: 'top_champions', title: titleKey(l) };
-    if ((m = /how many (?:title )?reigns (?:has|does) (.+?)(?: had| have)?\??$/.exec(l))) return { intent: 'reigns_of', a: m[1] };
+    if ((m = /how many (?:title )?reigns (?:has|does|did) (.+?)(?: had| have)?\??$/.exec(l))) return { intent: 'reigns_of', a: m[1] };
+    if ((m = /how many (?:championships|titles|belts|title reigns) (?:has|does|did) (.+?) (?:hold|held|have|had|win|won)\??$/.exec(l))) return { intent: 'reigns_of', a: m[1] };
     var yr = (/\b(19|20)\d\d\b/.exec(l) || [''])[0];
     if (/(current|reigning|who holds|who has the)/.test(l) && /champ|title|belt/.test(l)) return { intent: 'current_champion', title: titleKey(l) };
     if ((m = /(?:when was |what was )?(.+?)(?:'s|s)? (first|debut|latest|last|most recent) match/.exec(l))) return { intent: 'first_match', a: m[1].replace(/^(when was|what was|show me|show)\s+/, ''), n: /latest|last|recent/.test(m[2]) ? -1 : 0 };
     if (/top rated|best rated|highest rated|best matches|top matches/.test(l)) return { intent: 'top_rated', year: yr };
     if ((m = /how many (?:(\w+) )?title matches (?:did|has|does) (.+?)(?: have| had)?\??$/.exec(l))) return { intent: 'title_matches', title: titleKey(m[1] || ''), a: m[2] };
     if ((m = /(?:who|which).*(?:has|have) (.+?) (?:teamed|tagged) with (?:the )?most/.exec(l))) return { intent: 'top_partners', a: m[1], mode: /tag/.test(l) ? 'tag' : 'team' };
-    if (/(teamed|tag team|tagged|partners?|タッグ|組んだ)/.test(l) && /most|最も|最多/.test(l)) return { intent: 'top_partners', mode: /tag ?team|タッグ/.test(l) ? 'tag' : 'team' };
+    if (/(teamed|tag team|tagged|partners?|タッグ|組んだ)/.test(l) && /most|最も|最多/.test(l)) return { intent: 'top_partners', mode: /\btag(ged|ging)?\b|tag ?team|タッグ/.test(l) ? 'tag' : 'team' };   // tag, tagged, tag team: 2 v 2; teamed: any side
     if ((m = /(.+?) (?:vs\.?|versus|against) (.+?)\??$/.exec(l))) return { intent: 'head_to_head', a: m[1].replace(/^(show me |show |matches |all )+/, ''), b: m[2] };
     var PROMO = /\b(aew|roh|cmll|njpw|new japan|wave|sendai girls|sendai|swa|tjpw|ice ?ribbon|marigold)\b/.exec(l);
     if (PROMO) return { intent: 'matches_promotion', promotion: PROMO[1].toUpperCase().replace('NEW JAPAN', 'NJPW') };
@@ -501,6 +502,18 @@
 
   // ---- asking
   var asking = 0;
+  // Gemini's query for each question, kept on this TV (the newest 100), so asking again needs no call.
+  var CKEY = 'tvAskCacheV1';
+  function cacheGet(text) { try { var c = JSON.parse(localStorage.getItem(CKEY) || '{}'); return c[norm(text)] || null; } catch (e) { return null; } }
+  function cachePut(text, r) {
+    try {
+      var c = JSON.parse(localStorage.getItem(CKEY) || '{}'), k = norm(text);
+      c[k] = { query: r.query, vids: r.vids || null, model: r.model || '', t: Date.now() };
+      var ks = Object.keys(c).sort(function(a, b) { return (c[b].t || 0) - (c[a].t || 0); });
+      ks.slice(100).forEach(function(x) { delete c[x]; });
+      localStorage.setItem(CKEY, JSON.stringify(c));
+    } catch (e) {}
+  }
   var vT0 = 0;
   function listen() {
     S.status = 'wait'; S.live = ''; S.msg = ''; S.typing = false; S.vlog = []; S.dbg = []; vT0 = Date.now();
@@ -543,13 +556,20 @@
     dbg('heard (' + how + ')', text);
     try { history.replaceState(null, '', '/mypage?tvask=1&q=' + encodeURIComponent(text)); } catch (e) {}
     draw('mic');
-    var timer = setTimeout(function() { if (my === asking) finish(null, 'no answer from the sheet after 20 s'); }, 20000);
+    // 3.2.3: the phrase reader goes first. When it understands the question and every name in it, the answer is
+    // worked out here at once, with no call at all (a place still asks the sheet for its venues, without Gemini).
+    // Otherwise Gemini; its query for a question is kept on this TV, so asking the same thing again is instant.
+    var lq = localQuery(text), sure = lq.intent !== 'unknown' && (!lq.a || !!resolve(lq.a)) && (!lq.b || !!resolve(lq.b));
+    var placeQ = lq.intent === 'shows_place' || lq.intent === 'matches_place', cached = cacheGet(text), timer = 0;
     function finish(r, why) {
       if (my !== asking) return;
       my = -1; clearTimeout(timer);
       var q = r && r.ok && r.query ? r.query : null, from;
-      if (q) from = 'Gemini ' + (r.model || '') + (r.ms ? ' · script ' + r.ms + ' ms' : '');
-      else { q = localQuery(text); from = 'phrase reader on this TV (' + (why || (r && r.error) || 'no query') + ')'; dbg('Gemini', why || (r && r.error) || 'no query', true); }
+      if (r && r.tried && r.tried.length) dbg('models tried', r.tried.join(' · '));
+      if (r && r.local) { q = r.query; from = r.local; }
+      else if (q && sure) from = 'phrase reader on this TV, venues from the sheet' + (r.ms ? ' · script ' + r.ms + ' ms' : '');
+      else if (q) { from = 'Gemini ' + (r.model || '') + (r.ms ? ' · script ' + r.ms + ' ms' : ''); cachePut(text, r); }
+      else { q = lq; from = 'phrase reader on this TV (' + (why || (r && r.error) || 'no query') + ')'; dbg('Gemini', why || (r && r.error) || 'no query', true); }
       dbg('query', JSON.stringify(q));
       dbg('from', from);
       if (r && r.vids) dbg('venues matched', r.vids.length ? r.vids.join(', ') : 'none');
@@ -562,8 +582,13 @@
       S.res = res; S.status = 'done';
       draw();
     }
+    if (cached) { finish({ ok: true, local: 'kept from an earlier Gemini answer on this TV (' + (cached.model || '') + ')', query: cached.query, vids: cached.vids }, ''); return; }
+    if (sure && !placeQ) { finish({ ok: true, local: 'phrase reader on this TV (instant, no Gemini)', query: lq }, ''); return; }
+    timer = setTimeout(function() { if (my === asking) finish(null, 'no answer from the sheet after 30 s'); }, 30000);
     window.__tvAskReply = function(id, txt) { if (id === 'ask' + my) finish(parse(txt), ''); };
-    try { H.askSync('ask' + my, JSON.stringify({ action: 'vi_ask', q: text, lang: ja ? 'ja' : 'en' })); } catch (e) { finish(null, String(e && e.message || e)); }
+    var body = { action: 'vi_ask', q: text, lang: ja ? 'ja' : 'en' };
+    if (sure && placeQ) body.query = lq;
+    try { H.askSync('ask' + my, JSON.stringify(body)); } catch (e) { finish(null, String(e && e.message || e)); }
   }
 
   // ---- keys: arrows move to the nearest item that way; Left with nothing there opens the menu; OK presses

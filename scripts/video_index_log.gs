@@ -1472,6 +1472,13 @@ function askPlace_(place) {
 }
 function viAsk(b) {
   var t0 = Date.now(), props = PropertiesService.getScriptProperties(), key = props.getProperty('GEMINI_API_KEY');
+  // 3.2.3: the TV already worked the question out itself and only needs the venues for its place: no Gemini.
+  if (b.query && typeof b.query === 'object' && b.query.intent) {
+    var lo = { ok: true, query: b.query, model: 'none (venues only)' };
+    if (b.query.place) lo.vids = askPlace_(String(b.query.place).slice(0, 100));
+    lo.ms = Date.now() - t0;
+    return lo;
+  }
   if (!key) return { ok: false, error: 'GEMINI_API_KEY is not set in the script properties' };
   var q = String(b.q || '').replace(/\s+/g, ' ').trim().slice(0, 300);
   if (!q) return { ok: false, error: 'no question' };
@@ -1505,25 +1512,36 @@ function viAsk(b) {
     mode: { type: 'STRING', enum: ['tag', 'team'] }, title: { type: 'STRING' }, comp: { type: 'STRING' },
     place: { type: 'STRING' }, promotion: { type: 'STRING' }, year: { type: 'STRING' }, n: { type: 'INTEGER' }
   }, required: ['intent'] };
-  var models = [props.getProperty('GEMINI_ASK_MODEL'), 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'].filter(function(m, k, all) { return m && all.indexOf(m) === k; }), last = '';
-  for (var i = 0; i < models.length; i++) {
+  // 3.2.3: the model that answered last time is tried first (kept 6 hours), so a model that keeps failing doesn't cost
+  // a round trip on every question; thinking is turned down (a query, not an essay), and if a model won't take that
+  // setting it is asked again without it. "tried" says what happened to each model, for the TV's debug block.
+  var cache = CacheService.getScriptCache(), good = cache.get('ask_model_ok');
+  var models = [props.getProperty('GEMINI_ASK_MODEL'), good, 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'].filter(function(m, k, all) { return m && all.indexOf(m) === k; }), last = '', tried = [];
+  function ask(model, thinking) {
     var gen = { temperature: 0, responseMimeType: 'application/json', responseSchema: schema };
-    if (/2\.5/.test(models[i])) gen.thinkingConfig = { thinkingBudget: 0 };   // a query, not an essay: answer fast
-    var res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(models[i]) + ':generateContent', {
+    if (thinking) gen.thinkingConfig = /2\.5/.test(model) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' };
+    var t1 = Date.now(), res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
       payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: gen })
     });
-    var code = res.getResponseCode(), j = null;
-    try { j = JSON.parse(res.getContentText()); } catch (e) {}
-    if (code === 404 || code === 429 || code === 400) { last += (last ? ' · ' : '') + models[i] + ' ' + code + ': ' + String((j && j.error && j.error.message) || '').replace(/\s+/g, ' ').slice(0, 160); continue; }
-    if (code !== 200 || !j) return { ok: false, error: 'Gemini ' + code + ': ' + String((j && j.error && j.error.message) || res.getContentText()).slice(0, 300) };
-    var c = (j.candidates || [])[0] || {}, text = ((c.content && c.content.parts) || []).map(function(p) { return p.text || ''; }).join(''), query = null;
+    var j = null; try { j = JSON.parse(res.getContentText()); } catch (e) {}
+    return { code: res.getResponseCode(), j: j, ms: Date.now() - t1, raw: res.getContentText() };
+  }
+  for (var i = 0; i < models.length; i++) {
+    var r = ask(models[i], true);
+    if (r.code === 400 && /thinking/i.test(String((r.j && r.j.error && r.j.error.message) || ''))) r = ask(models[i], false);
+    var why = String((r.j && r.j.error && r.j.error.message) || '').replace(/\s+/g, ' ').slice(0, 160);
+    tried.push(models[i] + ' ' + r.code + ' ' + r.ms + ' ms' + (r.code !== 200 && why ? ' (' + why + ')' : ''));
+    if (r.code === 404 || r.code === 429 || r.code === 400 || r.code >= 500) { last += (last ? ' · ' : '') + models[i] + ' ' + r.code + ': ' + why; if (good === models[i]) cache.remove('ask_model_ok'); continue; }
+    if (r.code !== 200 || !r.j) return { ok: false, error: 'Gemini ' + r.code + ': ' + String(why || r.raw).slice(0, 300), tried: tried };
+    var c = (r.j.candidates || [])[0] || {}, text = ((c.content && c.content.parts) || []).map(function(p) { return p.text || ''; }).join(''), query = null;
     try { query = JSON.parse(text); } catch (e) {}
-    if (!query || !query.intent) return { ok: false, error: 'Gemini gave no query (' + (c.finishReason || text.slice(0, 120)) + ')' };
-    var out = { ok: true, query: query, model: models[i] };
+    if (!query || !query.intent) return { ok: false, error: 'Gemini gave no query (' + (c.finishReason || text.slice(0, 120)) + ')', tried: tried };
+    try { cache.put('ask_model_ok', models[i], 21600); } catch (e) {}
+    var out = { ok: true, query: query, model: models[i], tried: tried };
     if (query.place) out.vids = askPlace_(query.place);
     out.ms = Date.now() - t0;
     return out;
   }
-  return { ok: false, error: 'no Gemini model answered (' + last + ')' };
+  return { ok: false, error: 'no Gemini model answered (' + last + ')', tried: tried };
 }

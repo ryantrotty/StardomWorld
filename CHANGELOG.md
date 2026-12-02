@@ -2,6 +2,16 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.2.3
+
+Ask StarScope answers fast again: the TV goes first, Gemini only when needed.
+- **Phrase reader first:** when it understands the question and finds every name in it, the answer is worked out on the TV at once, with no call to the sheet or Gemini (most questions, including all the examples). A place ("shows from Okinawa") still asks the sheet for its venues, without Gemini (about a second).
+- **Gemini only for the rest:** questions the TV can't read, or names it can't find ("02 line"). Its query for each question is kept on the TV (the newest 100), so asking the same thing again is instant.
+- **Gemini itself faster (sheet script, redeploy it):** the model that answered last time is tried first (kept 6 hours), so failing models stop costing a round trip each time; thinking is turned down on every model. The debug block now lists each model tried with its status and time.
+- The sheet gets 30 s to answer (was 20 s).
+- Phrase reader: "how many championships did … hold" (reigns); "tag" and "tagged" mean 2 v 2 tag matches, "teamed" any match on the same side.
+- Debug "from" says which way each answer came: phrase reader (instant), kept Gemini answer, Gemini (model and time), or venues from the sheet.
+
 ## 3.2.2
 
 Ask StarScope: Gemini fixed, and more questions.
