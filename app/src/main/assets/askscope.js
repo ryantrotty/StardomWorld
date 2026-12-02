@@ -473,7 +473,7 @@
       if (r.all) h += '<div class="ctl"><a class="bt" data-f="1" data-k="all" href="' + esc(r.all) + '">' + esc(T('See all with filters', 'フィルター付きですべて見る') + ((r.cards && r.cards.length) ? ' (' + r.cards.length + ')' : '')) + ' ▸</a></div>';
     }
     if (!r || r.examples) h += '<div class="ex">' + EXAMPLES.map(function(x, i) { return '<button type="button" class="bt" data-f="1" data-k="x' + i + '">' + esc(x) + '</button>'; }).join('') + '</div>';
-    h += '<div class="dbg" tabindex="0" data-f="1" data-k="dbg"><b>DEBUG</b>' + (S.vlog.length || S.dbg.length ? S.vlog.concat(S.dbg).map(function(l) { return '<div' + (l.er ? ' class="er"' : '') + '><span>' + esc(l.k) + ':</span> ' + esc(l.v) + '</div>'; }).join('') : '') + (S.vlog.length || S.dbg.length ? '' : (S.dbg.length ? S.dbg.map(function(l) { return '<div' + (l.er ? ' class="er"' : '') + '><span>' + esc(l.k) + ':</span> ' + esc(l.v) + '</div>'; }).join('') : '<div><span>' + esc(T('Nothing asked yet', 'まだ質問はありません')) + '</span></div>')) + '</div>';
+    // 3.2.5: no debug block on the page (what it held still goes to S.dbg / S.vlog, unused).
     root.innerHTML = h;
     // The keyboard's Search key reaches the page in different ways on different TVs (submit, an Enter key, or only the
     // box changing when the keyboard closes): each one asks, once per question.
@@ -620,7 +620,6 @@
       if (k === 'mic') { if (S.status === 'listen' || S.status === 'wait') stopListening(); else listen(); return; }
       if (k === 'type') { S.typing = true; S.msg = ''; draw('in'); return; }
       if (k === 'go') { typed('Search button'); return; }
-      if (k === 'dbg') return;
       if (/^x\d$/.test(k)) { run(EXAMPLES[+k.slice(1)], 'example'); return; }
       if (ae.href) location.href = ae.href;
       return;
