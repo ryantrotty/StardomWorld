@@ -245,7 +245,7 @@
         if (a && !(m.s || []).some(function(sd) { return sd.some(function(nm) { return resolve(nm) === a; }); })) return false;
         return true;
       }).sort(function(x, z) { return (z.r || 0) - (x.r || 0); }).slice(0, n);
-      if (!picks.length) return { say: T('No top rated matches' + (y ? ' in ' + y : '') + (a ? ' with ' + nameOf(a) : ''), '該当する高評価の試合はありません'), sub: T('The Top Rated list holds Cagematch 8.50+ matches with 25+ votes.', 'Top RatedはCagematch 8.50以上・25票以上の試合です。'), notes: R.notes };
+      if (!picks.length) return { say: T('No top rated matches' + (y ? ' in ' + y : '') + (a ? ' with ' + nameOf(a) : ''), '該当する高評価の試合はありません'), sub: T('The Top Rated list holds Cagematch 7.50+ matches with 25+ votes.', 'Top RatedはCagematch 7.50以上・25票以上の試合です。'), notes: R.notes };
       function videoOf(m) {
         if (m.u) { var mm = /\/contents\/(\d+)/.exec(m.u); if (mm) return '/contents/' + mm[1]; }
         var ks = (m.s || []).map(function(sd) { return resolve(sd[0]); });

@@ -1,2428 +1,631 @@
 {
-"_note":"Top rated Stardom matches (Cagematch rating 8.50+ with 25+ votes), best first. s = sides (lists of names), t = match type id (match_types.json; 'other' is shown as a handicap match), n = optional tag (stipulation or team size), e = era number (see eras), r = rating, v = votes, c = Cagematch match number. u = the site video address once confirmed (null until then: the row stays text only). th = optional thumbnail address for that video.",
-"eras":[
-{
-"n":1,
-"from":"0000-00-00"
-},
-{
-"n":2,
-"from":"2015-03-01"
-},
-{
-"n":3,
-"from":"2018-07-01"
-},
-{
-"n":4,
-"from":"2020-01-01"
-},
-{
-"n":5,
-"from":"2024-03-01"
-}
-],
+"_note":"Top rated Stardom matches (Cagematch rating 7.50+ with 25+ votes, from the Stardom promotion match guide on 1 Dec 2026), best first. s = sides (lists of names), t = match type id (match_types.json; 'other' is shown as a handicap match), n = optional tag (stipulation or team size), e = era number (see eras), r = rating, v = votes, c = Cagematch match number. u = the site video address once confirmed (null until then: the row stays text only). th = optional thumbnail address for that video.",
+"eras":[{"n":1,"from":"0000-00-00"},{"n":2,"from":"2015-03-01"},{"n":3,"from":"2018-07-01"},{"n":4,"from":"2020-01-01"},{"n":5,"from":"2024-03-01"}],
 "matches":[
-{
-"id":"m055",
-"d":"2015-12-23",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Meiko Satomura"
-]
-],
-"t":"single",
-"e":2,
-"r":9.55,
-"v":269,
-"c":"7101",
-"u":null
-},
-{
-"id":"m060",
-"d":"2025-04-27",
-"s":[
-[
-"Saya Kamitani"
-],
-[
-"Tam Nakano"
-]
-],
-"t":"single",
-"e":5,
-"r":9.53,
-"v":590,
-"c":"114246",
-"u":"https://www.stardom-world.com/contents/6819",
-"n":"Career Vs Career"
-},
-{
-"id":"m095",
-"d":"2016-01-17",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Kairi Hojo"
-]
-],
-"t":"single",
-"e":2,
-"r":9.47,
-"v":188,
-"c":"11827",
-"u":null
-},
-{
-"id":"m099",
-"d":"2021-06-12",
-"s":[
-[
-"Syuri"
-],
-[
-"Utami Hayashishita"
-]
-],
-"t":"single",
-"e":4,
-"r":9.46,
-"v":481,
-"c":"35459",
-"u":"https://www.stardom-world.com/contents/2883"
-},
-{
-"id":"m100",
-"d":"2017-06-21",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":2,
-"r":9.46,
-"v":225,
-"c":"8679",
-"u":null
-},
-{
-"id":"m101",
-"d":"2016-12-22",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":2,
-"r":9.44,
-"v":292,
-"c":"8028",
-"u":null
-},
-{
-"id":"m102",
-"d":"2022-12-29",
-"s":[
-[
-"Giulia"
-],
-[
-"Syuri"
-]
-],
-"t":"single",
-"e":4,
-"r":9.43,
-"v":427,
-"c":"65649",
-"u":null
-},
-{
-"id":"m103",
-"d":"2021-12-29",
-"s":[
-[
-"Syuri"
-],
-[
-"Utami Hayashishita"
-]
-],
-"t":"single",
-"e":4,
-"r":9.37,
-"v":281,
-"c":"45819",
-"u":"https://www.stardom-world.com/contents/3407",
-"n":"No Time Limit"
-},
-{
-"id":"m104",
-"d":"2015-06-14",
-"s":[
-[
-"Kairi Hojo"
-],
-[
-"Meiko Satomura"
-]
-],
-"t":"single",
-"e":2,
-"r":9.36,
-"v":198,
-"c":"6884",
-"u":"https://www.stardom-world.com/contents/3576"
-},
-{
-"id":"m105",
-"d":"2019-06-16",
-"s":[
-[
-"Arisa Hoshiki"
-],
-[
-"Tam Nakano"
-]
-],
-"t":"single",
-"e":3,
-"r":9.32,
-"v":167,
-"c":"11144",
-"u":"https://www.stardom-world.com/contents/461"
-},
-{
-"id":"m106",
-"d":"2016-03-21",
-"s":[
-[
-"Io Shirai",
-"Mayu Iwatani"
-],
-[
-"Kairi Hojo",
-"Meiko Satomura"
-]
-],
-"t":"tag",
-"e":2,
-"r":9.32,
-"v":135,
-"c":"7319",
-"u":null
-},
-{
-"id":"m108",
-"d":"2025-04-27",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Syuri"
-]
-],
-"t":"single",
-"e":5,
-"r":9.29,
-"v":436,
-"c":"114245",
-"u":"https://www.stardom-world.com/contents/6828"
-},
-{
-"id":"m107",
-"d":"2025-06-21",
-"s":[
-[
-"Sareee"
-],
-[
-"Syuri"
-]
-],
-"t":"single",
-"e":5,
-"r":9.29,
-"v":317,
-"c":"117758",
-"u":"https://www.stardom-world.com/contents/7404"
-},
-{
-"id":"m109",
-"d":"2014-07-10",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Meiko Satomura"
-]
-],
-"t":"single",
-"e":1,
-"r":9.28,
-"v":108,
-"c":"11838",
-"u":null
-},
-{
-"id":"m110",
-"d":"2014-12-23",
-"s":[
-[
-"Kairi Hojo",
-"Nanae Takahashi"
-],
-[
-"Risa Sera",
-"Takumi Iroha"
-]
-],
-"t":"tag",
-"e":1,
-"r":9.28,
-"v":46,
-"c":"11840",
-"u":null
-},
-{
-"id":"m112",
-"d":"2023-06-25",
-"s":[
-[
-"AZM",
-"Hina",
-"Lady C",
-"Miyu Amasaki",
-"Saya Kamitani",
-"Utami Hayashishita"
-],
-[
-"Momo Watanabe",
-"Natsuko Tora",
-"Rina",
-"Ruaka",
-"Saki Kashima",
-"Starlight Kid"
-]
-],
-"t":"cage",
-"e":4,
-"r":9.26,
-"v":296,
-"c":"75161",
-"u":"https://www.stardom-world.com/contents/4823",
-"n":"twelve"
-},
-{
-"id":"m111",
-"d":"2017-03-20",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Kairi Hojo"
-]
-],
-"t":"single",
-"e":2,
-"r":9.26,
-"v":139,
-"c":"8290",
-"u":"https://www.stardom-world.com/contents/3076"
-},
-{
-"id":"m115",
-"d":"2021-09-25",
-"s":[
-[
-"Momo Watanabe"
-],
-[
-"Syuri"
-]
-],
-"t":"single",
-"e":4,
-"r":9.24,
-"v":185,
-"c":"40965",
-"u":"https://www.stardom-world.com/contents/3220"
-},
-{
-"id":"m114",
-"d":"2018-08-12",
-"s":[
-[
-"Kagetsu"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":3,
-"r":9.24,
-"v":83,
-"c":"11971",
-"u":null
-},
-{
-"id":"m113",
-"d":"2017-03-05",
-"s":[
-[
-"Hiroyo Matsumoto",
-"Jungle Kyona"
-],
-[
-"Kairi Hojo",
-"Yoko Bito"
-]
-],
-"t":"tag",
-"e":2,
-"r":9.24,
-"v":61,
-"c":"13840",
-"u":"https://www.stardom-world.com/contents/2851"
-},
-{
-"id":"m117",
-"d":"2024-04-27",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Sareee"
-]
-],
-"t":"single",
-"e":5,
-"r":9.21,
-"v":406,
-"c":"91620",
-"u":"https://www.stardom-world.com/contents/5681"
-},
-{
-"id":"m118",
-"d":"2020-02-08",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Takumi Iroha"
-]
-],
-"t":"single",
-"e":4,
-"r":9.21,
-"v":187,
-"c":"12091",
-"u":null
-},
-{
-"id":"m116",
-"d":"2016-05-15",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":2,
-"r":9.21,
-"v":147,
-"c":"7449",
-"u":"https://www.stardom-world.com/contents/1271"
-},
-{
-"id":"m119",
-"d":"2024-12-29",
-"s":[
-[
-"Natsupoi"
-],
-[
-"Starlight Kid"
-]
-],
-"t":"single",
-"e":5,
-"r":9.2,
-"v":293,
-"c":"106798",
-"u":"https://www.stardom-world.com/contents/6423"
-},
-{
-"id":"m120",
-"d":"2023-04-23",
-"s":[
-[
-"Giulia"
-],
-[
-"Tam Nakano"
-]
-],
-"t":"single",
-"e":4,
-"r":9.19,
-"v":391,
-"c":"71786",
-"u":"https://www.stardom-world.com/contents/9159"
-},
-{
-"id":"m121",
-"d":"2026-07-18",
-"s":[
-[
-"Natsupoi"
-],
-[
-"Syuri"
-]
-],
-"t":"single",
-"e":5,
-"r":9.18,
-"v":228,
-"c":"143384",
-"u":"https://www.stardom-world.com/contents/9093"
-},
-{
-"id":"m122",
-"d":"2022-11-19",
-"s":[
-[
-"Syuri"
-],
-[
-"Utami Hayashishita"
-]
-],
-"t":"single",
-"e":4,
-"r":9.17,
-"v":171,
-"c":"63655",
-"u":"https://www.stardom-world.com/contents/4258"
-},
-{
-"id":"m123",
-"d":"2020-01-26",
-"s":[
-[
-"Jungle Kyona",
-"Momo Watanabe"
-],
-[
-"Kagetsu",
-"Mayu Iwatani"
-]
-],
-"t":"tag",
-"e":4,
-"r":9.16,
-"v":100,
-"c":"12066",
-"u":null
-},
-{
-"id":"m124",
-"d":"2023-03-04",
-"s":[
-[
-"Hazuki"
-],
-[
-"Saya Kamitani"
-]
-],
-"t":"single",
-"e":4,
-"r":9.15,
-"v":266,
-"c":"69051",
-"u":"https://www.stardom-world.com/contents/4480"
-},
-{
-"id":"m126",
-"d":"2022-11-20",
-"s":[
-[
-"KAIRI"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":4,
-"r":9.11,
-"v":342,
-"c":"63688",
-"u":null
-},
-{
-"id":"m127",
-"d":"2024-01-04",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Syuri"
-]
-],
-"t":"single",
-"e":4,
-"r":9.11,
-"v":342,
-"c":"84752",
-"u":null
-},
-{
-"id":"m128",
-"d":"2021-03-03",
-"s":[
-[
-"Giulia"
-],
-[
-"Tam Nakano"
-]
-],
-"t":"single",
-"e":4,
-"r":9.11,
-"v":290,
-"c":"29725",
-"u":"https://www.stardom-world.com/contents/2631",
-"n":"Hair Vs Hair"
-},
-{
-"id":"m125",
-"d":"2019-08-10",
-"s":[
-[
-"Arisa Hoshiki"
-],
-[
-"Jungle Kyona"
-]
-],
-"t":"single",
-"e":3,
-"r":9.11,
-"v":114,
-"c":"11358",
-"u":null
-},
-{
-"id":"m129",
-"d":"2017-03-09",
-"s":[
-[
-"Chihiro Hashimoto",
-"Mayu Iwatani"
-],
-[
-"Io Shirai",
-"Meiko Satomura"
-]
-],
-"t":"tag",
-"e":2,
-"r":9.1,
-"v":96,
-"c":"8288",
-"u":null
-},
-{
-"id":"m130",
-"d":"2019-03-03",
-"s":[
-[
-"Jungle Kyona"
-],
-[
-"Momo Watanabe"
-]
-],
-"t":"single",
-"e":3,
-"r":9.09,
-"v":133,
-"c":"10382",
-"u":null
-},
-{
-"id":"m131",
-"d":"2015-09-23",
-"s":[
-[
-"DASH Chisako",
-"Sendai Sachiko"
-],
-[
-"Io Shirai",
-"Mayu Iwatani"
-]
-],
-"t":"tag",
-"e":2,
-"r":9.09,
-"v":57,
-"c":"5534",
-"u":null
-},
-{
-"id":"m132",
-"d":"2022-01-29",
-"s":[
-[
-"Giulia"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":4,
-"r":9.08,
-"v":283,
-"c":"47542",
-"u":null
-},
-{
-"id":"m133",
-"d":"2019-12-24",
-"s":[
-[
-"Kagetsu"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":3,
-"r":9.08,
-"v":144,
-"c":"11973",
-"u":null
-},
-{
-"id":"m134",
-"d":"2015-08-23",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":2,
-"r":9.08,
-"v":119,
-"c":"11757",
-"u":null
-},
-{
-"id":"m135",
-"d":"2022-02-23",
-"s":[
-[
-"AZM"
-],
-[
-"Starlight Kid"
-]
-],
-"t":"single",
-"e":4,
-"r":9.07,
-"v":272,
-"c":"48787",
-"u":"https://www.stardom-world.com/contents/3532"
-},
-{
-"id":"m136",
-"d":"2018-01-21",
-"s":[
-[
-"AZM",
-"HZK",
-"Io Shirai",
-"Momo Watanabe",
-"Viper"
-],
-[
-"Hana Kimura",
-"Kagetsu",
-"Kris Wolf",
-"Natsu Sumire",
-"Tam Nakano"
-]
-],
-"t":"gauntlet",
-"e":2,
-"r":9.07,
-"v":91,
-"c":"11592",
-"u":null,
-"n":"ten"
-},
-{
-"id":"m137",
-"d":"2019-07-15",
-"s":[
-[
-"Jungle Kyona",
-"Konami"
-],
-[
-"Momo Watanabe",
-"Utami Hayashishita"
-]
-],
-"t":"tag",
-"e":3,
-"r":9.06,
-"v":65,
-"c":"11539",
-"u":null
-},
-{
-"id":"m138",
-"d":"2020-10-18",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Takumi Iroha"
-]
-],
-"t":"single",
-"e":4,
-"r":9.03,
-"v":135,
-"c":"22634",
-"u":null
-},
-{
-"id":"m139",
-"d":"2020-07-24",
-"s":[
-[
-"Jungle Kyona"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":4,
-"r":9.0,
-"v":120,
-"c":"14797",
-"u":null
-},
-{
-"id":"m140",
-"d":"2021-09-25",
-"s":[
-[
-"Syuri"
-],
-[
-"Takumi Iroha"
-]
-],
-"t":"single",
-"e":4,
-"r":8.99,
-"v":156,
-"c":"40966",
-"u":"https://www.stardom-world.com/contents/3218"
-},
-{
-"id":"m141",
-"d":"2021-07-31",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Momo Watanabe"
-]
-],
-"t":"single",
-"e":4,
-"r":8.99,
-"v":152,
-"c":"38161",
-"u":"https://www.stardom-world.com/contents/3018"
-},
-{
-"id":"m142",
-"d":"2013-12-29",
-"s":[
-[
-"Arisa Nakajima"
-],
-[
-"Io Shirai"
-]
-],
-"t":"single",
-"e":1,
-"r":8.99,
-"v":96,
-"c":"8489",
-"u":null
-},
-{
-"id":"m143",
-"d":"2022-03-26",
-"s":[
-[
-"Giulia"
-],
-[
-"Syuri"
-]
-],
-"t":"single",
-"e":4,
-"r":8.98,
-"v":228,
-"c":"50384",
-"u":"https://www.stardom-world.com/contents/3613"
-},
-{
-"id":"m145",
-"d":"2022-10-01",
-"s":[
-[
-"Giulia"
-],
-[
-"Tam Nakano"
-]
-],
-"t":"single",
-"e":4,
-"r":8.97,
-"v":200,
-"c":"60817",
-"u":null
-},
-{
-"id":"m144",
-"d":"2018-07-22",
-"s":[
-[
-"Kagetsu"
-],
-[
-"Viper"
-]
-],
-"t":"single",
-"e":3,
-"r":8.97,
-"v":29,
-"c":"16864",
-"u":"https://www.stardom-world.com/contents/1883"
-},
-{
-"id":"m146",
-"d":"2015-07-26",
-"s":[
-[
-"Kairi Hojo"
-],
-[
-"Meiko Satomura"
-]
-],
-"t":"single",
-"e":2,
-"r":8.96,
-"v":74,
-"c":"7098",
-"u":null
-},
-{
-"id":"m149",
-"d":"2025-02-24",
-"s":[
-[
-"Rina"
-],
-[
-"Starlight Kid"
-]
-],
-"t":"single",
-"e":5,
-"r":8.94,
-"v":248,
-"c":"110188",
-"u":"https://www.stardom-world.com/contents/6608"
-},
-{
-"id":"m147",
-"d":"2019-07-24",
-"s":[
-[
-"Arisa Hoshiki"
-],
-[
-"Hazuki"
-]
-],
-"t":"single",
-"e":3,
-"r":8.94,
-"v":101,
-"c":"11254",
-"u":"https://www.stardom-world.com/contents/533"
-},
-{
-"id":"m148",
-"d":"2018-06-17",
-"s":[
-[
-"Hazuki",
-"Kagetsu"
-],
-[
-"Io Shirai",
-"Mayu Iwatani"
-]
-],
-"t":"tag",
-"e":2,
-"r":8.94,
-"v":83,
-"c":"9639",
-"u":null
-},
-{
-"id":"m150",
-"d":"2017-03-26",
-"s":[
-[
-"Kairi Hojo"
-],
-[
-"Konami"
-]
-],
-"t":"single",
-"e":2,
-"r":8.93,
-"v":60,
-"c":"11644",
-"u":"https://www.stardom-world.com/contents/3088"
-},
-{
-"id":"m151",
-"d":"2018-05-23",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Momo Watanabe"
-]
-],
-"t":"single",
-"e":2,
-"r":8.9,
-"v":107,
-"c":"9637",
-"u":"https://www.stardom-world.com/contents/1783"
-},
-{
-"id":"m152",
-"d":"2023-07-23",
-"s":[
-[
-"Suzu Suzuki"
-],
-[
-"Syuri"
-]
-],
-"t":"single",
-"e":4,
-"r":8.89,
-"v":209,
-"c":"76672",
-"u":"https://www.stardom-world.com/contents/4939"
-},
-{
-"id":"m153",
-"d":"2025-02-02",
-"s":[
-[
-"AZM",
-"Miyu Amasaki",
-"Starlight Kid"
-],
-[
-"Natsupoi",
-"Saori Anou",
-"Tam Nakano"
-]
-],
-"t":"six",
-"e":5,
-"r":8.87,
-"v":282,
-"c":"108869",
-"u":"https://www.stardom-world.com/contents/6534"
-},
-{
-"id":"m155",
-"d":"2025-03-03",
-"s":[
-[
-"Saya Kamitani"
-],
-[
-"Tam Nakano"
-]
-],
-"t":"single",
-"e":5,
-"r":8.85,
-"v":284,
-"c":"110639",
-"u":"https://www.stardom-world.com/contents/6635",
-"n":"Loser Leaves"
-},
-{
-"id":"m156",
-"d":"2026-01-11",
-"s":[
-[
-"Hazuki"
-],
-[
-"Mei Seira"
-]
-],
-"t":"single",
-"e":5,
-"r":8.85,
-"v":225,
-"c":"130711",
-"u":"https://www.stardom-world.com/contents/8217"
-},
-{
-"id":"m154",
-"d":"2016-09-03",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Kairi Hojo"
-]
-],
-"t":"single",
-"e":2,
-"r":8.85,
-"v":102,
-"c":"7834",
-"u":null
-},
-{
-"id":"m157",
-"d":"2025-08-23",
-"s":[
-[
-"AZM"
-],
-[
-"Momo Watanabe"
-]
-],
-"t":"single",
-"e":5,
-"r":8.84,
-"v":221,
-"c":"121785",
-"u":"https://www.stardom-world.com/contents/7661"
-},
-{
-"id":"m158",
-"d":"2021-12-29",
-"s":[
-[
-"Saya Kamitani"
-],
-[
-"Tam Nakano"
-]
-],
-"t":"single",
-"e":4,
-"r":8.83,
-"v":207,
-"c":"45822",
-"u":"https://www.stardom-world.com/contents/3406"
-},
-{
-"id":"m159",
-"d":"2017-09-18",
-"s":[
-[
-"Kagetsu"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":2,
-"r":8.83,
-"v":34,
-"c":"16645",
-"u":null
-},
-{
-"id":"m160",
-"d":"2026-08-18",
-"s":[
-[
-"Konami"
-],
-[
-"Rina"
-]
-],
-"t":"single",
-"e":5,
-"r":8.82,
-"v":134,
-"c":"145488",
-"u":"https://www.stardom-world.com/contents/9252"
-},
-{
-"id":"m161",
-"d":"2018-08-18",
-"s":[
-[
-"Kagetsu"
-],
-[
-"Konami"
-]
-],
-"t":"single",
-"e":3,
-"r":8.82,
-"v":32,
-"c":"16866",
-"u":null
-},
-{
-"id":"m162",
-"d":"2022-03-27",
-"s":[
-[
-"Saya Kamitani"
-],
-[
-"Tam Nakano"
-]
-],
-"t":"single",
-"e":4,
-"r":8.81,
-"v":191,
-"c":"50446",
-"u":null
-},
-{
-"id":"m163",
-"d":"2016-11-11",
-"s":[
-[
-"Io Shirai",
-"Mayu Iwatani"
-],
-[
-"Kairi Hojo",
-"Yoko Bito"
-]
-],
-"t":"tag",
-"e":2,
-"r":8.78,
-"v":36,
-"c":"13380",
-"u":null
-},
-{
-"id":"m166",
-"d":"2025-08-20",
-"s":[
-[
-"AZM"
-],
-[
-"Saya Kamitani"
-]
-],
-"t":"single",
-"e":5,
-"r":8.77,
-"v":209,
-"c":"121625",
-"u":"https://www.stardom-world.com/contents/7647"
-},
-{
-"id":"m164",
-"d":"2017-10-17",
-"s":[
-[
-"Takumi Iroha"
-],
-[
-"Yoko Bito"
-]
-],
-"t":"single",
-"e":2,
-"r":8.77,
-"v":38,
-"c":"8982",
-"u":null
-},
-{
-"id":"m165",
-"d":"2025-09-27",
-"s":[
-[
-"AZM"
-],
-[
-"Saya Kamitani"
-]
-],
-"t":"single",
-"e":5,
-"r":8.76,
-"v":239,
-"c":"123768",
-"u":"https://www.stardom-world.com/contents/7763"
-},
-{
-"id":"m167",
-"d":"2012-03-20",
-"s":[
-[
-"Meiko Satomura"
-],
-[
-"Nanae Takahashi"
-]
-],
-"t":"single",
-"e":1,
-"r":8.76,
-"v":57,
-"c":"5160",
-"u":null
-},
-{
-"id":"m169",
-"d":"2023-04-23",
-"s":[
-[
-"Mina Shirakawa"
-],
-[
-"Saya Kamitani"
-]
-],
-"t":"single",
-"e":4,
-"r":8.75,
-"v":333,
-"c":"71784",
-"u":"https://www.stardom-world.com/contents/9156"
-},
-{
-"id":"m168",
-"d":"2025-12-29",
-"s":[
-[
-"Natsupoi"
-],
-[
-"Sareee"
-]
-],
-"t":"single",
-"e":5,
-"r":8.75,
-"v":206,
-"c":"129775",
-"u":"https://www.stardom-world.com/contents/8152"
-},
-{
-"id":"m170",
-"d":"2023-07-23",
-"s":[
-[
-"Giulia"
-],
-[
-"Saori Anou"
-]
-],
-"t":"single",
-"e":4,
-"r":8.75,
-"v":204,
-"c":"76673",
-"u":"https://www.stardom-world.com/contents/4941"
-},
-{
-"id":"m172",
-"d":"2023-05-04",
-"s":[
-[
-"Mina Shirakawa"
-],
-[
-"Natsupoi"
-]
-],
-"t":"single",
-"e":4,
-"r":8.74,
-"v":143,
-"c":"72417",
-"u":"https://www.stardom-world.com/contents/4674"
-},
-{
-"id":"m171",
-"d":"2018-05-05",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Kagetsu"
-]
-],
-"t":"single",
-"e":2,
-"r":8.74,
-"v":41,
-"c":"16804",
-"u":null
-},
-{
-"id":"m173",
-"d":"2023-03-04",
-"s":[
-[
-"AZM"
-],
-[
-"Starlight Kid"
-]
-],
-"t":"single",
-"e":4,
-"r":8.72,
-"v":216,
-"c":"69052",
-"u":"https://www.stardom-world.com/contents/4481"
-},
-{
-"id":"m174",
-"d":"2018-02-18",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Momo Watanabe"
-]
-],
-"t":"single",
-"e":2,
-"r":8.72,
-"v":102,
-"c":"9253",
-"u":"https://www.stardom-world.com/contents/1619"
-},
-{
-"id":"m176",
-"d":"2022-10-23",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Utami Hayashishita"
-]
-],
-"t":"single",
-"e":4,
-"r":8.71,
-"v":119,
-"c":"62158",
-"u":"https://www.stardom-world.com/contents/4201"
-},
-{
-"id":"m175",
-"d":"2015-02-22",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Koguma"
-]
-],
-"t":"single",
-"e":1,
-"r":8.71,
-"v":30,
-"c":"11845",
-"u":null
-},
-{
-"id":"m177",
-"d":"2026-06-20",
-"s":[
-[
-"Sayaka Kurara"
-],
-[
-"Suzu Suzuki"
-]
-],
-"t":"single",
-"e":5,
-"r":8.7,
-"v":158,
-"c":"141778",
-"u":"https://www.stardom-world.com/contents/8754"
-},
-{
-"id":"m178",
-"d":"2019-09-22",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Momo Watanabe"
-]
-],
-"t":"single",
-"e":3,
-"r":8.7,
-"v":86,
-"c":"11476",
-"u":null
-},
-{
-"id":"m179",
-"d":"2026-03-15",
-"s":[
-[
-"Hanan"
-],
-[
-"Rina"
-]
-],
-"t":"single",
-"e":5,
-"r":8.69,
-"v":161,
-"c":"134901",
-"u":"https://www.stardom-world.com/contents/8468"
-},
-{
-"id":"m180",
-"d":"2021-10-09",
-"s":[
-[
-"Takumi Iroha"
-],
-[
-"Utami Hayashishita"
-]
-],
-"t":"single",
-"e":4,
-"r":8.67,
-"v":106,
-"c":"41622",
-"u":"https://www.stardom-world.com/contents/3259"
-},
-{
-"id":"m182",
-"d":"2017-05-14",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Toni Storm"
-]
-],
-"t":"single",
-"e":2,
-"r":8.67,
-"v":65,
-"c":"11846",
-"u":"https://www.stardom-world.com/contents/1170"
-},
-{
-"id":"m181",
-"d":"2018-10-23",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Momo Watanabe"
-]
-],
-"t":"single",
-"e":3,
-"r":8.67,
-"v":50,
-"c":"9901",
-"u":null
-},
-{
-"id":"m183",
-"d":"2026-08-23",
-"s":[
-[
-"Rina"
-],
-[
-"Starlight Kid"
-]
-],
-"t":"single",
-"e":5,
-"r":8.66,
-"v":187,
-"c":"145750",
-"u":"https://www.stardom-world.com/contents/9275"
-},
-{
-"id":"m184",
-"d":"2022-10-01",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Starlight Kid"
-]
-],
-"t":"single",
-"e":4,
-"r":8.65,
-"v":167,
-"c":"60820",
-"u":"https://www.stardom-world.com/contents/4137"
-},
-{
-"id":"m185",
-"d":"2022-04-29",
-"s":[
-[
-"AZM"
-],
-[
-"Mei Suruga"
-]
-],
-"t":"single",
-"e":4,
-"r":8.65,
-"v":163,
-"c":"51995",
-"u":"https://www.stardom-world.com/contents/3709"
-},
-{
-"id":"m186",
-"d":"2014-08-17",
-"s":[
-[
-"Io Shirai",
-"Mayu Iwatani",
-"Yoshiko"
-],
-[
-"Kairi Hojo",
-"Koguma",
-"Nanae Takahashi"
-]
-],
-"t":"six",
-"e":1,
-"r":8.65,
-"v":36,
-"c":"36485",
-"u":null
-},
-{
-"id":"m187",
-"d":"2022-08-27",
-"s":[
-[
-"Giulia"
-],
-[
-"Starlight Kid"
-]
-],
-"t":"single",
-"e":4,
-"r":8.64,
-"v":173,
-"c":"58905",
-"u":"https://www.stardom-world.com/contents/4011"
-},
-{
-"id":"m188",
-"d":"2025-09-06",
-"s":[
-[
-"Starlight Kid"
-],
-[
-"Tomoka Inaba"
-]
-],
-"t":"single",
-"e":5,
-"r":8.63,
-"v":143,
-"c":"122570",
-"u":"https://www.stardom-world.com/contents/7697"
-},
-{
-"id":"m189",
-"d":"2020-12-20",
-"s":[
-[
-"Momo Watanabe"
-],
-[
-"Utami Hayashishita"
-]
-],
-"t":"single",
-"e":4,
-"r":8.63,
-"v":101,
-"c":"26148",
-"u":null
-},
-{
-"id":"m190",
-"d":"2020-11-15",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Utami Hayashishita"
-]
-],
-"t":"single",
-"e":4,
-"r":8.63,
-"v":98,
-"c":"24187",
-"u":"https://www.stardom-world.com/contents/7169"
-},
-{
-"id":"m192",
-"d":"2019-01-27",
-"s":[
-[
-"Hazuki"
-],
-[
-"Kagetsu"
-]
-],
-"t":"single",
-"e":3,
-"r":8.62,
-"v":51,
-"c":"11120",
-"u":null
-},
-{
-"id":"m191",
-"d":"2018-04-15",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Kagetsu"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"way3",
-"e":2,
-"r":8.62,
-"v":44,
-"c":"16716",
-"u":null
-},
-{
-"id":"m193",
-"d":"2018-03-28",
-"s":[
-[
-"Toni Storm"
-],
-[
-"Viper"
-]
-],
-"t":"single",
-"e":2,
-"r":8.62,
-"v":25,
-"c":"12907",
-"u":null
-},
-{
-"id":"m194",
-"d":"2017-08-13",
-"s":[
-[
-"Kagetsu"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":2,
-"r":8.61,
-"v":40,
-"c":"11970",
-"u":null
-},
-{
-"id":"m195",
-"d":"2026-04-26",
-"s":[
-[
-"Sayaka Kurara"
-],
-[
-"Saya Kamitani"
-]
-],
-"t":"single",
-"e":5,
-"r":8.6,
-"v":178,
-"c":"137637",
-"u":"https://www.stardom-world.com/contents/8606"
-},
-{
-"id":"m199",
-"d":"2020-10-03",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Syuri"
-]
-],
-"t":"single",
-"e":4,
-"r":8.6,
-"v":98,
-"c":"21955",
-"u":"https://www.stardom-world.com/contents/7274"
-},
-{
-"id":"m198",
-"d":"2019-12-24",
-"s":[
-[
-"Arisa Hoshiki"
-],
-[
-"Konami"
-]
-],
-"t":"single",
-"e":3,
-"r":8.6,
-"v":81,
-"c":"12016",
-"u":"https://www.stardom-world.com/contents/963"
-},
-{
-"id":"m196",
-"d":"2020-09-28",
-"s":[
-[
-"AZM",
-"Momo Watanabe",
-"Utami Hayashishita"
-],
-[
-"Mei Hoshizuki",
-"Rin Kadokura",
-"Takumi Iroha"
-]
-],
-"t":"six",
-"e":4,
-"r":8.6,
-"v":49,
-"c":"21433",
-"u":null
-},
-{
-"id":"m201",
-"d":"2026-02-07",
-"s":[
-[
-"Saya Kamitani"
-],
-[
-"Starlight Kid"
-]
-],
-"t":"single",
-"e":5,
-"r":8.59,
-"v":215,
-"c":"132326",
-"u":"https://www.stardom-world.com/contents/8324"
-},
-{
-"id":"m203",
-"d":"2024-03-09",
-"s":[
-[
-"Chihiro Hashimoto",
-"Sareee"
-],
-[
-"Natsupoi",
-"Saori Anou"
-]
-],
-"t":"tag",
-"e":5,
-"r":8.59,
-"v":158,
-"c":"88769",
-"u":null
-},
-{
-"id":"m202",
-"d":"2025-07-21",
-"s":[
-[
-"Saori Anou"
-],
-[
-"Starlight Kid"
-]
-],
-"t":"single",
-"e":5,
-"r":8.59,
-"v":146,
-"c":"119622",
-"u":"https://www.stardom-world.com/contents/7499"
-},
-{
-"id":"m197",
-"d":"2026-10-29",
-"s":[
-[
-"Starlight Kid"
-],
-[
-"Suzu Suzuki"
-]
-],
-"t":"single",
-"e":5,
-"r":8.59,
-"v":70,
-"c":"149824",
-"u":"https://www.stardom-world.com/contents/9267"
-},
-{
-"id":"m200",
-"d":"2023-05-14",
-"s":[
-[
-"Ami Sourei",
-"Aya Sakura",
-"AZM",
-"Giulia",
-"HANAKO",
-"Hanan",
-"Hazuki",
-"Hina",
-"Kakeru Sekiguchi",
-"Koguma",
-"Lady C",
-"Maika",
-"Mai Sakurai",
-"Mayu Iwatani",
-"Mina Shirakawa",
-"MIRAI",
-"Miyu Amasaki",
-"Miyuki Takase",
-"Momo Watanabe",
-"Natsuko Tora",
-"Natsupoi",
-"Rina",
-"Ruaka",
-"Saki Kashima",
-"Saya Iida",
-"Saya Kamitani",
-"Starlight Kid",
-"Syuri",
-"Tam Nakano",
-"Thekla",
-"Utami Hayashishita",
-"Waka Tsukiyama"
-],
-[
-"Himeka"
-]
-],
-"t":"handicap",
-"e":4,
-"r":8.59,
-"v":58,
-"c":"72995",
-"u":null,
-"n":"handicap 32v1 gauntlet"
-},
-{
-"id":"m204",
-"d":"2017-02-23",
-"s":[
-[
-"Jungle Kyona"
-],
-[
-"Kairi Hojo"
-]
-],
-"t":"single",
-"e":2,
-"r":8.59,
-"v":50,
-"c":"11597",
-"u":"https://www.stardom-world.com/contents/2656"
-},
-{
-"id":"m206",
-"d":"2023-02-04",
-"s":[
-[
-"Giulia"
-],
-[
-"Suzu Suzuki"
-]
-],
-"t":"single",
-"e":4,
-"r":8.58,
-"v":182,
-"c":"67646",
-"u":"https://www.stardom-world.com/contents/4419"
-},
-{
-"id":"m205",
-"d":"2022-02-23",
-"s":[
-[
-"Natsupoi"
-],
-[
-"Saya Kamitani"
-]
-],
-"t":"single",
-"e":4,
-"r":8.58,
-"v":177,
-"c":"48786",
-"u":"https://www.stardom-world.com/contents/3533"
-},
-{
-"id":"m207",
-"d":"2025-08-23",
-"s":[
-[
-"AZM"
-],
-[
-"Rina"
-]
-],
-"t":"single",
-"e":5,
-"r":8.58,
-"v":177,
-"c":"121798",
-"u":"https://www.stardom-world.com/contents/7653"
-},
-{
-"id":"m208",
-"d":"2020-01-19",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Momo Watanabe"
-]
-],
-"t":"single",
-"e":4,
-"r":8.58,
-"v":103,
-"c":"12046",
-"u":"https://www.stardom-world.com/contents/1024"
-},
-{
-"id":"m209",
-"d":"2023-04-23",
-"s":[
-[
-"Chihiro Hashimoto"
-],
-[
-"Syuri"
-]
-],
-"t":"single",
-"e":4,
-"r":8.57,
-"v":314,
-"c":"71785",
-"u":"https://www.stardom-world.com/contents/9157",
-"n":"Knockout Or Submission Only"
-},
-{
-"id":"m213",
-"d":"2024-05-05",
-"s":[
-[
-"Hazuki",
-"Koguma"
-],
-[
-"Mei Seira",
-"Suzu Suzuki"
-]
-],
-"t":"tag",
-"e":5,
-"r":8.56,
-"v":143,
-"c":"92062",
-"u":null
-},
-{
-"id":"m212",
-"d":"2017-09-10",
-"s":[
-[
-"Hana Kimura"
-],
-[
-"Kagetsu"
-]
-],
-"t":"single",
-"e":2,
-"r":8.56,
-"v":35,
-"c":"16600",
-"u":null
-},
-{
-"id":"m210",
-"d":"2025-04-27",
-"s":[
-[
-"Mei Seira"
-],
-[
-"Suzu Suzuki"
-]
-],
-"t":"single",
-"e":5,
-"r":8.55,
-"v":337,
-"c":"114249",
-"u":null,
-"n":"No Disqualification"
-},
-{
-"id":"m211",
-"d":"2025-02-02",
-"s":[
-[
-"Saya Kamitani"
-],
-[
-"Suzu Suzuki"
-]
-],
-"t":"single",
-"e":5,
-"r":8.55,
-"v":226,
-"c":"108868",
-"u":null
-},
-{
-"id":"m214",
-"d":"2018-06-17",
-"s":[
-[
-"Jungle Kyona"
-],
-[
-"Momo Watanabe"
-]
-],
-"t":"single",
-"e":2,
-"r":8.55,
-"v":50,
-"c":"9640",
-"u":null
-},
-{
-"id":"m215",
-"d":"2025-12-29",
-"s":[
-[
-"Saori Anou"
-],
-[
-"Saya Kamitani"
-]
-],
-"t":"single",
-"e":5,
-"r":8.54,
-"v":193,
-"c":"129782",
-"u":"https://www.stardom-world.com/contents/8155"
-},
-{
-"id":"m216",
-"d":"2014-01-26",
-"s":[
-[
-"Io Shirai"
-],
-[
-"Natsuki Taiyo"
-]
-],
-"t":"single",
-"e":1,
-"r":8.54,
-"v":49,
-"c":"5977",
-"u":null
-},
-{
-"id":"m217",
-"d":"2021-08-01",
-"s":[
-[
-"Giulia"
-],
-[
-"Mayu Iwatani"
-]
-],
-"t":"single",
-"e":4,
-"r":8.53,
-"v":115,
-"c":"38174",
-"u":"https://www.stardom-world.com/contents/3028"
-},
-{
-"id":"m218",
-"d":"2022-10-01",
-"s":[
-[
-"Giulia"
-],
-[
-"Suzu Suzuki"
-]
-],
-"t":"single",
-"e":4,
-"r":8.52,
-"v":149,
-"c":"60825",
-"u":"https://www.stardom-world.com/contents/4138"
-},
-{
-"id":"m219",
-"d":"2019-01-14",
-"s":[
-[
-"Jungle Kyona"
-],
-[
-"Kagetsu"
-]
-],
-"t":"single",
-"e":3,
-"r":8.52,
-"v":65,
-"c":"10144",
-"u":null
-},
-{
-"id":"m220",
-"d":"2022-07-30",
-"s":[
-[
-"Giulia"
-],
-[
-"Hazuki"
-]
-],
-"t":"single",
-"e":4,
-"r":8.51,
-"v":130,
-"c":"57284",
-"u":"https://www.stardom-world.com/contents/3931"
-},
-{
-"id":"m223",
-"d":"2023-08-13",
-"s":[
-[
-"Mayu Iwatani"
-],
-[
-"Utami Hayashishita"
-]
-],
-"t":"single",
-"e":4,
-"r":8.5,
-"v":157,
-"c":"77751",
-"u":"https://www.stardom-world.com/contents/5009"
-},
-{
-"id":"m221",
-"d":"2024-10-05",
-"s":[
-[
-"Suzu Suzuki"
-],
-[
-"Tam Nakano"
-]
-],
-"t":"single",
-"e":5,
-"r":8.5,
-"v":132,
-"c":"101446",
-"u":"https://www.stardom-world.com/contents/6066"
-},
-{
-"id":"m222",
-"d":"2016-04-02",
-"s":[
-[
-"Hiroyo Matsumoto",
-"Kagetsu"
-],
-[
-"Io Shirai",
-"Mayu Iwatani"
-]
-],
-"t":"tag",
-"e":2,
-"r":8.5,
-"v":27,
-"c":"12232",
-"u":null
-}
+{"id":"m055","d":"2015-12-23","s":[["Io Shirai"],["Meiko Satomura"]],"t":"single","e":2,"r":9.55,"v":270,"c":"7101","u":null},
+{"id":"m060","d":"2025-04-27","s":[["Saya Kamitani"],["Tam Nakano"]],"t":"single","e":5,"r":9.54,"v":592,"c":"114246","u":"https://www.stardom-world.com/contents/6819","n":"Career Vs Career"},
+{"id":"m095","d":"2016-01-17","s":[["Io Shirai"],["Kairi Hojo"]],"t":"single","e":2,"r":9.47,"v":189,"c":"11827","u":null},
+{"id":"m100","d":"2017-06-21","s":[["Io Shirai"],["Mayu Iwatani"]],"t":"single","e":2,"r":9.47,"v":228,"c":"8679","u":null},
+{"id":"m099","d":"2021-06-12","s":[["Syuri"],["Utami Hayashishita"]],"t":"single","e":4,"r":9.46,"v":484,"c":"35459","u":"https://www.stardom-world.com/contents/2883"},
+{"id":"m101","d":"2016-12-22","s":[["Io Shirai"],["Mayu Iwatani"]],"t":"single","e":2,"r":9.45,"v":293,"c":"8028","u":null},
+{"id":"m102","d":"2022-12-29","s":[["Giulia"],["Syuri"]],"t":"single","e":4,"r":9.43,"v":430,"c":"65649","u":null},
+{"id":"m103","d":"2021-12-29","s":[["Syuri"],["Utami Hayashishita"]],"t":"single","e":4,"r":9.36,"v":285,"c":"45819","u":"https://www.stardom-world.com/contents/3407","n":"No Time Limit"},
+{"id":"m104","d":"2015-06-14","s":[["Kairi Hojo"],["Meiko Satomura"]],"t":"single","e":2,"r":9.35,"v":202,"c":"6884","u":"https://www.stardom-world.com/contents/3576"},
+{"id":"m106","d":"2016-03-21","s":[["Io Shirai","Mayu Iwatani"],["Kairi Hojo","Meiko Satomura"]],"t":"tag","e":2,"r":9.33,"v":137,"c":"7319","u":null},
+{"id":"m105","d":"2019-06-16","s":[["Arisa Hoshiki"],["Tam Nakano"]],"t":"single","e":3,"r":9.31,"v":170,"c":"11144","u":"https://www.stardom-world.com/contents/461"},
+{"id":"m107","d":"2025-06-21","s":[["Sareee"],["Syuri"]],"t":"single","e":5,"r":9.29,"v":316,"c":"117758","u":"https://www.stardom-world.com/contents/7404"},
+{"id":"m108","d":"2025-04-27","s":[["Mayu Iwatani"],["Syuri"]],"t":"single","e":5,"r":9.29,"v":437,"c":"114245","u":"https://www.stardom-world.com/contents/6828"},
+{"id":"m109","d":"2014-07-10","s":[["Io Shirai"],["Meiko Satomura"]],"t":"single","e":1,"r":9.27,"v":109,"c":"11838","u":null},
+{"id":"m110","d":"2014-12-23","s":[["Kairi Hojo","Nanae Takahashi"],["Risa Sera","Takumi Iroha"]],"t":"tag","e":1,"r":9.27,"v":48,"c":"11840","u":null},
+{"id":"m111","d":"2017-03-20","s":[["Io Shirai"],["Kairi Hojo"]],"t":"single","e":2,"r":9.26,"v":139,"c":"8290","u":"https://www.stardom-world.com/contents/3076"},
+{"id":"m112","d":"2023-06-25","s":[["AZM","Hina","Lady C","Miyu Amasaki","Saya Kamitani","Utami Hayashishita"],["Momo Watanabe","Natsuko Tora","Rina","Ruaka","Saki Kashima","Starlight Kid"]],"t":"cage","e":4,"r":9.25,"v":298,"c":"75161","u":"https://www.stardom-world.com/contents/4823","n":"twelve"},
+{"id":"m115","d":"2021-09-25","s":[["Momo Watanabe"],["Syuri"]],"t":"single","e":4,"r":9.24,"v":186,"c":"40965","u":"https://www.stardom-world.com/contents/3220"},
+{"id":"m114","d":"2018-08-12","s":[["Kagetsu"],["Mayu Iwatani"]],"t":"single","e":3,"r":9.24,"v":83,"c":"11971","u":null},
+{"id":"m113","d":"2017-03-05","s":[["Hiroyo Matsumoto","Jungle Kyona"],["Kairi Hojo","Yoko Bito"]],"t":"tag","e":2,"r":9.24,"v":62,"c":"13840","u":"https://www.stardom-world.com/contents/2851"},
+{"id":"m117","d":"2024-04-27","s":[["Mayu Iwatani"],["Sareee"]],"t":"single","e":5,"r":9.21,"v":406,"c":"91620","u":"https://www.stardom-world.com/contents/5681"},
+{"id":"m116","d":"2016-05-15","s":[["Io Shirai"],["Mayu Iwatani"]],"t":"single","e":2,"r":9.21,"v":148,"c":"7449","u":"https://www.stardom-world.com/contents/1271"},
+{"id":"m118","d":"2020-02-08","s":[["Mayu Iwatani"],["Takumi Iroha"]],"t":"single","e":4,"r":9.21,"v":188,"c":"12091","u":null},
+{"id":"m121","d":"2026-07-18","s":[["Natsupoi"],["Syuri"]],"t":"single","e":5,"r":9.2,"v":235,"c":"143384","u":"https://www.stardom-world.com/contents/9093"},
+{"id":"m119","d":"2024-12-29","s":[["Natsupoi"],["Starlight Kid"]],"t":"single","e":5,"r":9.2,"v":293,"c":"106798","u":"https://www.stardom-world.com/contents/6423"},
+{"id":"m120","d":"2023-04-23","s":[["Giulia"],["Tam Nakano"]],"t":"single","e":4,"r":9.19,"v":391,"c":"71786","u":"https://www.stardom-world.com/contents/9159"},
+{"id":"m122","d":"2022-11-19","s":[["Syuri"],["Utami Hayashishita"]],"t":"single","e":4,"r":9.17,"v":173,"c":"63655","u":"https://www.stardom-world.com/contents/4258"},
+{"id":"m123","d":"2020-01-26","s":[["Jungle Kyona","Momo Watanabe"],["Kagetsu","Mayu Iwatani"]],"t":"tag","e":4,"r":9.16,"v":100,"c":"12066","u":null},
+{"id":"m124","d":"2023-03-04","s":[["Hazuki"],["Saya Kamitani"]],"t":"single","e":4,"r":9.15,"v":267,"c":"69051","u":"https://www.stardom-world.com/contents/4480"},
+{"id":"m125","d":"2019-08-10","s":[["Arisa Hoshiki"],["Jungle Kyona"]],"t":"single","e":3,"r":9.11,"v":115,"c":"11358","u":null},
+{"id":"m126","d":"2022-11-20","s":[["KAIRI"],["Mayu Iwatani"]],"t":"single","e":4,"r":9.11,"v":342,"c":"63688","u":null},
+{"id":"m127","d":"2024-01-04","s":[["Mayu Iwatani"],["Syuri"]],"t":"single","e":4,"r":9.11,"v":343,"c":"84752","u":null},
+{"id":"m128","d":"2021-03-03","s":[["Giulia"],["Tam Nakano"]],"t":"single","e":4,"r":9.11,"v":290,"c":"29725","u":"https://www.stardom-world.com/contents/2631","n":"Hair Vs Hair"},
+{"id":"m129","d":"2017-03-09","s":[["Chihiro Hashimoto","Mayu Iwatani"],["Io Shirai","Meiko Satomura"]],"t":"tag","e":2,"r":9.1,"v":96,"c":"8288","u":null},
+{"id":"m132","d":"2022-01-29","s":[["Giulia"],["Mayu Iwatani"]],"t":"single","e":4,"r":9.08,"v":283,"c":"47542","u":null},
+{"id":"m134","d":"2015-08-23","s":[["Io Shirai"],["Mayu Iwatani"]],"t":"single","e":2,"r":9.07,"v":120,"c":"11757","u":null},
+{"id":"m130","d":"2019-03-03","s":[["Jungle Kyona"],["Momo Watanabe"]],"t":"single","e":3,"r":9.07,"v":135,"c":"10382","u":null},
+{"id":"m135","d":"2022-02-23","s":[["AZM"],["Starlight Kid"]],"t":"single","e":4,"r":9.07,"v":273,"c":"48787","u":"https://www.stardom-world.com/contents/3532"},
+{"id":"m136","d":"2018-01-21","s":[["AZM","HZK","Io Shirai","Momo Watanabe","Viper"],["Hana Kimura","Kagetsu","Kris Wolf","Natsu Sumire","Tam Nakano"]],"t":"gauntlet","e":2,"r":9.06,"v":92,"c":"11592","u":null,"n":"ten"},
+{"id":"m133","d":"2019-12-24","s":[["Kagetsu"],["Mayu Iwatani"]],"t":"single","e":3,"r":9.06,"v":145,"c":"11973","u":null},
+{"id":"m137","d":"2019-07-15","s":[["Jungle Kyona","Konami"],["Momo Watanabe","Utami Hayashishita"]],"t":"tag","e":3,"r":9.04,"v":67,"c":"11539","u":null},
+{"id":"m131","d":"2015-09-23","s":[["DASH Chisako","Sendai Sachiko"],["Io Shirai","Mayu Iwatani"]],"t":"tag","e":2,"r":9.03,"v":59,"c":"5534","u":null},
+{"id":"m138","d":"2020-10-18","s":[["Mayu Iwatani"],["Takumi Iroha"]],"t":"single","e":4,"r":9.03,"v":135,"c":"22634","u":null},
+{"id":"m142","d":"2013-12-29","s":[["Arisa Nakajima"],["Io Shirai"]],"t":"single","e":1,"r":9.0,"v":97,"c":"8489","u":null},
+{"id":"m139","d":"2020-07-24","s":[["Jungle Kyona"],["Mayu Iwatani"]],"t":"single","e":4,"r":9.0,"v":120,"c":"14797","u":null},
+{"id":"m140","d":"2021-09-25","s":[["Syuri"],["Takumi Iroha"]],"t":"single","e":4,"r":9.0,"v":158,"c":"40966","u":"https://www.stardom-world.com/contents/3218"},
+{"id":"m141","d":"2021-07-31","s":[["Mayu Iwatani"],["Momo Watanabe"]],"t":"single","e":4,"r":8.99,"v":152,"c":"38161","u":"https://www.stardom-world.com/contents/3018"},
+{"id":"m143","d":"2022-03-26","s":[["Giulia"],["Syuri"]],"t":"single","e":4,"r":8.98,"v":228,"c":"50384","u":"https://www.stardom-world.com/contents/3613"},
+{"id":"m144","d":"2018-07-22","s":[["Kagetsu"],["Viper"]],"t":"single","e":3,"r":8.97,"v":29,"c":"16864","u":"https://www.stardom-world.com/contents/1883"},
+{"id":"m145","d":"2022-10-01","s":[["Giulia"],["Tam Nakano"]],"t":"single","e":4,"r":8.97,"v":200,"c":"60817","u":null},
+{"id":"m146","d":"2015-07-26","s":[["Kairi Hojo"],["Meiko Satomura"]],"t":"single","e":2,"r":8.95,"v":75,"c":"7098","u":null},
+{"id":"m148","d":"2018-06-17","s":[["Hazuki","Kagetsu"],["Io Shirai","Mayu Iwatani"]],"t":"tag","e":2,"r":8.94,"v":84,"c":"9639","u":null},
+{"id":"m149","d":"2025-02-24","s":[["Rina"],["Starlight Kid"]],"t":"single","e":5,"r":8.94,"v":247,"c":"110188","u":"https://www.stardom-world.com/contents/6608"},
+{"id":"m150","d":"2017-03-26","s":[["Kairi Hojo"],["Konami"]],"t":"single","e":2,"r":8.93,"v":60,"c":"11644","u":"https://www.stardom-world.com/contents/3088"},
+{"id":"m147","d":"2019-07-24","s":[["Arisa Hoshiki"],["Hazuki"]],"t":"single","e":3,"r":8.92,"v":102,"c":"11254","u":"https://www.stardom-world.com/contents/533"},
+{"id":"m151","d":"2018-05-23","s":[["Io Shirai"],["Momo Watanabe"]],"t":"single","e":2,"r":8.9,"v":108,"c":"9637","u":"https://www.stardom-world.com/contents/1783"},
+{"id":"m152","d":"2023-07-23","s":[["Suzu Suzuki"],["Syuri"]],"t":"single","e":4,"r":8.89,"v":210,"c":"76672","u":"https://www.stardom-world.com/contents/4939"},
+{"id":"m153","d":"2025-02-02","s":[["AZM","Miyu Amasaki","Starlight Kid"],["Natsupoi","Saori Anou","Tam Nakano"]],"t":"six","e":5,"r":8.86,"v":284,"c":"108869","u":"https://www.stardom-world.com/contents/6534"},
+{"id":"m156","d":"2026-01-11","s":[["Hazuki"],["Mei Seira"]],"t":"single","e":5,"r":8.86,"v":228,"c":"130711","u":"https://www.stardom-world.com/contents/8217"},
+{"id":"m154","d":"2016-09-03","s":[["Io Shirai"],["Kairi Hojo"]],"t":"single","e":2,"r":8.85,"v":102,"c":"7834","u":null},
+{"id":"m155","d":"2025-03-03","s":[["Saya Kamitani"],["Tam Nakano"]],"t":"single","e":5,"r":8.85,"v":284,"c":"110639","u":"https://www.stardom-world.com/contents/6635","n":"Loser Leaves"},
+{"id":"m157","d":"2025-08-23","s":[["AZM"],["Momo Watanabe"]],"t":"single","e":5,"r":8.83,"v":223,"c":"121785","u":"https://www.stardom-world.com/contents/7661"},
+{"id":"m159","d":"2017-09-18","s":[["Kagetsu"],["Mayu Iwatani"]],"t":"single","e":2,"r":8.83,"v":34,"c":"16645","u":null},
+{"id":"m158","d":"2021-12-29","s":[["Saya Kamitani"],["Tam Nakano"]],"t":"single","e":4,"r":8.82,"v":209,"c":"45822","u":"https://www.stardom-world.com/contents/3406"},
+{"id":"m160","d":"2026-08-18","s":[["Konami"],["Rina"]],"t":"single","e":5,"r":8.82,"v":143,"c":"145488","u":"https://www.stardom-world.com/contents/9252"},
+{"id":"m161","d":"2018-08-18","s":[["Kagetsu"],["Konami"]],"t":"single","e":3,"r":8.82,"v":32,"c":"16866","u":null},
+{"id":"m162","d":"2022-03-27","s":[["Saya Kamitani"],["Tam Nakano"]],"t":"single","e":4,"r":8.81,"v":191,"c":"50446","u":null},
+{"id":"m163","d":"2016-11-11","s":[["Io Shirai","Mayu Iwatani"],["Kairi Hojo","Yoko Bito"]],"t":"tag","e":2,"r":8.78,"v":36,"c":"13380","u":null},
+{"id":"m164","d":"2017-10-17","s":[["Takumi Iroha"],["Yoko Bito"]],"t":"single","e":2,"r":8.77,"v":38,"c":"8982","u":null},
+{"id":"m166","d":"2025-08-20","s":[["AZM"],["Saya Kamitani"]],"t":"single","e":5,"r":8.77,"v":209,"c":"121625","u":"https://www.stardom-world.com/contents/7647"},
+{"id":"m165","d":"2025-09-27","s":[["AZM"],["Saya Kamitani"]],"t":"single","e":5,"r":8.76,"v":239,"c":"123768","u":"https://www.stardom-world.com/contents/7763"},
+{"id":"m167","d":"2012-03-20","s":[["Meiko Satomura"],["Nanae Takahashi"]],"t":"single","e":1,"r":8.75,"v":59,"c":"5160","u":null},
+{"id":"m169","d":"2023-04-23","s":[["Mina Shirakawa"],["Saya Kamitani"]],"t":"single","e":4,"r":8.75,"v":333,"c":"71784","u":"https://www.stardom-world.com/contents/9156"},
+{"id":"m170","d":"2023-07-23","s":[["Giulia"],["Saori Anou"]],"t":"single","e":4,"r":8.75,"v":205,"c":"76673","u":"https://www.stardom-world.com/contents/4941"},
+{"id":"m168","d":"2025-12-29","s":[["Natsupoi"],["Sareee"]],"t":"single","e":5,"r":8.75,"v":204,"c":"129775","u":"https://www.stardom-world.com/contents/8152"},
+{"id":"m172","d":"2023-05-04","s":[["Mina Shirakawa"],["Natsupoi"]],"t":"single","e":4,"r":8.74,"v":144,"c":"72417","u":"https://www.stardom-world.com/contents/4674"},
+{"id":"m171","d":"2018-05-05","s":[["Io Shirai"],["Kagetsu"]],"t":"single","e":2,"r":8.74,"v":41,"c":"16804","u":null},
+{"id":"m175","d":"2015-02-22","s":[["Io Shirai"],["Koguma"]],"t":"single","e":1,"r":8.72,"v":31,"c":"11845","u":null},
+{"id":"m174","d":"2018-02-18","s":[["Io Shirai"],["Momo Watanabe"]],"t":"single","e":2,"r":8.72,"v":102,"c":"9253","u":"https://www.stardom-world.com/contents/1619"},
+{"id":"m173","d":"2023-03-04","s":[["AZM"],["Starlight Kid"]],"t":"single","e":4,"r":8.72,"v":217,"c":"69052","u":"https://www.stardom-world.com/contents/4481"},
+{"id":"m176","d":"2022-10-23","s":[["Mayu Iwatani"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.71,"v":120,"c":"62158","u":"https://www.stardom-world.com/contents/4201"},
+{"id":"m177","d":"2026-06-20","s":[["Sayaka Kurara"],["Suzu Suzuki"]],"t":"single","e":5,"r":8.71,"v":159,"c":"141778","u":"https://www.stardom-world.com/contents/8754"},
+{"id":"m178","d":"2019-09-22","s":[["Mayu Iwatani"],["Momo Watanabe"]],"t":"single","e":3,"r":8.7,"v":86,"c":"11476","u":null},
+{"id":"m179","d":"2026-03-15","s":[["Hanan"],["Rina"]],"t":"single","e":5,"r":8.68,"v":162,"c":"134901","u":"https://www.stardom-world.com/contents/8468"},
+{"id":"m183","d":"2026-08-23","s":[["Rina"],["Starlight Kid"]],"t":"single","e":5,"r":8.67,"v":192,"c":"145750","u":"https://www.stardom-world.com/contents/9275"},
+{"id":"m180","d":"2021-10-09","s":[["Takumi Iroha"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.67,"v":106,"c":"41622","u":"https://www.stardom-world.com/contents/3259"},
+{"id":"m181","d":"2018-10-23","s":[["Mayu Iwatani"],["Momo Watanabe"]],"t":"single","e":3,"r":8.67,"v":50,"c":"9901","u":null},
+{"id":"m184","d":"2022-10-01","s":[["Mayu Iwatani"],["Starlight Kid"]],"t":"single","e":4,"r":8.65,"v":169,"c":"60820","u":"https://www.stardom-world.com/contents/4137"},
+{"id":"m186","d":"2014-08-17","s":[["Io Shirai","Mayu Iwatani","Yoshiko"],["Kairi Hojo","Koguma","Nanae Takahashi"]],"t":"six","e":1,"r":8.65,"v":36,"c":"36485","u":null},
+{"id":"m187","d":"2022-08-27","s":[["Giulia"],["Starlight Kid"]],"t":"single","e":4,"r":8.64,"v":173,"c":"58905","u":"https://www.stardom-world.com/contents/4011"},
+{"id":"m182","d":"2017-05-14","s":[["Io Shirai"],["Toni Storm"]],"t":"single","e":2,"r":8.64,"v":66,"c":"11846","u":"https://www.stardom-world.com/contents/1170"},
+{"id":"m190","d":"2020-11-15","s":[["Mayu Iwatani"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.64,"v":99,"c":"24187","u":"https://www.stardom-world.com/contents/7169"},
+{"id":"m185","d":"2022-04-29","s":[["AZM"],["Mei Suruga"]],"t":"single","e":4,"r":8.64,"v":165,"c":"51995","u":"https://www.stardom-world.com/contents/3709"},
+{"id":"m188","d":"2025-09-06","s":[["Starlight Kid"],["Tomoka Inaba"]],"t":"single","e":5,"r":8.63,"v":144,"c":"122570","u":"https://www.stardom-world.com/contents/7697"},
+{"id":"m189","d":"2020-12-20","s":[["Momo Watanabe"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.63,"v":102,"c":"26148","u":null},
+{"id":"m193","d":"2018-03-28","s":[["Toni Storm"],["Viper"]],"t":"single","e":2,"r":8.63,"v":26,"c":"12907","u":null},
+{"id":"m191","d":"2018-04-15","s":[["Io Shirai"],["Kagetsu"],["Mayu Iwatani"]],"t":"way3","e":2,"r":8.62,"v":44,"c":"16716","u":null},
+{"id":"m197","d":"2026-10-29","s":[["Starlight Kid"],["Suzu Suzuki"]],"t":"single","e":5,"r":8.61,"v":102,"c":"149824","u":"https://www.stardom-world.com/contents/9267"},
+{"id":"m194","d":"2017-08-13","s":[["Kagetsu"],["Mayu Iwatani"]],"t":"single","e":2,"r":8.61,"v":40,"c":"11970","u":null},
+{"id":"m201","d":"2026-02-07","s":[["Saya Kamitani"],["Starlight Kid"]],"t":"single","e":5,"r":8.61,"v":217,"c":"132326","u":"https://www.stardom-world.com/contents/8324"},
+{"id":"m195","d":"2026-04-26","s":[["Sayaka Kurara"],["Saya Kamitani"]],"t":"single","e":5,"r":8.6,"v":181,"c":"137637","u":"https://www.stardom-world.com/contents/8606"},
+{"id":"m196","d":"2020-09-28","s":[["AZM","Momo Watanabe","Utami Hayashishita"],["Mei Hoshizuki","Rin Kadokura","Takumi Iroha"]],"t":"six","e":4,"r":8.6,"v":49,"c":"21433","u":null},
+{"id":"m198","d":"2019-12-24","s":[["Arisa Hoshiki"],["Konami"]],"t":"single","e":3,"r":8.6,"v":81,"c":"12016","u":"https://www.stardom-world.com/contents/963"},
+{"id":"m199","d":"2020-10-03","s":[["Mayu Iwatani"],["Syuri"]],"t":"single","e":4,"r":8.59,"v":99,"c":"21955","u":"https://www.stardom-world.com/contents/7274"},
+{"id":"m204","d":"2017-02-23","s":[["Jungle Kyona"],["Kairi Hojo"]],"t":"single","e":2,"r":8.59,"v":50,"c":"11597","u":"https://www.stardom-world.com/contents/2656"},
+{"id":"m203","d":"2024-03-09","s":[["Chihiro Hashimoto","Sareee"],["Natsupoi","Saori Anou"]],"t":"tag","e":5,"r":8.59,"v":159,"c":"88769","u":null},
+{"id":"m205","d":"2022-02-23","s":[["Natsupoi"],["Saya Kamitani"]],"t":"single","e":4,"r":8.58,"v":178,"c":"48786","u":"https://www.stardom-world.com/contents/3533"},
+{"id":"m207","d":"2025-08-23","s":[["AZM"],["Rina"]],"t":"single","e":5,"r":8.58,"v":179,"c":"121798","u":"https://www.stardom-world.com/contents/7653"},
+{"id":"m202","d":"2025-07-21","s":[["Saori Anou"],["Starlight Kid"]],"t":"single","e":5,"r":8.57,"v":149,"c":"119622","u":"https://www.stardom-world.com/contents/7499"},
+{"id":"m206","d":"2023-02-04","s":[["Giulia"],["Suzu Suzuki"]],"t":"single","e":4,"r":8.57,"v":184,"c":"67646","u":"https://www.stardom-world.com/contents/4419"},
+{"id":"m208","d":"2020-01-19","s":[["Mayu Iwatani"],["Momo Watanabe"]],"t":"single","e":4,"r":8.57,"v":104,"c":"12046","u":"https://www.stardom-world.com/contents/1024"},
+{"id":"m209","d":"2023-04-23","s":[["Chihiro Hashimoto"],["Syuri"]],"t":"single","e":4,"r":8.57,"v":314,"c":"71785","u":"https://www.stardom-world.com/contents/9157","n":"Knockout Or Submission Only"},
+{"id":"m200","d":"2023-05-14","s":[["Ami Sourei","Aya Sakura","AZM","Giulia","HANAKO","Hanan","Hazuki","Hina","Kakeru Sekiguchi","Koguma","Lady C","Maika","Mai Sakurai","Mayu Iwatani","Mina Shirakawa","MIRAI","Miyu Amasaki","Miyuki Takase","Momo Watanabe","Natsuko Tora","Natsupoi","Rina","Ruaka","Saki Kashima","Saya Iida","Saya Kamitani","Starlight Kid","Syuri","Tam Nakano","Thekla","Utami Hayashishita","Waka Tsukiyama"],["Himeka"]],"t":"handicap","e":4,"r":8.57,"v":59,"c":"72995","u":null,"n":"handicap 32v1 gauntlet"},
+{"id":"m192","d":"2019-01-27","s":[["Hazuki"],["Kagetsu"]],"t":"single","e":3,"r":8.57,"v":52,"c":"11120","u":null},
+{"id":"m213","d":"2024-05-05","s":[["Hazuki","Koguma"],["Mei Seira","Suzu Suzuki"]],"t":"tag","e":5,"r":8.56,"v":143,"c":"92062","u":null},
+{"id":"m214","d":"2018-06-17","s":[["Jungle Kyona"],["Momo Watanabe"]],"t":"single","e":2,"r":8.56,"v":51,"c":"9640","u":null},
+{"id":"m212","d":"2017-09-10","s":[["Hana Kimura"],["Kagetsu"]],"t":"single","e":2,"r":8.56,"v":35,"c":"16600","u":null},
+{"id":"m210","d":"2025-04-27","s":[["Mei Seira"],["Suzu Suzuki"]],"t":"single","e":5,"r":8.55,"v":339,"c":"114249","u":null,"n":"No Disqualification"},
+{"id":"m211","d":"2025-02-02","s":[["Saya Kamitani"],["Suzu Suzuki"]],"t":"single","e":5,"r":8.55,"v":226,"c":"108868","u":null},
+{"id":"m216","d":"2014-01-26","s":[["Io Shirai"],["Natsuki Taiyo"]],"t":"single","e":1,"r":8.55,"v":50,"c":"5977","u":null},
+{"id":"m215","d":"2025-12-29","s":[["Saori Anou"],["Saya Kamitani"]],"t":"single","e":5,"r":8.54,"v":193,"c":"129782","u":"https://www.stardom-world.com/contents/8155"},
+{"id":"c12864","d":"2012-12-24","s":[["Nanae Takahashi"],["Yuzuki Aikawa"]],"t":"single","e":1,"r":8.54,"v":25,"c":"12864","u":null},
+{"id":"m217","d":"2021-08-01","s":[["Giulia"],["Mayu Iwatani"]],"t":"single","e":4,"r":8.53,"v":115,"c":"38174","u":"https://www.stardom-world.com/contents/3028"},
+{"id":"m218","d":"2022-10-01","s":[["Giulia"],["Suzu Suzuki"]],"t":"single","e":4,"r":8.52,"v":149,"c":"60825","u":"https://www.stardom-world.com/contents/4138"},
+{"id":"m220","d":"2022-07-30","s":[["Giulia"],["Hazuki"]],"t":"single","e":4,"r":8.51,"v":130,"c":"57284","u":"https://www.stardom-world.com/contents/3931"},
+{"id":"m221","d":"2024-10-05","s":[["Suzu Suzuki"],["Tam Nakano"]],"t":"single","e":5,"r":8.5,"v":132,"c":"101446","u":"https://www.stardom-world.com/contents/6066"},
+{"id":"m222","d":"2016-04-02","s":[["Hiroyo Matsumoto","Kagetsu"],["Io Shirai","Mayu Iwatani"]],"t":"tag","e":2,"r":8.5,"v":27,"c":"12232","u":null},
+{"id":"m223","d":"2023-08-13","s":[["Mayu Iwatani"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.5,"v":157,"c":"77751","u":"https://www.stardom-world.com/contents/5009"},
+{"id":"c141776","d":"2026-06-20","s":[["Rina Yamashita"],["Syuri"]],"t":"single","e":5,"r":8.49,"v":142,"c":"141776","u":null},
+{"id":"c112602","d":"2025-04-02","s":[["Saori Anou"],["Tam Nakano"]],"t":"single","e":5,"r":8.49,"v":143,"c":"112602","u":null},
+{"id":"c40185","d":"2021-09-06","s":[["Takumi Iroha"],["Tam Nakano"]],"t":"single","e":4,"r":8.48,"v":80,"c":"40185","u":null},
+{"id":"m219","d":"2019-01-14","s":[["Jungle Kyona"],["Kagetsu"]],"t":"single","e":3,"r":8.48,"v":66,"c":"10144","u":null},
+{"id":"c8264","d":"2017-02-23","s":[["Io Shirai"],["Shayna Baszler"]],"t":"single","e":2,"r":8.47,"v":92,"c":"8264","u":null},
+{"id":"c131276","d":"2026-01-21","s":[["Konami"],["Rina"]],"t":"single","e":5,"r":8.47,"v":147,"c":"131276","u":null},
+{"id":"c29726","d":"2021-03-03","s":[["Mayu Iwatani"],["Yoshiko"]],"t":"single","e":4,"r":8.47,"v":174,"c":"29726","u":null},
+{"id":"c55928","d":"2022-07-09","s":[["Saya Kamitani"],["Starlight Kid"]],"t":"single","e":4,"r":8.47,"v":138,"c":"55928","u":null},
+{"id":"c79856","d":"2023-09-30","s":[["Maika"],["Suzu Suzuki"]],"t":"single","e":4,"r":8.47,"v":136,"c":"79856","u":null},
+{"id":"c60731","d":"2022-09-24","s":[["Giulia"],["Saya Kamitani"]],"t":"single","e":4,"r":8.46,"v":81,"c":"60731","u":null},
+{"id":"c40741","d":"2021-09-20","s":[["Takumi Iroha"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.46,"v":79,"c":"40741","u":null},
+{"id":"c38175","d":"2021-08-01","s":[["Maika"],["Syuri"]],"t":"single","e":4,"r":8.46,"v":103,"c":"38175","u":null},
+{"id":"c7985","d":"2016-06-05","s":[["Io Shirai","Kairi Hojo"],["Meiko Satomura","Mika Iwata"]],"t":"tag","e":2,"r":8.46,"v":49,"c":"7985","u":null},
+{"id":"c69055","d":"2023-03-04","s":[["Giulia"],["Maya Yukihi"]],"t":"single","e":4,"r":8.43,"v":186,"c":"69055","u":null},
+{"id":"c9900","d":"2018-09-24","s":[["Mayu Iwatani"],["Utami Hayashishita"]],"t":"single","e":3,"r":8.43,"v":43,"c":"9900","u":null},
+{"id":"c60590","d":"2022-09-23","s":[["Syuri"],["Tam Nakano"]],"t":"single","e":4,"r":8.43,"v":78,"c":"60590","u":null},
+{"id":"c64460","d":"2022-12-04","s":[["Nanae Takahashi","Yuu"],["Saya Kamitani","Utami Hayashishita"]],"t":"tag","e":4,"r":8.43,"v":46,"c":"64460","u":null},
+{"id":"c12365","d":"2015-10-11","s":[["Dark Angel"],["Io Shirai"]],"t":"single","e":2,"r":8.43,"v":39,"c":"12365","u":null},
+{"id":"c34387","d":"2014-08-10","s":[["Io Shirai"],["Yoshiko"]],"t":"single","e":1,"r":8.42,"v":32,"c":"34387","u":null},
+{"id":"c151724","d":"2026-11-29","s":[["Momo Watanabe","Saya Kamitani"],["Rina Yamashita","Suzu Suzuki"]],"t":"tag","e":5,"r":8.42,"v":25,"c":"151724","u":null},
+{"id":"c21954","d":"2020-10-03","s":[["Giulia"],["Tam Nakano"]],"t":"single","e":4,"r":8.42,"v":101,"c":"21954","u":null},
+{"id":"c59699","d":"2022-09-11","s":[["Giulia"],["Mayu Iwatani"]],"t":"single","e":4,"r":8.42,"v":112,"c":"59699","u":null},
+{"id":"c31005","d":"2020-01-03","s":[["Hana Kimura","Kagetsu"],["Mayu Iwatani","Saki Kashima"]],"t":"tag","e":4,"r":8.41,"v":28,"c":"31005","u":null},
+{"id":"c13871","d":"2020-07-12","s":[["Konami"],["Mayu Iwatani"],["Momo Watanabe"]],"t":"way3","e":4,"r":8.41,"v":67,"c":"13871","u":null},
+{"id":"c53386","d":"2022-05-28","s":[["Risa Sera"],["Syuri"]],"t":"single","e":4,"r":8.41,"v":131,"c":"53386","u":null},
+{"id":"c50444","d":"2022-03-27","s":[["Mayu Iwatani"],["Syuri"]],"t":"single","e":4,"r":8.41,"v":163,"c":"50444","u":null},
+{"id":"c43426","d":"2021-11-14","s":[["AZM","Momo Watanabe"],["Hazuki","Koguma"]],"t":"tag","e":4,"r":8.41,"v":63,"c":"43426","u":null},
+{"id":"c44069","d":"2021-11-27","s":[["Maika"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.41,"v":100,"c":"44069","u":null},
+{"id":"c77489","d":"2023-08-08","s":[["Natsupoi"],["Syuri"]],"t":"single","e":4,"r":8.4,"v":127,"c":"77489","u":null},
+{"id":"c143914","d":"2026-07-26","s":[["Azusa Inaba"],["Mei Seira"]],"t":"single","e":5,"r":8.4,"v":112,"c":"143914","u":null},
+{"id":"c145483","d":"2026-08-18","s":[["Maika"],["Saya Iida"]],"t":"single","e":5,"r":8.39,"v":120,"c":"145483","u":null},
+{"id":"c55129","d":"2022-06-26","s":[["Natsupoi"],["Tam Nakano"]],"t":"single","e":4,"r":8.38,"v":161,"c":"55129","u":null},
+{"id":"c71703","d":"2023-04-14","s":[["Giulia","Syuri"],["Himeka","Maika"]],"t":"tag","e":4,"r":8.38,"v":57,"c":"71703","u":null},
+{"id":"c26149","d":"2020-12-20","s":[["Giulia"],["Syuri"]],"t":"single","e":4,"r":8.38,"v":100,"c":"26149","u":null},
+{"id":"c106797","d":"2024-12-29","s":[["Saya Kamitani"],["Tam Nakano"]],"t":"single","e":5,"r":8.38,"v":220,"c":"106797","u":null},
+{"id":"c13532","d":"2019-09-22","s":[["Hana Kimura"],["Hazuki"]],"t":"single","e":3,"r":8.38,"v":31,"c":"13532","u":null},
+{"id":"c84315","d":"2023-12-29","s":[["Maika"],["Suzu Suzuki"]],"t":"single","e":4,"r":8.37,"v":179,"c":"84315","u":null},
+{"id":"c11550","d":"2015-05-17","s":[["Kairi Hojo"],["Mayu Iwatani"]],"t":"single","e":2,"r":8.37,"v":42,"c":"11550","u":null},
+{"id":"c137647","d":"2026-04-26","s":[["Megan Bayne"],["Syuri"]],"t":"single","e":5,"r":8.37,"v":180,"c":"137647","u":null},
+{"id":"c142332","d":"2026-06-30","s":[["Suzu Suzuki"],["Utami Hayashishita"]],"t":"single","e":5,"r":8.37,"v":108,"c":"142332","u":null},
+{"id":"c62829","d":"2022-11-03","s":[["Maika"],["Syuri"]],"t":"single","e":4,"r":8.37,"v":100,"c":"62829","u":null},
+{"id":"c76679","d":"2023-07-23","s":[["Hazuki"],["Mayu Iwatani"]],"t":"single","e":4,"r":8.36,"v":167,"c":"76679","u":null},
+{"id":"c78993","d":"2023-09-10","s":[["AZM","Starlight Kid"],["Mayu Iwatani","Saki Kashima"]],"t":"tag","e":4,"r":8.36,"v":79,"c":"78993","u":null},
+{"id":"c140099","d":"2026-05-26","s":[["Ami Sourei","Hina","Lady C"],["Fukigen Death","Konami","Rina"]],"t":"six","e":5,"r":8.36,"v":74,"c":"140099","u":null},
+{"id":"c78111","d":"2023-08-15","s":[["Mayu Iwatani"],["Tam Nakano"]],"t":"single","e":4,"r":8.36,"v":89,"c":"78111","u":null},
+{"id":"c121027","d":"2025-08-09","s":[["Sareee"],["Suzu Suzuki"]],"t":"single","e":5,"r":8.35,"v":109,"c":"121027","u":null},
+{"id":"c146947","d":"2026-09-12","s":[["AZM","Miyu Amasaki"],["Momo Watanabe","Saya Kamitani"]],"t":"tag","e":5,"r":8.35,"v":98,"c":"146947","u":null},
+{"id":"c78694","d":"2023-09-03","s":[["Mei Seira","Suzu Suzuki"],["Natsupoi","Saori Anou"]],"t":"tag","e":4,"r":8.35,"v":110,"c":"78694","u":null},
+{"id":"c28950","d":"2021-02-13","s":[["Giulia"],["Starlight Kid"]],"t":"single","e":4,"r":8.35,"v":91,"c":"28950","u":null},
+{"id":"c119623","d":"2025-07-21","s":[["Natsupoi"],["Saya Kamitani"]],"t":"single","e":5,"r":8.35,"v":161,"c":"119623","u":null},
+{"id":"c80249","d":"2023-10-09","s":[["MIRAI"],["Momo Watanabe"]],"t":"single","e":4,"r":8.34,"v":89,"c":"80249","u":null},
+{"id":"c114247","d":"2025-04-27","s":[["AZM"],["Starlight Kid"]],"t":"single","e":5,"r":8.34,"v":334,"c":"114247","u":null},
+{"id":"c144063","d":"2026-07-28","s":[["Saya Kamitani"],["Starlight Kid"]],"t":"single","e":5,"r":8.34,"v":131,"c":"144063","u":null},
+{"id":"c31476","d":"2021-04-04","s":[["Bea Priestley"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.33,"v":114,"c":"31476","u":null},
+{"id":"c40967","d":"2021-09-25","s":[["Tam Nakano"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.33,"v":112,"c":"40967","u":null},
+{"id":"c20796","d":"2020-09-19","s":[["Mayu Iwatani"],["Tam Nakano"]],"t":"single","e":4,"r":8.33,"v":54,"c":"20796","u":null},
+{"id":"c11859","d":"2019-11-24","s":[["Arisa Hoshiki","Tam Nakano"],["Jungle Kyona","Konami"]],"t":"tag","e":3,"r":8.33,"v":45,"c":"11859","u":null},
+{"id":"c70253","d":"2023-03-25","s":[["KAIRI","Nanae Takahashi"],["Tam Nakano","Waka Tsukiyama"]],"t":"tag","e":4,"r":8.32,"v":77,"c":"70253","u":null},
+{"id":"c29727","d":"2021-03-03","s":[["Saya Kamitani"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.32,"v":174,"c":"29727","u":null},
+{"id":"c128549","d":"2025-12-08","s":[["Ami Sourei"],["Saya Iida"]],"t":"single","e":5,"r":8.31,"v":89,"c":"128549","u":null},
+{"id":"c75493","d":"2023-07-02","s":[["MIRAI"],["Tam Nakano"]],"t":"single","e":4,"r":8.31,"v":118,"c":"75493","u":null},
+{"id":"c119802","d":"2025-07-24","s":[["AZM"],["Bozilla"]],"t":"single","e":5,"r":8.3,"v":156,"c":"119802","u":null},
+{"id":"c53392","d":"2022-05-28","s":[["MIRAI"],["Saya Kamitani"]],"t":"single","e":4,"r":8.3,"v":121,"c":"53392","u":null},
+{"id":"c31862","d":"2013-11-04","s":[["Io Shirai"],["Nanae Takahashi"]],"t":"single","e":1,"r":8.29,"v":40,"c":"31862","u":null},
+{"id":"c122571","d":"2025-09-06","s":[["Sareee"],["Suzu Suzuki"]],"t":"single","e":5,"r":8.29,"v":140,"c":"122571","u":null},
+{"id":"c11456","d":"2019-09-08","s":[["Jungle Kyona"],["Kagetsu"]],"t":"single","e":3,"r":8.29,"v":44,"c":"11456","u":null},
+{"id":"c51996","d":"2022-04-29","s":[["Himeka"],["Syuri"]],"t":"single","e":4,"r":8.29,"v":117,"c":"51996","u":null},
+{"id":"c70777","d":"2023-04-02","s":[["AZM","Saya Kamitani","Utami Hayashishita"],["Hiragi Kurumi","Risa Sera","Suzu Suzuki"]],"t":"six","e":4,"r":8.29,"v":65,"c":"70777","u":null},
+{"id":"c15347","d":"2020-07-24","s":[["AZM","Momo Watanabe","Saya Kamitani","Utami Hayashishita"],["Giulia","Himeka","Maika","Syuri"]],"t":"eight","e":4,"r":8.28,"v":52,"c":"15347","u":null},
+{"id":"c86484","d":"2024-02-04","s":[["Hazuki"],["Mei Seira"]],"t":"single","e":4,"r":8.28,"v":145,"c":"86484","u":null},
+{"id":"c5565","d":"2013-03-17","s":[["Meiko Satomura"],["Yuzuki Aikawa"]],"t":"single","e":1,"r":8.28,"v":46,"c":"5565","u":null},
+{"id":"c31477","d":"2021-04-04","s":[["Natsupoi"],["Tam Nakano"]],"t":"single","e":4,"r":8.27,"v":121,"c":"31477","u":null},
+{"id":"c17579","d":"2015-03-29","s":[["Io Shirai"],["Kairi Hojo"]],"t":"single","e":2,"r":8.27,"v":70,"c":"17579","u":null},
+{"id":"c95006","d":"2024-06-22","s":[["Hanan","Saya Iida"],["Hazuki","Koguma"]],"t":"tag","e":5,"r":8.27,"v":100,"c":"95006","u":null},
+{"id":"c40008","d":"2021-09-04","s":[["Syuri"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.27,"v":100,"c":"40008","u":null},
+{"id":"c10023","d":"2018-11-23","s":[["Jungle Kyona","Natsuko Tora"],["Momo Watanabe","Utami Hayashishita"]],"t":"tag","e":3,"r":8.26,"v":33,"c":"10023","u":null},
+{"id":"c12851","d":"2015-07-04","s":[["Kairi Hojo"],["Takumi Iroha"]],"t":"single","e":2,"r":8.26,"v":26,"c":"12851","u":null},
+{"id":"c78145","d":"2023-08-19","s":[["Jaguar Yokota","Momoe Nakanishi","Nanae Takahashi"],["Momo Watanabe","Starlight Kid","Yuu"]],"t":"six","e":4,"r":8.25,"v":54,"c":"78145","u":null},
+{"id":"c13528","d":"2019-09-22","s":[["Hana Kimura"],["Konami"]],"t":"single","e":3,"r":8.25,"v":27,"c":"13528","u":null},
+{"id":"c141350","d":"2026-06-14","s":[["AZM","Miyu Amasaki"],["Hazuki","Koguma"]],"t":"tag","e":5,"r":8.25,"v":75,"c":"141350","u":null},
+{"id":"c79007","d":"2023-09-10","s":[["Giulia","Suzu Suzuki"],["Maika","Utami Hayashishita"]],"t":"tag","e":4,"r":8.25,"v":79,"c":"79007","u":null},
+{"id":"c45820","d":"2021-12-29","s":[["Giulia"],["Konami"]],"t":"single","e":4,"r":8.25,"v":162,"c":"45820","u":null},
+{"id":"c12419","d":"2019-12-24","s":[["Giulia"],["Hana Kimura"]],"t":"single","e":3,"r":8.24,"v":97,"c":"12419","u":null},
+{"id":"c10412","d":"2019-02-24","s":[["Konami"],["Mayu Iwatani"]],"t":"single","e":3,"r":8.24,"v":44,"c":"10412","u":null},
+{"id":"c36707","d":"2013-06-02","s":[["Io Shirai"],["Yoshiko"]],"t":"single","e":1,"r":8.24,"v":32,"c":"36707","u":null},
+{"id":"c102806","d":"2024-10-27","s":[["Mei Seira"],["Yuna Mizumori"]],"t":"single","e":5,"r":8.24,"v":66,"c":"102806","u":null},
+{"id":"c110207","d":"2025-02-24","s":[["Hanan","Saya Iida"],["Mei Seira","Suzu Suzuki"]],"t":"tag","e":5,"r":8.24,"v":163,"c":"110207","u":null},
+{"id":"c84316","d":"2023-12-29","s":[["MIRAI"],["Saori Anou"]],"t":"single","e":4,"r":8.24,"v":155,"c":"84316","u":null},
+{"id":"c16787","d":"2018-04-30","s":[["Io Shirai"],["Mayu Iwatani"]],"t":"single","e":2,"r":8.24,"v":37,"c":"16787","u":null},
+{"id":"c62180","d":"2022-10-22","s":[["Mayu Iwatani"],["Momo Watanabe"]],"t":"single","e":4,"r":8.24,"v":84,"c":"62180","u":null},
+{"id":"c9251","d":"2018-04-01","s":[["Io Shirai","Tam Nakano"],["Kagetsu","Natsu Sumire"]],"t":"tag","e":2,"r":8.23,"v":77,"c":"9251","u":null},
+{"id":"c11561","d":"2016-02-21","s":[["Evie"],["Mayu Iwatani"]],"t":"single","e":2,"r":8.23,"v":47,"c":"11561","u":null},
+{"id":"c99285","d":"2024-08-28","s":[["Saya Kamitani"],["Starlight Kid"]],"t":"single","e":5,"r":8.22,"v":97,"c":"99285","u":null},
+{"id":"c145751","d":"2026-08-23","s":[["Natsupoi"],["Saori Anou"]],"t":"single","e":5,"r":8.22,"v":133,"c":"145751","u":null},
+{"id":"c60252","d":"2022-09-18","s":[["Momo Watanabe"],["Suzu Suzuki"]],"t":"single","e":4,"r":8.22,"v":84,"c":"60252","u":null},
+{"id":"c57273","d":"2022-07-31","s":[["Syuri"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.22,"v":129,"c":"57273","u":null},
+{"id":"c11126","d":"2019-05-04","s":[["Bea Priestley"],["Kagetsu"]],"t":"single","e":3,"r":8.21,"v":41,"c":"11126","u":null},
+{"id":"c134717","d":"2026-03-11","s":[["Rina"],["Sayaka Kurara"]],"t":"single","e":5,"r":8.21,"v":111,"c":"134717","u":null},
+{"id":"c141349","d":"2026-06-14","s":[["Ami Sourei","Hina","Lady C"],["Aya Sakura","Natsupoi","Yuna Mizumori"]],"t":"six","e":5,"r":8.21,"v":69,"c":"141349","u":null},
+{"id":"c60734","d":"2022-09-24","s":[["AZM"],["Fukigen Death"],["Hazuki"]],"t":"way3","e":4,"r":8.21,"v":60,"c":"60734","u":null},
+{"id":"c58243","d":"2022-08-11","s":[["MIRAI"],["Suzu Suzuki"]],"t":"single","e":4,"r":8.21,"v":108,"c":"58243","u":null},
+{"id":"c63657","d":"2022-11-19","s":[["KAIRI"],["Saya Kamitani"]],"t":"single","e":4,"r":8.2,"v":141,"c":"63657","u":null},
+{"id":"c38551","d":"2021-08-07","s":[["AZM"],["Syuri"]],"t":"single","e":4,"r":8.19,"v":79,"c":"38551","u":null},
+{"id":"c74224","d":"2023-06-04","s":[["Giulia","Mayu Iwatani","Syuri","Tam Nakano"],["Maika","Saya Kamitani","Suzu Suzuki","Utami Hayashishita"]],"t":"eight","e":4,"r":8.19,"v":47,"c":"74224","u":null},
+{"id":"c9976","d":"2018-09-16","s":[["Hazuki"],["Mayu Iwatani"]],"t":"single","e":3,"r":8.19,"v":26,"c":"9976","u":null},
+{"id":"c124684","d":"2025-10-11","s":[["Hazuki"],["Koguma"]],"t":"single","e":5,"r":8.18,"v":89,"c":"124684","u":null},
+{"id":"c65656","d":"2022-12-29","s":[["Nanae Takahashi","Yuu"],["Natsupoi","Tam Nakano"]],"t":"tag","e":4,"r":8.18,"v":153,"c":"65656","u":null},
+{"id":"c11534","d":"2016-02-21","s":[["Io Shirai"],["Viper"]],"t":"single","e":2,"r":8.17,"v":34,"c":"11534","u":null},
+{"id":"c56814","d":"2022-07-24","s":[["Syuri"],["Tam Nakano"]],"t":"single","e":4,"r":8.17,"v":99,"c":"56814","u":null},
+{"id":"c11844","d":"2019-05-16","s":[["Kagetsu"],["Toni Storm"]],"t":"single","e":3,"r":8.17,"v":29,"c":"11844","u":null},
+{"id":"c54226","d":"2022-06-05","s":[["AZM","Lady C","Saya Kamitani","Utami Hayashishita"],["Hanan","Hazuki","Koguma","Mayu Iwatani"]],"t":"eight","e":4,"r":8.17,"v":35,"c":"54226","u":null},
+{"id":"c31828","d":"2013-08-17","s":[["Io Shirai"],["Kyoko Kimura"]],"t":"single","e":1,"r":8.16,"v":36,"c":"31828","u":null},
+{"id":"c33345","d":"2021-05-02","s":[["AZM","Momo Watanabe"],["Giulia","Syuri"]],"t":"tag","e":4,"r":8.16,"v":62,"c":"33345","u":null},
+{"id":"c16644","d":"2017-09-18","s":[["HZK"],["Io Shirai"]],"t":"single","e":2,"r":8.15,"v":25,"c":"16644","u":null},
+{"id":"c55132","d":"2022-06-26","s":[["AZM","Saya Kamitani","Utami Hayashishita"],["Hazuki","Koguma","Mayu Iwatani"]],"t":"six","e":4,"r":8.15,"v":119,"c":"55132","u":null},
+{"id":"c39667","d":"2021-08-29","s":[["Natsupoi"],["Starlight Kid"]],"t":"single","e":4,"r":8.15,"v":100,"c":"39667","u":null},
+{"id":"c67644","d":"2023-02-04","s":[["Himeka","Maika"],["Nanae Takahashi","Yuu"]],"t":"tag","e":4,"r":8.15,"v":136,"c":"67644","u":null},
+{"id":"c98432","d":"2024-08-15","s":[["Saori Anou"],["Starlight Kid"]],"t":"single","e":5,"r":8.14,"v":91,"c":"98432","u":null},
+{"id":"c117759","d":"2025-06-21","s":[["Hanan","Saya Iida"],["Natsupoi","Saori Anou"]],"t":"tag","e":5,"r":8.14,"v":148,"c":"117759","u":null},
+{"id":"c121627","d":"2025-08-20","s":[["Natsupoi"],["Rina"]],"t":"single","e":5,"r":8.14,"v":136,"c":"121627","u":null},
+{"id":"c129788","d":"2025-12-29","s":[["Konami"],["Saya Iida"]],"t":"single","e":5,"r":8.12,"v":154,"c":"129788","u":null},
+{"id":"c98173","d":"2024-08-10","s":[["Mayu Iwatani"],["Tam Nakano"]],"t":"single","e":5,"r":8.12,"v":115,"c":"98173","u":null},
+{"id":"c45353","d":"2021-12-18","s":[["AZM","Momo Watanabe","Saya Kamitani","Utami Hayashishita"],["Konami","Ruaka","Saki Kashima","Starlight Kid"]],"t":"eight","e":4,"r":8.12,"v":82,"c":"45353","u":null},
+{"id":"c55926","d":"2022-07-09","s":[["Momo Watanabe"],["Syuri"]],"t":"single","e":4,"r":8.12,"v":127,"c":"55926","u":null},
+{"id":"c85959","d":"2024-01-21","s":[["AZM","Hazuki","Saki Kashima","Starlight Kid"],["Hanan","Mayu Iwatani","Saya Kamitani","Utami Hayashishita"]],"t":"eight","e":4,"r":8.12,"v":59,"c":"85959","u":null},
+{"id":"c18122","d":"2019-09-22","s":[["Arisa Hoshiki"],["Kagetsu"]],"t":"single","e":3,"r":8.11,"v":27,"c":"18122","u":null},
+{"id":"c71781","d":"2023-04-23","s":[["Himeka"],["Maika"]],"t":"single","e":4,"r":8.11,"v":263,"c":"71781","u":null},
+{"id":"c42806","d":"2021-11-03","s":[["Hazuki"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.09,"v":85,"c":"42806","u":null},
+{"id":"c9978","d":"2018-09-24","s":[["Mayu Iwatani"],["Momo Watanabe"]],"t":"single","e":3,"r":8.09,"v":32,"c":"9978","u":null},
+{"id":"c78112","d":"2023-08-15","s":[["AZM"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.09,"v":76,"c":"78112","u":null},
+{"id":"c52355","d":"2022-05-05","s":[["Maika"],["Saya Kamitani"]],"t":"single","e":4,"r":8.09,"v":102,"c":"52355","u":null},
+{"id":"c12461","d":"2020-06-21","s":[["Giulia","Himeka","Maika","Syuri"],["Mayu Iwatani","Saya Iida","Starlight Kid","Tam Nakano"]],"t":"eight","e":4,"r":8.08,"v":35,"c":"12461","u":null},
+{"id":"c62167","d":"2022-10-23","s":[["Momo Watanabe","Starlight Kid"],["Syuri","Tomoka Inaba"]],"t":"tag","e":4,"r":8.08,"v":72,"c":"62167","u":null},
+{"id":"c41621","d":"2021-10-09","s":[["Mayu Iwatani"],["Tam Nakano"]],"t":"single","e":4,"r":8.08,"v":97,"c":"41621","u":null},
+{"id":"c91622","d":"2024-04-27","s":[["Hanan"],["Saori Anou"]],"t":"single","e":5,"r":8.08,"v":174,"c":"91622","u":null},
+{"id":"c78676","d":"2023-09-03","s":[["Mayu Iwatani"],["Syuri"]],"t":"single","e":4,"r":8.08,"v":114,"c":"78676","u":null},
+{"id":"c43554","d":"2016-01-10","s":[["Io Shirai","Mayu Iwatani"],["Jungle Kyona","Momo Watanabe"]],"t":"tag","e":2,"r":8.07,"v":29,"c":"43554","u":null},
+{"id":"c121440","d":"2025-08-16","s":[["Rina"],["Starlight Kid"]],"t":"single","e":5,"r":8.06,"v":95,"c":"121440","u":null},
+{"id":"c145486","d":"2026-08-18","s":[["Ami Sourei"],["Starlight Kid"]],"t":"single","e":5,"r":8.06,"v":114,"c":"145486","u":null},
+{"id":"c10143","d":"2019-01-14","s":[["Momo Watanabe"],["Tam Nakano"]],"t":"single","e":3,"r":8.06,"v":67,"c":"10143","u":null},
+{"id":"c42747","d":"2021-10-31","s":[["AZM","Momo Watanabe"],["Maika","Syuri"]],"t":"tag","e":4,"r":8.06,"v":53,"c":"42747","u":null},
+{"id":"c84317","d":"2023-12-29","s":[["Giulia"],["Megan Bayne"]],"t":"single","e":4,"r":8.05,"v":167,"c":"84317","u":null},
+{"id":"c71787","d":"2023-04-23","s":[["Mayu Iwatani"],["Mercedes Mone"]],"t":"single","e":4,"r":8.05,"v":403,"c":"71787","u":null},
+{"id":"c114248","d":"2025-04-27","s":[["Hanan","Saya Iida"],["Hazuki","Koguma"]],"t":"tag","e":5,"r":8.04,"v":278,"c":"114248","u":null},
+{"id":"c120037","d":"2025-07-27","s":[["Konami"],["Sareee"]],"t":"single","e":5,"r":8.04,"v":134,"c":"120037","u":null},
+{"id":"c145719","d":"2026-08-23","s":[["Starlight Kid"],["Suzu Suzuki"]],"t":"single","e":5,"r":8.03,"v":143,"c":"145719","u":null},
+{"id":"c84282","d":"2023-12-24","s":[["Giulia","Maika","MIRAI"],["Megan Bayne","Saori Anou","Suzu Suzuki"]],"t":"six","e":4,"r":8.03,"v":30,"c":"84282","u":null},
+{"id":"c95020","d":"2024-06-22","s":[["Mika Iwata"],["Saori Anou"]],"t":"single","e":5,"r":8.03,"v":94,"c":"95020","u":null},
+{"id":"c53387","d":"2022-05-28","s":[["Himeka","Maika","Natsupoi"],["Momo Watanabe","Saki Kashima","Starlight Kid"]],"t":"six","e":4,"r":8.03,"v":101,"c":"53387","u":null},
+{"id":"c145336","d":"2026-08-16","s":[["AZM"],["Rina"]],"t":"single","e":5,"r":8.03,"v":73,"c":"145336","u":null},
+{"id":"c67643","d":"2023-02-04","s":[["Chihiro Hashimoto"],["MIRAI"]],"t":"single","e":4,"r":8.03,"v":155,"c":"67643","u":null},
+{"id":"c114057","d":"2025-04-24","s":[["AZM","Saya Kamitani"],["Starlight Kid","Tam Nakano"]],"t":"tag","e":5,"r":8.02,"v":80,"c":"114057","u":null},
+{"id":"c75160","d":"2023-06-25","s":[["Giulia","Mai Sakurai","Thekla"],["Hazuki","Koguma","Mayu Iwatani"]],"t":"six","e":4,"r":8.02,"v":124,"c":"75160","u":null},
+{"id":"c34235","d":"2021-05-15","s":[["Giulia","Syuri"],["Mayu Iwatani","Starlight Kid"]],"t":"tag","e":4,"r":8.02,"v":47,"c":"34235","u":null},
+{"id":"c38160","d":"2021-07-31","s":[["Saya Kamitani"],["Syuri"]],"t":"single","e":4,"r":8.02,"v":95,"c":"38160","u":null},
+{"id":"c143917","d":"2026-07-26","s":[["Saya Iida"],["Utami Hayashishita"]],"t":"single","e":5,"r":8.02,"v":105,"c":"143917","u":null},
+{"id":"c120691","d":"2025-08-06","s":[["AZM"],["Rina"]],"t":"single","e":5,"r":8.02,"v":108,"c":"120691","u":null},
+{"id":"c27994","d":"2021-01-24","s":[["Mayu Iwatani"],["Tam Nakano"]],"t":"single","e":4,"r":8.02,"v":55,"c":"27994","u":null},
+{"id":"c60819","d":"2022-10-01","s":[["Himeka"],["Maika"]],"t":"single","e":4,"r":8.02,"v":115,"c":"60819","u":null},
+{"id":"c79057","d":"2023-09-09","s":[["Giulia"],["Maika"]],"t":"single","e":4,"r":8.01,"v":67,"c":"79057","u":null},
+{"id":"c82296","d":"2023-11-18","s":[["MIRAI"],["Saori Anou"]],"t":"single","e":4,"r":8.01,"v":76,"c":"82296","u":null},
+{"id":"c106799","d":"2024-12-29","s":[["Maika"],["Natsuko Tora"]],"t":"single","e":5,"r":8.01,"v":161,"c":"106799","u":null},
+{"id":"c71783","d":"2023-04-23","s":[["Hiragi Kurumi","Risa Sera","Suzu Suzuki"],["KAIRI","Natsupoi","Saori Anou"]],"t":"six","e":4,"r":8.01,"v":258,"c":"71783","u":null},
+{"id":"c38162","d":"2021-07-31","s":[["Maika"],["Utami Hayashishita"]],"t":"single","e":4,"r":8.01,"v":90,"c":"38162","u":null},
+{"id":"c11428","d":"2019-09-07","s":[["Mayu Iwatani"],["Tam Nakano"]],"t":"single","e":3,"r":8.0,"v":51,"c":"11428","u":null},
+{"id":"c12460","d":"2020-06-21","s":[["AZM","Momo Watanabe"],["Saya Kamitani","Utami Hayashishita"]],"t":"tag","e":4,"r":8.0,"v":42,"c":"12460","u":null},
+{"id":"c40175","d":"2021-09-06","s":[["Konami"],["Syuri"]],"t":"single","e":4,"r":8.0,"v":69,"c":"40175","u":null},
+{"id":"c82158","d":"2023-11-17","s":[["Hanan"],["Mei Seira"]],"t":"single","e":4,"r":8.0,"v":55,"c":"82158","u":null},
+{"id":"c95929","d":"2024-07-04","s":[["Manami","Mika Iwata"],["Natsupoi","Saori Anou"]],"t":"tag","e":5,"r":8.0,"v":39,"c":"95929","u":null},
+{"id":"c47543","d":"2022-01-29","s":[["MIRAI"],["Syuri"]],"t":"single","e":4,"r":8.0,"v":149,"c":"47543","u":null},
+{"id":"c95021","d":"2024-06-22","s":[["Maika"],["Xena"]],"t":"single","e":5,"r":7.99,"v":96,"c":"95021","u":null},
+{"id":"c99278","d":"2024-08-28","s":[["Mayu Iwatani"],["Natsupoi"]],"t":"single","e":5,"r":7.99,"v":89,"c":"99278","u":null},
+{"id":"c98661","d":"2024-08-18","s":[["AZM"],["Mayu Iwatani"]],"t":"single","e":5,"r":7.99,"v":78,"c":"98661","u":null},
+{"id":"c45354","d":"2021-12-18","s":[["Hazuki","Koguma","Mayu Iwatani"],["Himeka","Maika","Natsupoi"]],"t":"six","e":4,"r":7.99,"v":73,"c":"45354","u":null},
+{"id":"c60592","d":"2022-09-23","s":[["Hazuki"],["Mayu Iwatani"]],"t":"single","e":4,"r":7.98,"v":62,"c":"60592","u":null},
+{"id":"c52352","d":"2022-05-05","s":[["Hazuki","Koguma"],["Momo Watanabe","Starlight Kid"]],"t":"tag","e":4,"r":7.98,"v":89,"c":"52352","u":null},
+{"id":"c11549","d":"2017-05-14","s":[["Kairi Hojo"],["Mayu Iwatani"]],"t":"single","e":2,"r":7.98,"v":40,"c":"11549","u":null},
+{"id":"c59700","d":"2022-09-11","s":[["Hanan","Hazuki","Koguma"],["Momo Watanabe","Saki Kashima","Starlight Kid"]],"t":"six","e":4,"r":7.97,"v":75,"c":"59700","u":null},
+{"id":"c143581","d":"2026-07-20","s":[["AZM"],["Maika"]],"t":"single","e":5,"r":7.97,"v":111,"c":"143581","u":null},
+{"id":"c11509","d":"2019-09-07","s":[["AZM"],["Momo Watanabe"]],"t":"single","e":3,"r":7.97,"v":33,"c":"11509","u":null},
+{"id":"c82908","d":"2023-11-28","s":[["Maika"],["Momo Watanabe"]],"t":"single","e":4,"r":7.97,"v":67,"c":"82908","u":null},
+{"id":"c127841","d":"2025-11-28","s":[["Miku Kanae","Sareee"],["Natsupoi","Saori Anou"]],"t":"tag","e":5,"r":7.97,"v":32,"c":"127841","u":null},
+{"id":"c121626","d":"2025-08-20","s":[["Momo Watanabe"],["Sareee"]],"t":"single","e":5,"r":7.97,"v":156,"c":"121626","u":null},
+{"id":"c21524","d":"2020-09-28","s":[["Giulia","Syuri"],["Mayu Iwatani","Tam Nakano"]],"t":"tag","e":4,"r":7.96,"v":25,"c":"21524","u":null},
+{"id":"c73706","d":"2023-05-27","s":[["Mina Shirakawa"],["Tam Nakano"]],"t":"single","e":4,"r":7.96,"v":120,"c":"73706","u":null},
+{"id":"c57283","d":"2022-07-30","s":[["AZM"],["Syuri"]],"t":"single","e":4,"r":7.96,"v":113,"c":"57283","u":null},
+{"id":"c73707","d":"2023-05-27","s":[["Giulia","Mai Sakurai","Thekla"],["KAIRI","Natsupoi","Saori Anou"]],"t":"six","e":4,"r":7.96,"v":88,"c":"73707","u":null},
+{"id":"c12411","d":"2020-02-08","s":[["Arisa Hoshiki"],["Bea Priestley"]],"t":"single","e":4,"r":7.95,"v":41,"c":"12411","u":null},
+{"id":"c59088","d":"2022-08-28","s":[["Hazuki"],["Saya Kamitani"]],"t":"single","e":4,"r":7.95,"v":83,"c":"59088","u":null},
+{"id":"c80250","d":"2023-10-09","s":[["Hazuki","Koguma","Saya Iida"],["KAIRI","Mayu Iwatani","Nanae Takahashi"]],"t":"six","e":4,"r":7.95,"v":59,"c":"80250","u":null},
+{"id":"c20666","d":"2020-09-13","s":[["Giulia"],["Tam Nakano"]],"t":"single","e":4,"r":7.95,"v":54,"c":"20666","u":null},
+{"id":"c79702","d":"2023-09-23","s":[["Hazuki"],["Suzu Suzuki"]],"t":"single","e":4,"r":7.95,"v":54,"c":"79702","u":null},
+{"id":"c72806","d":"2023-05-03","s":[["Giulia","Maika","Thekla"],["Hazuki","Koguma","Mayu Iwatani"]],"t":"six","e":4,"r":7.94,"v":34,"c":"72806","u":null},
+{"id":"c58240","d":"2022-08-11","s":[["Momo Watanabe"],["Starlight Kid"]],"t":"single","e":4,"r":7.94,"v":99,"c":"58240","u":null},
+{"id":"c58906","d":"2022-08-27","s":[["Maika"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.94,"v":81,"c":"58906","u":null},
+{"id":"c60589","d":"2022-09-23","s":[["Giulia"],["Momo Watanabe"]],"t":"single","e":4,"r":7.94,"v":63,"c":"60589","u":null},
+{"id":"c42745","d":"2021-10-31","s":[["Lady C"],["Mayu Iwatani"],["Starlight Kid"],["Tam Nakano"]],"t":"way4","e":4,"r":7.93,"v":44,"c":"42745","u":null},
+{"id":"c55331","d":"2022-06-28","s":[["Natsupoi"],["Tam Nakano"]],"t":"single","e":4,"r":7.93,"v":72,"c":"55331","u":null},
+{"id":"c149352","d":"2026-10-20","s":[["Aya Sakura","Sayaka Kurara"],["Kikyo Furusawa","Rian"]],"t":"tag","e":5,"r":7.93,"v":42,"c":"149352","u":null},
+{"id":"c40658","d":"2021-09-18","s":[["AZM"],["Takumi Iroha"]],"t":"single","e":4,"r":7.93,"v":54,"c":"40658","u":null},
+{"id":"c80530","d":"2023-10-15","s":[["Hanan","Mayu Iwatani"],["Hazuki","Koguma"]],"t":"tag","e":4,"r":7.93,"v":40,"c":"80530","u":null},
+{"id":"c127907","d":"2025-11-29","s":[["Akira Kurogane","Bozilla"],["Miku Kanae","Sareee"]],"t":"tag","e":5,"r":7.92,"v":38,"c":"127907","u":null},
+{"id":"c60254","d":"2022-09-18","s":[["Risa Sera"],["Tam Nakano"]],"t":"single","e":4,"r":7.92,"v":63,"c":"60254","u":null},
+{"id":"c145482","d":"2026-08-18","s":[["AZM"],["Saya Iida"]],"t":"single","e":5,"r":7.92,"v":114,"c":"145482","u":null},
+{"id":"c145294","d":"2026-08-15","s":[["Mei Seira"],["Saya Iida"]],"t":"single","e":5,"r":7.91,"v":55,"c":"145294","u":null},
+{"id":"c63145","d":"2022-11-06","s":[["Ami Sourei","MIRAI"],["AZM","Utami Hayashishita"],["Himeka","Maika"]],"t":"way3tag","e":4,"r":7.91,"v":32,"c":"63145","u":null},
+{"id":"c66390","d":"2023-01-08","s":[["Maika","Utami Hayashishita"],["Mayu Iwatani","Syuri"]],"t":"tag","e":4,"r":7.91,"v":52,"c":"66390","u":null},
+{"id":"c100237","d":"2024-09-14","s":[["Maika"],["Tam Nakano"]],"t":"single","e":5,"r":7.9,"v":72,"c":"100237","u":null},
+{"id":"c137644","d":"2026-04-26","s":[["HANAKO","Maika"],["Rina Yamashita","Suzu Suzuki"]],"t":"tag","e":5,"r":7.9,"v":133,"c":"137644","u":null},
+{"id":"c19866","d":"2020-09-05","s":[["Konami"],["Mayu Iwatani"]],"t":"single","e":4,"r":7.9,"v":39,"c":"19866","u":null},
+{"id":"c51370","d":"2022-04-10","s":[["Giulia","Thekla"],["Momo Watanabe","Starlight Kid"]],"t":"tag","e":4,"r":7.9,"v":59,"c":"51370","u":null},
+{"id":"c76117","d":"2023-07-09","s":[["Giulia","Mayu Iwatani","Syuri","Tam Nakano"],["Maika","MIRAI","Saya Kamitani","Suzu Suzuki"]],"t":"eight","e":4,"r":7.9,"v":39,"c":"76117","u":null},
+{"id":"c50385","d":"2022-03-26","s":[["Saya Kamitani"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.9,"v":168,"c":"50385","u":null},
+{"id":"c100236","d":"2024-09-14","s":[["Hazuki"],["Natsupoi"]],"t":"single","e":5,"r":7.9,"v":86,"c":"100236","u":null},
+{"id":"c125274","d":"2025-10-20","s":[["Chihiro Hashimoto","Mika Iwata"],["Konami","Ruaka"],["Natsupoi","Saori Anou"]],"t":"way3tag","e":5,"r":7.89,"v":65,"c":"125274","u":null},
+{"id":"c60174","d":"2022-09-17","s":[["Natsupoi"],["Starlight Kid"]],"t":"single","e":4,"r":7.89,"v":64,"c":"60174","u":null},
+{"id":"c121624","d":"2025-08-20","s":[["Saori Anou"],["Suzu Suzuki"]],"t":"single","e":5,"r":7.88,"v":127,"c":"121624","u":null},
+{"id":"c77522","d":"2023-08-08","s":[["Mayu Iwatani"],["Suzu Suzuki"]],"t":"single","e":4,"r":7.88,"v":101,"c":"77522","u":null},
+{"id":"c62828","d":"2022-11-03","s":[["Mina Shirakawa"],["Saya Kamitani"]],"t":"single","e":4,"r":7.88,"v":99,"c":"62828","u":null},
+{"id":"c51885","d":"2022-04-23","s":[["Himeka","Maika","Natsupoi"],["Mina Shirakawa","Tam Nakano","Unagi Sayaka"]],"t":"six","e":4,"r":7.88,"v":48,"c":"51885","u":null},
+{"id":"c99460","d":"2024-08-31","s":[["Maika"],["Mayu Iwatani"]],"t":"single","e":5,"r":7.87,"v":78,"c":"99460","u":null},
+{"id":"c78110","d":"2023-08-15","s":[["Hazuki"],["Syuri"]],"t":"single","e":4,"r":7.87,"v":70,"c":"78110","u":null},
+{"id":"c21654","d":"2020-10-03","s":[["AZM"],["Starlight Kid"]],"t":"single","e":4,"r":7.87,"v":76,"c":"21654","u":null},
+{"id":"c142812","d":"2026-07-08","s":[["AZM","Miyu Amasaki"],["HANAKO","Maika"]],"t":"tag","e":5,"r":7.87,"v":45,"c":"142812","u":null},
+{"id":"c20871","d":"2020-09-19","s":[["Syuri"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.86,"v":35,"c":"20871","u":null},
+{"id":"c126160","d":"2025-11-03","s":[["Momo Watanabe"],["Saya Kamitani"]],"t":"single","e":5,"r":7.86,"v":121,"c":"126160","u":null},
+{"id":"c90748","d":"2024-04-12","s":[["Maika","Saya Iida"],["Saya Kamitani","Utami Hayashishita"]],"t":"tag","e":5,"r":7.86,"v":42,"c":"90748","u":null},
+{"id":"c149212","d":"2026-10-18","s":[["Rina"],["Utami Hayashishita"]],"t":"single","e":5,"r":7.85,"v":61,"c":"149212","u":null},
+{"id":"c130712","d":"2026-01-11","s":[["Fukigen Death","Konami","Rina"],["Hina","Lady C","Tomoka Inaba"]],"t":"six","e":5,"r":7.85,"v":109,"c":"130712","u":null},
+{"id":"c79079","d":"2023-09-09","s":[["Suzu Suzuki"],["Tam Nakano"]],"t":"single","e":4,"r":7.85,"v":74,"c":"79079","u":null},
+{"id":"c58509","d":"2022-08-21","s":[["Himeka"],["Saya Kamitani"]],"t":"single","e":4,"r":7.85,"v":85,"c":"58509","u":null},
+{"id":"c46456","d":"2022-01-09","s":[["Giulia","Syuri"],["Hazuki","Koguma"]],"t":"tag","e":4,"r":7.85,"v":78,"c":"46456","u":null},
+{"id":"c72426","d":"2023-05-04","s":[["Giulia","Maika"],["Saya Kamitani","Utami Hayashishita"]],"t":"tag","e":4,"r":7.85,"v":71,"c":"72426","u":null},
+{"id":"c115938","d":"2025-05-21","s":[["HANAKO"],["Starlight Kid"]],"t":"single","e":5,"r":7.85,"v":77,"c":"115938","u":null},
+{"id":"c143862","d":"2026-07-25","s":[["AZM"],["Tomoka Inaba"]],"t":"single","e":5,"r":7.84,"v":88,"c":"143862","u":null},
+{"id":"c86775","d":"2024-02-03","s":[["AZM","Miyu Amasaki","Saya Kamitani","Utami Hayashishita"],["HANAKO","Maika","Mina Shirakawa","Waka Tsukiyama"]],"t":"eight","e":4,"r":7.84,"v":37,"c":"86775","u":null},
+{"id":"c98431","d":"2024-08-15","s":[["Mayu Iwatani"],["Momo Watanabe"]],"t":"single","e":5,"r":7.84,"v":75,"c":"98431","u":null},
+{"id":"c144446","d":"2026-08-03","s":[["Momo Watanabe"],["Saya Kamitani"]],"t":"single","e":5,"r":7.84,"v":81,"c":"144446","u":null},
+{"id":"c11736","d":"2019-10-14","s":[["Arisa Hoshiki"],["Kagetsu"]],"t":"single","e":3,"r":7.84,"v":49,"c":"11736","u":null},
+{"id":"c143524","d":"2026-07-19","s":[["Rina Yamashita"],["Utami Hayashishita"]],"t":"single","e":5,"r":7.84,"v":99,"c":"143524","u":null},
+{"id":"c11423","d":"2019-08-18","s":[["Arisa Hoshiki"],["Utami Hayashishita"]],"t":"single","e":3,"r":7.83,"v":41,"c":"11423","u":null},
+{"id":"c92799","d":"2024-05-18","s":[["Arisa Nakajima","Tsukasa Fujimoto"],["Hanan","Mayu Iwatani"]],"t":"tag","e":5,"r":7.83,"v":95,"c":"92799","u":null},
+{"id":"c128545","d":"2025-12-08","s":[["Aya Sakura","Natsupoi","Yuna Mizumori"],["Chi Chi","Miku Kanae","Sareee"]],"t":"six","e":5,"r":7.83,"v":47,"c":"128545","u":null},
+{"id":"c35464","d":"2021-06-12","s":[["Maika"],["Saya Kamitani"]],"t":"single","e":4,"r":7.83,"v":95,"c":"35464","u":null},
+{"id":"c145333","d":"2026-08-16","s":[["Mei Seira"],["Utami Hayashishita"]],"t":"single","e":5,"r":7.83,"v":64,"c":"145333","u":null},
+{"id":"c40342","d":"2021-09-11","s":[["Himeka"],["Momo Watanabe"]],"t":"single","e":4,"r":7.82,"v":56,"c":"40342","u":null},
+{"id":"c121456","d":"2025-08-17","s":[["Natsupoi"],["Starlight Kid"]],"t":"single","e":5,"r":7.82,"v":73,"c":"121456","u":null},
+{"id":"c61555","d":"2022-10-09","s":[["AZM","Saya Kamitani","Utami Hayashishita"],["Momo Watanabe","Saki Kashima","Starlight Kid"]],"t":"six","e":4,"r":7.82,"v":33,"c":"61555","u":null},
+{"id":"c125275","d":"2025-10-20","s":[["Dragon Kid","El Desperado","Starlight Kid"],["Jun Kasai","Kyoko Inoue","Shingo Takagi"]],"t":"six","e":5,"r":7.82,"v":66,"c":"125275","u":null},
+{"id":"c140946","d":"2026-06-07","s":[["Rina"],["Saya Iida"]],"t":"single","e":5,"r":7.82,"v":43,"c":"140946","u":null},
+{"id":"c145722","d":"2026-08-23","s":[["Maika"],["Rina"]],"t":"single","e":5,"r":7.82,"v":130,"c":"145722","u":null},
+{"id":"c12840","d":"2020-03-24","s":[["Hana Kimura"],["Mayu Iwatani"]],"t":"single","e":4,"r":7.81,"v":26,"c":"12840","u":null},
+{"id":"c27824","d":"2011-01-23","s":[["Iris","Nanae Takahashi"],["Natsuki Taiyo","Yuzuki Aikawa"]],"t":"tag","e":1,"r":7.81,"v":26,"c":"27824","u":null},
+{"id":"c59928","d":"2022-09-12","s":[["Mayu Iwatani"],["Suzu Suzuki"]],"t":"single","e":4,"r":7.81,"v":69,"c":"59928","u":null},
+{"id":"c75495","d":"2023-07-02","s":[["Nanae Takahashi"],["Starlight Kid"]],"t":"single","e":4,"r":7.81,"v":73,"c":"75495","u":null},
+{"id":"c134504","d":"2026-03-08","s":[["Sayaka Kurara"],["Tomoka Inaba"]],"t":"single","e":5,"r":7.81,"v":73,"c":"134504","u":null},
+{"id":"c141772","d":"2026-06-20","s":[["Ami Sourei","Hina","Lady C"],["Kikyo Furusawa","Maki Itoh","Rian"]],"t":"six","e":5,"r":7.81,"v":99,"c":"141772","u":null},
+{"id":"c95008","d":"2024-06-22","s":[["Mei Seira"],["Starlight Kid"]],"t":"single","e":5,"r":7.81,"v":88,"c":"95008","u":null},
+{"id":"c52348","d":"2022-05-05","s":[["Mayu Iwatani"],["Thekla"]],"t":"single","e":4,"r":7.81,"v":98,"c":"52348","u":null},
+{"id":"c110643","d":"2025-03-03","s":[["AZM","Miyu Amasaki","Starlight Kid"],["Lady C","Ranna Yagami","Tomoka Inaba"]],"t":"six","e":5,"r":7.8,"v":101,"c":"110643","u":null},
+{"id":"c58359","d":"2022-08-14","s":[["Momo Watanabe"],["Natsupoi"]],"t":"single","e":4,"r":7.8,"v":75,"c":"58359","u":null},
+{"id":"c98170","d":"2024-08-10","s":[["AZM"],["Momo Watanabe"]],"t":"single","e":5,"r":7.8,"v":90,"c":"98170","u":null},
+{"id":"c90217","d":"2024-04-04","s":[["Maika"],["Megan Bayne"]],"t":"single","e":5,"r":7.8,"v":122,"c":"90217","u":null},
+{"id":"c40484","d":"2021-09-16","s":[["Syuri"],["Tam Nakano"]],"t":"single","e":4,"r":7.8,"v":53,"c":"40484","u":null},
+{"id":"c60588","d":"2022-09-23","s":[["Mina Shirakawa"],["Saya Kamitani"]],"t":"single","e":4,"r":7.79,"v":62,"c":"60588","u":null},
+{"id":"c121620","d":"2025-08-20","s":[["AZM"],["Hanan"]],"t":"single","e":5,"r":7.79,"v":109,"c":"121620","u":null},
+{"id":"c34551","d":"2021-05-23","s":[["Giulia"],["Mayu Iwatani"]],"t":"single","e":4,"r":7.79,"v":42,"c":"34551","u":null},
+{"id":"c89595","d":"2024-03-24","s":[["Ami Sourei","Ranna Yagami","Saki Kashima","Saori Anou","Sayaka Kurara","Tam Nakano"],["Giulia","Maika","Mai Sakurai","MIRAI","Natsupoi","Syuri"]],"t":"twelve","e":5,"r":7.79,"v":42,"c":"89595","u":null},
+{"id":"c87387","d":"2024-02-17","s":[["Giulia"],["Natsuko Tora"]],"t":"single","e":4,"r":7.78,"v":73,"c":"87387","u":null},
+{"id":"c31475","d":"2021-04-04","s":[["Giulia","Syuri"],["Himeka","Maika"]],"t":"tag","e":4,"r":7.78,"v":91,"c":"31475","u":null},
+{"id":"c137504","d":"2026-04-23","s":[["AZM","Momo Watanabe"],["Saki Kashima","Syuri"]],"t":"tag","e":5,"r":7.78,"v":45,"c":"137504","u":null},
+{"id":"c26153","d":"2020-12-20","s":[["AZM"],["Mei Hoshizuki"]],"t":"single","e":4,"r":7.78,"v":54,"c":"26153","u":null},
+{"id":"c114055","d":"2025-04-24","s":[["Hanan","Saya Iida","Syuri"],["Hazuki","Koguma","Mayu Iwatani"]],"t":"six","e":5,"r":7.78,"v":63,"c":"114055","u":null},
+{"id":"c58959","d":"2022-08-27","s":[["Natsupoi"],["Suzu Suzuki"]],"t":"single","e":4,"r":7.78,"v":76,"c":"58959","u":null},
+{"id":"c129539","d":"2025-12-24","s":[["Mei Seira"],["Yuna Mizumori"]],"t":"single","e":5,"r":7.78,"v":53,"c":"129539","u":null},
+{"id":"c99291","d":"2024-08-28","s":[["AZM"],["Maika"]],"t":"single","e":5,"r":7.77,"v":70,"c":"99291","u":null},
+{"id":"c144443","d":"2026-08-03","s":[["AZM"],["Itsuki Aoki"]],"t":"single","e":5,"r":7.77,"v":70,"c":"144443","u":null},
+{"id":"c38934","d":"2021-08-13","s":[["Giulia"],["Koguma"]],"t":"single","e":4,"r":7.77,"v":52,"c":"38934","u":null},
+{"id":"c121781","d":"2025-08-23","s":[["Konami"],["Sareee"]],"t":"single","e":5,"r":7.77,"v":135,"c":"121781","u":null},
+{"id":"c138437","d":"2026-05-06","s":[["Anne Kanaya","Matoi Hamabe"],["Aya Sakura","Sayaka Kurara"]],"t":"tag","e":5,"r":7.77,"v":34,"c":"138437","u":null},
+{"id":"c114256","d":"2025-04-27","s":[["Chihiro Hashimoto"],["Maika"]],"t":"single","e":5,"r":7.77,"v":287,"c":"114256","u":null},
+{"id":"c88799","d":"2024-03-10","s":[["Hanan"],["MIRAI"]],"t":"single","e":5,"r":7.76,"v":92,"c":"88799","u":null},
+{"id":"c91625","d":"2024-04-27","s":[["AZM","Miyu Amasaki"],["Hazuki","Koguma"],["Mei Seira","Suzu Suzuki"],["Ruaka","Starlight Kid"]],"t":"way4tag","e":5,"r":7.76,"v":142,"c":"91625","u":null},
+{"id":"c106549","d":"2024-12-24","s":[["Natsupoi","Tam Nakano"],["Saya Kamitani","Starlight Kid"]],"t":"tag","e":5,"r":7.76,"v":45,"c":"106549","u":null},
+{"id":"c42805","d":"2021-11-03","s":[["AZM"],["Syuri"]],"t":"single","e":4,"r":7.76,"v":74,"c":"42805","u":null},
+{"id":"c57274","d":"2022-07-31","s":[["Saya Kamitani"],["Starlight Kid"]],"t":"single","e":4,"r":7.76,"v":94,"c":"57274","u":null},
+{"id":"c120690","d":"2025-08-06","s":[["Bozilla"],["Saori Anou"]],"t":"single","e":5,"r":7.76,"v":98,"c":"120690","u":null},
+{"id":"c50443","d":"2022-03-27","s":[["KAIRI"],["Starlight Kid"]],"t":"single","e":4,"r":7.76,"v":176,"c":"50443","u":null},
+{"id":"c126161","d":"2025-11-03","s":[["Konami"],["Starlight Kid"]],"t":"single","e":5,"r":7.76,"v":93,"c":"126161","u":null},
+{"id":"c28949","d":"2021-02-13","s":[["AZM"],["Syuri"]],"t":"single","e":4,"r":7.75,"v":68,"c":"28949","u":null},
+{"id":"c77749","d":"2023-08-10","s":[["Mayu Iwatani"],["Natsupoi"]],"t":"single","e":4,"r":7.75,"v":72,"c":"77749","u":null},
+{"id":"c86487","d":"2024-02-04","s":[["Maika"],["Saya Kamitani"]],"t":"single","e":4,"r":7.75,"v":108,"c":"86487","u":null},
+{"id":"c10685","d":"2019-04-05","s":[["Momo Watanabe"],["Utami Hayashishita"]],"t":"single","e":3,"r":7.75,"v":55,"c":"10685","u":null},
+{"id":"c11420","d":"2019-08-17","s":[["Kagetsu"],["Konami"]],"t":"single","e":3,"r":7.75,"v":31,"c":"11420","u":null},
+{"id":"c59513","d":"2022-09-04","s":[["Himeka"],["Syuri"]],"t":"single","e":4,"r":7.75,"v":59,"c":"59513","u":null},
+{"id":"c70241","d":"2023-03-18","s":[["Hazuki","Koguma","Mayu Iwatani"],["Natsuko Tora","Saki Kashima","Starlight Kid"]],"t":"six","e":4,"r":7.75,"v":27,"c":"70241","u":null},
+{"id":"c144424","d":"2026-08-02","s":[["HANAKO"],["Hina"]],"t":"single","e":5,"r":7.75,"v":63,"c":"144424","u":null},
+{"id":"c99461","d":"2024-08-31","s":[["Maika"],["Saya Kamitani"]],"t":"single","e":5,"r":7.75,"v":78,"c":"99461","u":null},
+{"id":"c36590","d":"2021-07-04","s":[["Giulia","Syuri"],["Koguma","Mayu Iwatani"]],"t":"tag","e":4,"r":7.75,"v":62,"c":"36590","u":null},
+{"id":"c145481","d":"2026-08-18","s":[["HANAKO"],["Starlight Kid"]],"t":"single","e":5,"r":7.75,"v":105,"c":"145481","u":null},
+{"id":"c107709","d":"2025-01-13","s":[["Aya Sakura","Sayaka Kurara","Yuna Mizumori"],["Natsupoi","Saori Anou","Tam Nakano"]],"t":"six","e":5,"r":7.74,"v":73,"c":"107709","u":null},
+{"id":"c92489","d":"2024-05-12","s":[["AZM","Miyu Amasaki"],["Hazuki","Koguma"]],"t":"tag","e":5,"r":7.74,"v":30,"c":"92489","u":null},
+{"id":"c76670","d":"2023-07-23","s":[["Mina Shirakawa"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.74,"v":148,"c":"76670","u":null},
+{"id":"c70320","d":"2023-03-19","s":[["Giulia","Himeka"],["Natsupoi","Tam Nakano"]],"t":"tag","e":4,"r":7.73,"v":29,"c":"70320","u":null},
+{"id":"c121799","d":"2025-08-23","s":[["Momo Watanabe"],["Saori Anou"]],"t":"single","e":5,"r":7.73,"v":128,"c":"121799","u":null},
+{"id":"c87386","d":"2024-02-17","s":[["Chanyota","Mai Sakurai"],["Hanan","Saya Iida"]],"t":"tag","e":4,"r":7.73,"v":76,"c":"87386","u":null},
+{"id":"c101471","d":"2024-10-05","s":[["Hazuki"],["Starlight Kid"]],"t":"single","e":5,"r":7.73,"v":90,"c":"101471","u":null},
+{"id":"c85958","d":"2024-01-21","s":[["Giulia","Mei Seira","Suzu Suzuki"],["HANAKO","Maika","Megan Bayne"]],"t":"six","e":4,"r":7.72,"v":39,"c":"85958","u":null},
+{"id":"c99069","d":"2024-08-25","s":[["Hazuki"],["Natsupoi"]],"t":"single","e":5,"r":7.72,"v":39,"c":"99069","u":null},
+{"id":"c59089","d":"2022-08-28","s":[["Giulia"],["Natsupoi"]],"t":"single","e":4,"r":7.72,"v":68,"c":"59089","u":null},
+{"id":"c46443","d":"2022-01-08","s":[["AZM"],["Momo Watanabe"]],"t":"single","e":4,"r":7.72,"v":75,"c":"46443","u":null},
+{"id":"c36593","d":"2021-07-04","s":[["Saya Kamitani"],["Tam Nakano"]],"t":"single","e":4,"r":7.72,"v":74,"c":"36593","u":null},
+{"id":"c125721","d":"2025-10-27","s":[["Miku Kanae","Sareee"],["Saori Anou","Yuna Mizumori"]],"t":"tag","e":5,"r":7.72,"v":38,"c":"125721","u":null},
+{"id":"c57290","d":"2022-07-30","s":[["Mayu Iwatani"],["MIRAI"]],"t":"single","e":4,"r":7.72,"v":108,"c":"57290","u":null},
+{"id":"c12872","d":"2020-01-19","s":[["Kagetsu"],["Tam Nakano"]],"t":"single","e":4,"r":7.71,"v":34,"c":"12872","u":null},
+{"id":"c133967","d":"2026-02-28","s":[["Fuwa-chan","Hazuki"],["Sareee","Takumi Iroha"]],"t":"tag","e":5,"r":7.71,"v":79,"c":"133967","u":null},
+{"id":"c31181","d":"2021-03-26","s":[["AZM","Momo Watanabe","Saya Kamitani"],["Mina Shirakawa","Tam Nakano","Unagi Sayaka"]],"t":"six","e":4,"r":7.71,"v":37,"c":"31181","u":null},
+{"id":"c42284","d":"2021-10-17","s":[["AZM","Momo Watanabe"],["Ruaka","Starlight Kid"]],"t":"tag","e":4,"r":7.71,"v":37,"c":"42284","u":null},
+{"id":"c66348","d":"2023-01-08","s":[["Hiragi Kurumi","Risa Sera","Suzu Suzuki"],["Natsupoi","SAKI","Tam Nakano"]],"t":"six","e":4,"r":7.71,"v":37,"c":"66348","u":null},
+{"id":"c135601","d":"2026-03-25","s":[["Aya Sakura"],["Ranna Yagami"]],"t":"single","e":5,"r":7.71,"v":37,"c":"135601","u":null},
+{"id":"c143525","d":"2026-07-19","s":[["Rina"],["Sayaka Kurara"]],"t":"single","e":5,"r":7.71,"v":92,"c":"143525","u":null},
+{"id":"c65655","d":"2022-12-29","s":[["Hiragi Kurumi","Risa Sera","Suzu Suzuki"],["Momo Watanabe","Saki Kashima","Starlight Kid"]],"t":"six","e":4,"r":7.71,"v":143,"c":"65655","u":null},
+{"id":"c40969","d":"2021-09-25","s":[["Mayu Iwatani"],["Starlight Kid"]],"t":"single","e":4,"r":7.71,"v":74,"c":"40969","u":null},
+{"id":"c16967","d":"2020-08-08","s":[["Giulia"],["Mayu Iwatani"]],"t":"single","e":4,"r":7.7,"v":70,"c":"16967","u":null},
+{"id":"c77379","d":"2023-08-05","s":[["Starlight Kid"],["Suzu Suzuki"]],"t":"single","e":4,"r":7.7,"v":80,"c":"77379","u":null},
+{"id":"c82287","d":"2023-11-12","s":[["Maika","Megan Bayne"],["Mei Seira","Suzu Suzuki"]],"t":"tag","e":4,"r":7.7,"v":29,"c":"82287","u":null},
+{"id":"c20365","d":"2019-05-16","s":[["Arisa Hoshiki"],["Momo Watanabe"]],"t":"single","e":3,"r":7.7,"v":32,"c":"20365","u":null},
+{"id":"c60584","d":"2022-09-25","s":[["Starlight Kid"],["Suzu Suzuki"]],"t":"single","e":4,"r":7.7,"v":55,"c":"60584","u":null},
+{"id":"c60722","d":"2022-09-24","s":[["Mayu Iwatani"],["Momo Watanabe"]],"t":"single","e":4,"r":7.7,"v":55,"c":"60722","u":null},
+{"id":"c98966","d":"2024-08-23","s":[["Hazuki"],["Maika"]],"t":"single","e":5,"r":7.7,"v":45,"c":"98966","u":null},
+{"id":"c98162","d":"2024-08-11","s":[["AZM"],["Mei Seira"]],"t":"single","e":5,"r":7.69,"v":83,"c":"98162","u":null},
+{"id":"c79850","d":"2023-09-30","s":[["Maika"],["MIRAI"]],"t":"single","e":4,"r":7.69,"v":70,"c":"79850","u":null},
+{"id":"c38571","d":"2021-08-08","s":[["Saya Kamitani"],["Tam Nakano"]],"t":"single","e":4,"r":7.69,"v":57,"c":"38571","u":null},
+{"id":"c144869","d":"2026-08-09","s":[["Rina Yamashita"],["Saya Iida"]],"t":"single","e":5,"r":7.69,"v":57,"c":"144869","u":null},
+{"id":"c141775","d":"2026-06-20","s":[["AZM","Miyu Amasaki","Starlight Kid","Utami Hayashishita"],["Bea Priestley","Konami","Momo Watanabe","Saya Kamitani"]],"t":"eight","e":5,"r":7.69,"v":102,"c":"141775","u":null},
+{"id":"c37800","d":"2021-07-21","s":[["Starlight Kid"],["Tam Nakano"]],"t":"single","e":4,"r":7.69,"v":44,"c":"37800","u":null},
+{"id":"c62827","d":"2022-11-03","s":[["Momo Watanabe","Starlight Kid"],["Natsupoi","Tam Nakano"]],"t":"tag","e":4,"r":7.69,"v":76,"c":"62827","u":null},
+{"id":"c14842","d":"2020-07-17","s":[["Giulia"],["Konami"]],"t":"single","e":4,"r":7.69,"v":31,"c":"14842","u":null},
+{"id":"c23481","d":"2020-10-29","s":[["Giulia"],["Himeka"]],"t":"single","e":4,"r":7.69,"v":31,"c":"23481","u":null},
+{"id":"c83016","d":"2023-12-02","s":[["AZM"],["Giulia"]],"t":"single","e":4,"r":7.69,"v":95,"c":"83016","u":null},
+{"id":"c122811","d":"2025-09-10","s":[["AZM","Miyu Amasaki","Starlight Kid"],["Fukigen Death","Konami","Rina"]],"t":"six","e":5,"r":7.68,"v":62,"c":"122811","u":null},
+{"id":"c26952","d":"2021-01-03","s":[["Momo Watanabe"],["Syuri"]],"t":"single","e":4,"r":7.68,"v":43,"c":"26952","u":null},
+{"id":"c44067","d":"2021-11-27","s":[["Konami"],["Syuri"]],"t":"single","e":4,"r":7.68,"v":87,"c":"44067","u":null},
+{"id":"c143390","d":"2026-07-18","s":[["Mei Seira"],["Rina Yamashita"]],"t":"single","e":5,"r":7.68,"v":105,"c":"143390","u":null},
+{"id":"c78483","d":"2023-08-26","s":[["Maika"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.68,"v":61,"c":"78483","u":null},
+{"id":"c112601","d":"2025-04-02","s":[["Maika"],["Mina Shirakawa"]],"t":"single","e":5,"r":7.68,"v":92,"c":"112601","u":null},
+{"id":"c98163","d":"2024-08-11","s":[["Mayu Iwatani"],["Saya Iida"]],"t":"single","e":5,"r":7.68,"v":73,"c":"98163","u":null},
+{"id":"c90747","d":"2024-04-12","s":[["Giulia","Syuri"],["Hanan","Mayu Iwatani"]],"t":"tag","e":5,"r":7.67,"v":42,"c":"90747","u":null},
+{"id":"c50387","d":"2022-03-26","s":[["Hazuki","Koguma"],["Momo Watanabe","Starlight Kid"]],"t":"tag","e":4,"r":7.67,"v":137,"c":"50387","u":null},
+{"id":"c24186","d":"2020-11-15","s":[["Giulia"],["Konami"]],"t":"single","e":4,"r":7.67,"v":51,"c":"24186","u":null},
+{"id":"c120369","d":"2025-08-02","s":[["Hanan"],["Mei Seira"]],"t":"single","e":5,"r":7.67,"v":75,"c":"120369","u":null},
+{"id":"c55125","d":"2022-06-26","s":[["Ami Sourei","MIRAI","Syuri"],["Giulia","Maika","Mai Sakurai"],["Momo Watanabe","Saki Kashima","Starlight Kid"]],"t":"way3trio","e":4,"r":7.67,"v":90,"c":"55125","u":null},
+{"id":"c13697","d":"2020-07-11","s":[["AZM","Momo Watanabe"],["Mayu Iwatani","Riho"]],"t":"tag","e":4,"r":7.67,"v":32,"c":"13697","u":null},
+{"id":"c82797","d":"2023-11-26","s":[["Giulia"],["Megan Bayne"]],"t":"single","e":4,"r":7.67,"v":29,"c":"82797","u":null},
+{"id":"c95019","d":"2024-06-22","s":[["AZM","Hina","Lady C","Miyu Amasaki","Saya Kamitani"],["Momo Watanabe","Natsuko Tora","Rina","Ruaka","Thekla"]],"t":"ten","e":5,"r":7.66,"v":76,"c":"95019","u":null},
+{"id":"c120490","d":"2025-08-03","s":[["Hina"],["Sareee"]],"t":"single","e":5,"r":7.66,"v":90,"c":"120490","u":null},
+{"id":"c142343","d":"2026-06-30","s":[["Anne Kanaya","Aya Sakura","Sayaka Kurara"],["Natsupoi","Saori Anou","Yuna Mizumori"]],"t":"six","e":5,"r":7.66,"v":40,"c":"142343","u":null},
+{"id":"c85655","d":"2024-01-14","s":[["AZM","Mei Seira"],["Saya Kamitani","Utami Hayashishita"]],"t":"tag","e":4,"r":7.66,"v":31,"c":"85655","u":null},
+{"id":"c98164","d":"2024-08-10","s":[["Starlight Kid"],["Syuri"]],"t":"single","e":5,"r":7.66,"v":92,"c":"98164","u":null},
+{"id":"c79610","d":"2023-09-20","s":[["Syuri"],["Tam Nakano"]],"t":"single","e":4,"r":7.65,"v":48,"c":"79610","u":null},
+{"id":"c120692","d":"2025-08-06","s":[["Hanan"],["Saya Kamitani"]],"t":"single","e":5,"r":7.65,"v":94,"c":"120692","u":null},
+{"id":"c144422","d":"2026-08-02","s":[["Momo Watanabe"],["Starlight Kid"]],"t":"single","e":5,"r":7.65,"v":73,"c":"144422","u":null},
+{"id":"c144060","d":"2026-07-28","s":[["Konami"],["Utami Hayashishita"]],"t":"single","e":5,"r":7.65,"v":87,"c":"144060","u":null},
+{"id":"c11761","d":"2019-11-04","s":[["Bea Priestley"],["Mayu Iwatani"]],"t":"single","e":3,"r":7.65,"v":50,"c":"11761","u":null},
+{"id":"c121036","d":"2025-08-10","s":[["Natsupoi"],["Rina"]],"t":"single","e":5,"r":7.65,"v":67,"c":"121036","u":null},
+{"id":"c135900","d":"2026-03-31","s":[["Saki Kashima","Syuri"],["Sareee","Takumi Iroha"]],"t":"tag","e":5,"r":7.65,"v":50,"c":"135900","u":null},
+{"id":"c95463","d":"2024-06-29","s":[["Hazuki","Koguma"],["Konami","Syuri"]],"t":"tag","e":5,"r":7.64,"v":44,"c":"95463","u":null},
+{"id":"c69439","d":"2023-03-10","s":[["AZM","Saya Kamitani","Utami Hayashishita"],["Mariah May","Mina Shirakawa","Tam Nakano"]],"t":"six","e":4,"r":7.64,"v":43,"c":"69439","u":null},
+{"id":"c79846","d":"2023-09-30","s":[["AZM"],["Momo Watanabe"]],"t":"single","e":4,"r":7.64,"v":65,"c":"79846","u":null},
+{"id":"c84753","d":"2024-01-04","s":[["Giulia","Suzu Suzuki"],["Maika","Megan Bayne"]],"t":"tag","e":4,"r":7.64,"v":106,"c":"84753","u":null},
+{"id":"c77521","d":"2023-08-08","s":[["Giulia"],["Mariah May"]],"t":"single","e":4,"r":7.63,"v":133,"c":"77521","u":null},
+{"id":"c94901","d":"2024-06-21","s":[["Aya Sakura","Sayaka Kurara"],["Hanan","Saya Iida"]],"t":"tag","e":5,"r":7.63,"v":37,"c":"94901","u":null},
+{"id":"c143523","d":"2026-07-19","s":[["Hina"],["Suzu Suzuki"]],"t":"single","e":5,"r":7.63,"v":94,"c":"143523","u":null},
+{"id":"c144430","d":"2026-08-03","s":[["Anne Kanaya"],["Natsupoi"]],"t":"single","e":5,"r":7.63,"v":61,"c":"144430","u":null},
+{"id":"c50386","d":"2022-03-26","s":[["KAIRI","Mayu Iwatani"],["Tam Nakano","Unagi Sayaka"]],"t":"tag","e":4,"r":7.63,"v":168,"c":"50386","u":null},
+{"id":"c144445","d":"2026-08-03","s":[["Konami"],["Saya Iida"]],"t":"single","e":5,"r":7.62,"v":63,"c":"144445","u":null},
+{"id":"c89958","d":"2024-03-30","s":[["Mei Seira","Suzu Suzuki"],["Saya Kamitani","Utami Hayashishita"]],"t":"tag","e":5,"r":7.62,"v":44,"c":"89958","u":null},
+{"id":"c71779","d":"2023-04-23","s":[["AZM","Mei Suruga"],["Mei Seira","Starlight Kid"]],"t":"tag","e":4,"r":7.62,"v":237,"c":"71779","u":null},
+{"id":"c52190","d":"2022-05-01","s":[["Ami Sourei","Konami","MIRAI","Syuri"],["Mina Shirakawa","Tam Nakano","Unagi Sayaka","Waka Tsukiyama"]],"t":"eight","e":4,"r":7.62,"v":36,"c":"52190","u":null},
+{"id":"c59706","d":"2022-09-11","s":[["Ami Sourei","MIRAI"],["Natsupoi","Tam Nakano"]],"t":"tag","e":4,"r":7.62,"v":65,"c":"59706","u":null},
+{"id":"c120502","d":"2025-08-03","s":[["Mei Seira"],["Yuna Mizumori"]],"t":"single","e":5,"r":7.62,"v":78,"c":"120502","u":null},
+{"id":"c11957","d":"2019-10-14","s":[["Bea Priestley"],["Hana Kimura"]],"t":"single","e":3,"r":7.62,"v":41,"c":"11957","u":null},
+{"id":"c150682","d":"2026-11-11","s":[["Maki Itoh","Starlight Kid"],["Momo Watanabe","Saya Kamitani"]],"t":"tag","e":5,"r":7.62,"v":41,"c":"150682","u":null},
+{"id":"c76671","d":"2023-07-23","s":[["MIRAI"],["Momo Watanabe"]],"t":"single","e":4,"r":7.62,"v":127,"c":"76671","u":null},
+{"id":"c144861","d":"2026-08-08","s":[["Maika"],["Rina"]],"t":"single","e":5,"r":7.62,"v":59,"c":"144861","u":null},
+{"id":"c72425","d":"2023-05-04","s":[["Ami Sourei","MIRAI"],["Hazuki","Koguma"]],"t":"tag","e":4,"r":7.62,"v":72,"c":"72425","u":null},
+{"id":"c80525","d":"2023-10-15","s":[["Hiragi Kurumi","Risa Sera"],["Mei Seira","Suzu Suzuki"]],"t":"tag","e":4,"r":7.62,"v":38,"c":"80525","u":null},
+{"id":"c62166","d":"2022-10-23","s":[["Giulia","Thekla"],["Natsupoi","Tam Nakano"]],"t":"tag","e":4,"r":7.61,"v":56,"c":"62166","u":null},
+{"id":"c120036","d":"2025-07-27","s":[["Starlight Kid"],["Tomoka Inaba"]],"t":"single","e":5,"r":7.61,"v":100,"c":"120036","u":null},
+{"id":"c89985","d":"2024-03-31","s":[["Giulia"],["Suzu Suzuki"]],"t":"single","e":5,"r":7.61,"v":43,"c":"89985","u":null},
+{"id":"c106800","d":"2024-12-29","s":[["Mika Iwata"],["Saori Anou"]],"t":"single","e":5,"r":7.61,"v":136,"c":"106800","u":null},
+{"id":"c47545","d":"2022-01-29","s":[["Saya Kamitani"],["Unagi Sayaka"]],"t":"single","e":4,"r":7.61,"v":133,"c":"47545","u":null},
+{"id":"c45705","d":"2021-12-25","s":[["AZM","Saya Kamitani","Utami Hayashishita"],["Momo Watanabe","Saki Kashima","Starlight Kid"]],"t":"six","e":4,"r":7.61,"v":35,"c":"45705","u":null},
+{"id":"c126162","d":"2025-11-03","s":[["Hazuki"],["Mei Seira"]],"t":"single","e":5,"r":7.61,"v":89,"c":"126162","u":null},
+{"id":"c38182","d":"2021-08-01","s":[["Saya Kamitani"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.61,"v":76,"c":"38182","u":null},
+{"id":"c29646","d":"2021-02-27","s":[["Giulia"],["Saya Iida"]],"t":"single","e":4,"r":7.61,"v":32,"c":"29646","u":null},
+{"id":"c98441","d":"2024-08-15","s":[["AZM"],["Tam Nakano"]],"t":"single","e":5,"r":7.61,"v":65,"c":"98441","u":null},
+{"id":"c133933","d":"2026-02-28","s":[["Hina"],["Konami"]],"t":"single","e":5,"r":7.61,"v":70,"c":"133933","u":null},
+{"id":"c99043","d":"2024-08-24","s":[["Syuri"],["Xena"]],"t":"single","e":5,"r":7.6,"v":42,"c":"99043","u":null},
+{"id":"c60818","d":"2022-10-01","s":[["Risa Sera"],["Syuri"]],"t":"single","e":4,"r":7.6,"v":90,"c":"60818","u":null},
+{"id":"c28302","d":"2021-01-30","s":[["Momo Watanabe"],["Syuri"]],"t":"single","e":4,"r":7.6,"v":47,"c":"28302","u":null},
+{"id":"c60827","d":"2022-10-01","s":[["Hazuki"],["Momo Watanabe"]],"t":"single","e":4,"r":7.6,"v":100,"c":"60827","u":null},
+{"id":"c58873","d":"2022-08-20","s":[["Hazuki"],["Suzu Suzuki"]],"t":"single","e":4,"r":7.6,"v":54,"c":"58873","u":null},
+{"id":"c68383","d":"2023-02-17","s":[["Giulia","Mai Sakurai","Thekla"],["Hiragi Kurumi","Risa Sera","Suzu Suzuki"]],"t":"six","e":4,"r":7.6,"v":34,"c":"68383","u":null},
+{"id":"c72424","d":"2023-05-04","s":[["AZM"],["Mei Seira"]],"t":"single","e":4,"r":7.6,"v":84,"c":"72424","u":null},
+{"id":"c97154","d":"2024-07-27","s":[["Natsupoi"],["Saori Anou"]],"t":"single","e":5,"r":7.6,"v":69,"c":"97154","u":null},
+{"id":"c99279","d":"2024-08-28","s":[["AZM"],["Mei Seira"],["Tomoka Inaba"]],"t":"way3","e":5,"r":7.6,"v":69,"c":"99279","u":null},
+{"id":"c143863","d":"2026-07-25","s":[["Konami"],["Mei Seira"]],"t":"single","e":5,"r":7.6,"v":76,"c":"143863","u":null},
+{"id":"c40729","d":"2021-09-20","s":[["Momo Watanabe"],["Starlight Kid"]],"t":"single","e":4,"r":7.6,"v":51,"c":"40729","u":null},
+{"id":"c70238","d":"2023-03-25","s":[["KARMA","Starlight Kid"],["MIRAI","Tomoka Inaba"]],"t":"tag","e":4,"r":7.6,"v":46,"c":"70238","u":null},
+{"id":"c43102","d":"2021-11-04","s":[["AZM","Momo Watanabe"],["Mina Shirakawa","Tam Nakano"]],"t":"tag","e":4,"r":7.59,"v":36,"c":"43102","u":null},
+{"id":"c52742","d":"2022-05-08","s":[["AZM"],["Koguma"]],"t":"single","e":4,"r":7.59,"v":36,"c":"52742","u":null},
+{"id":"c55398","d":"2022-06-28","s":[["Ami Sourei","MIRAI","Syuri"],["Fukigen Death","Momo Watanabe","Saki Kashima"],["Giulia","Himeka","Maika"],["Hazuki","Koguma","Mayu Iwatani"]],"t":"way4trio","e":4,"r":7.59,"v":36,"c":"55398","u":null},
+{"id":"c20523","d":"2020-09-12","s":[["AZM"],["Syuri"]],"t":"single","e":4,"r":7.59,"v":26,"c":"20523","u":null},
+{"id":"c79586","d":"2023-09-18","s":[["Mina Shirakawa"],["Momo Watanabe"]],"t":"single","e":4,"r":7.59,"v":45,"c":"79586","u":null},
+{"id":"c65651","d":"2022-12-29","s":[["KAIRI"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.59,"v":168,"c":"65651","u":null},
+{"id":"c55901","d":"2022-07-08","s":[["MIRAI"],["Suzu Suzuki"]],"t":"single","e":4,"r":7.58,"v":54,"c":"55901","u":null},
+{"id":"c29730","d":"2021-03-03","s":[["AZM"],["Natsupoi"]],"t":"single","e":4,"r":7.58,"v":159,"c":"29730","u":null},
+{"id":"c82909","d":"2023-11-28","s":[["AZM","Saya Kamitani","Utami Hayashishita"],["Megan Bayne","Mei Seira","Suzu Suzuki"]],"t":"six","e":4,"r":7.58,"v":49,"c":"82909","u":null},
+{"id":"c121441","d":"2025-08-16","s":[["Mei Seira"],["Saya Kamitani"]],"t":"single","e":5,"r":7.58,"v":68,"c":"121441","u":null},
+{"id":"c129771","d":"2025-12-29","s":[["AZM","Starlight Kid"],["Syuri","Tomoka Inaba"]],"t":"tag","e":5,"r":7.58,"v":125,"c":"129771","u":null},
+{"id":"c45821","d":"2021-12-29","s":[["Hazuki","Momo Watanabe"],["Mayu Iwatani","Takumi Iroha"]],"t":"tag","e":4,"r":7.58,"v":132,"c":"45821","u":null},
+{"id":"c107183","d":"2025-01-03","s":[["Chihiro Hashimoto","Yuu"],["HANAKO","Maika"]],"t":"tag","e":5,"r":7.58,"v":89,"c":"107183","u":null},
+{"id":"c64466","d":"2022-12-04","s":[["Nanae Takahashi","Yuu"],["Natsuko Tora","Ruaka"]],"t":"tag","e":4,"r":7.58,"v":25,"c":"64466","u":null},
+{"id":"c150681","d":"2026-11-11","s":[["Hazuki","Koguma"],["Saya Iida","Utami Hayashishita"]],"t":"tag","e":5,"r":7.58,"v":39,"c":"150681","u":null},
+{"id":"c58510","d":"2022-08-21","s":[["Nanae Takahashi"],["Syuri"]],"t":"single","e":4,"r":7.57,"v":74,"c":"58510","u":null},
+{"id":"c55932","d":"2022-07-09","s":[["AZM"],["Momo Kohgo"]],"t":"single","e":4,"r":7.57,"v":88,"c":"55932","u":null},
+{"id":"c12874","d":"2020-03-08","s":[["Mayu Iwatani"],["Saki Kashima"]],"t":"single","e":4,"r":7.57,"v":27,"c":"12874","u":null},
+{"id":"c70143","d":"2023-03-16","s":[["Giulia"],["Himeka"]],"t":"single","e":4,"r":7.57,"v":27,"c":"70143","u":null},
+{"id":"c138444","d":"2026-05-06","s":[["Fuwa-chan","HANAKO","Kikyo Furusawa","Ranna Yagami"],["Hazuki","Koguma","Maika","Maki Itoh"]],"t":"eight","e":5,"r":7.57,"v":34,"c":"138444","u":null},
+{"id":"c59702","d":"2022-09-11","s":[["Saya Kamitani"],["Suzu Suzuki"]],"t":"single","e":4,"r":7.57,"v":85,"c":"59702","u":null},
+{"id":"c41624","d":"2021-10-09","s":[["AZM","Momo Watanabe","Saya Kamitani"],["Himeka","Maika","Natsupoi"]],"t":"six","e":4,"r":7.57,"v":71,"c":"41624","u":null},
+{"id":"c60591","d":"2022-09-23","s":[["MIRAI"],["Starlight Kid"]],"t":"single","e":4,"r":7.57,"v":50,"c":"60591","u":null},
+{"id":"c77376","d":"2023-08-05","s":[["AZM"],["MIRAI"]],"t":"single","e":4,"r":7.57,"v":80,"c":"77376","u":null},
+{"id":"c86485","d":"2024-02-04","s":[["AZM","Mayu Iwatani","Nanae Takahashi","Utami Hayashishita"],["Giulia","MIRAI","Suzu Suzuki","Syuri"]],"t":"eight","e":4,"r":7.57,"v":82,"c":"86485","u":null},
+{"id":"c126434","d":"2025-11-07","s":[["Mei Seira","Yuna Mizumori"],["Miku Kanae","Sareee"]],"t":"tag","e":5,"r":7.57,"v":45,"c":"126434","u":null},
+{"id":"c89365","d":"2024-03-20","s":[["Maika"],["Utami Hayashishita"]],"t":"single","e":5,"r":7.56,"v":107,"c":"89365","u":null},
+{"id":"c121037","d":"2025-08-10","s":[["Natsuko Tora"],["Starlight Kid"]],"t":"single","e":5,"r":7.56,"v":61,"c":"121037","u":null},
+{"id":"c120035","d":"2025-07-27","s":[["Saori Anou"],["Saya Iida"]],"t":"single","e":5,"r":7.56,"v":95,"c":"120035","u":null},
+{"id":"c101444","d":"2024-10-05","s":[["Mayu Iwatani"],["Toni Storm"]],"t":"single","e":5,"r":7.56,"v":161,"c":"101444","u":null},
+{"id":"c59512","d":"2022-09-04","s":[["Mayu Iwatani"],["Natsupoi"]],"t":"single","e":4,"r":7.56,"v":56,"c":"59512","u":null},
+{"id":"c21953","d":"2020-10-03","s":[["Himeka","Maika"],["Saya Kamitani","Utami Hayashishita"]],"t":"tag","e":4,"r":7.56,"v":49,"c":"21953","u":null},
+{"id":"c43536","d":"2021-11-14","s":[["AZM","Momo Watanabe"],["Mayu Iwatani","Rin Kadokura"]],"t":"tag","e":4,"r":7.56,"v":33,"c":"43536","u":null},
+{"id":"c82903","d":"2023-11-28","s":[["Mina Shirakawa"],["Momo Watanabe"]],"t":"single","e":4,"r":7.56,"v":60,"c":"82903","u":null},
+{"id":"c54454","d":"2022-06-11","s":[["Mayu Iwatani"],["Starlight Kid"],["Syuri"]],"t":"way3","e":4,"r":7.55,"v":37,"c":"54454","u":null},
+{"id":"c97148","d":"2024-07-27","s":[["AZM","Mei Seira","Miyu Amasaki","Starlight Kid","Suzu Suzuki"],["Hanan","Hazuki","Koguma","Momo Kohgo","Saya Iida"]],"t":"ten","e":5,"r":7.55,"v":37,"c":"97148","u":null},
+{"id":"c137646","d":"2026-04-26","s":[["Fuwa-chan"],["Saori Anou"]],"t":"single","e":5,"r":7.55,"v":113,"c":"137646","u":null},
+{"id":"c84728","d":"2024-01-03","s":[["AZM","Saya Kamitani","Utami Hayashishita"],["Megan Bayne","Mei Seira","Suzu Suzuki"]],"t":"six","e":4,"r":7.55,"v":57,"c":"84728","u":null},
+{"id":"c78108","d":"2023-08-15","s":[["Momo Watanabe"],["Saori Anou"]],"t":"single","e":4,"r":7.55,"v":59,"c":"78108","u":null},
+{"id":"c77754","d":"2023-08-13","s":[["Megan Bayne"],["Tam Nakano"]],"t":"single","e":4,"r":7.55,"v":101,"c":"77754","u":null},
+{"id":"c79952","d":"2023-09-29","s":[["AZM","Miyu Amasaki"],["Hanan","Saya Iida"],["KARMA","Starlight Kid"]],"t":"way3tag","e":4,"r":7.55,"v":30,"c":"79952","u":null},
+{"id":"c42804","d":"2021-11-03","s":[["Momo Watanabe"],["Starlight Kid"]],"t":"single","e":4,"r":7.55,"v":63,"c":"42804","u":null},
+{"id":"c111403","d":"2025-03-15","s":[["Konami"],["Starlight Kid"]],"t":"single","e":5,"r":7.55,"v":74,"c":"111403","u":null},
+{"id":"c115235","d":"2025-05-11","s":[["Sayaka Kurara"],["Saya Kamitani"]],"t":"single","e":5,"r":7.55,"v":98,"c":"115235","u":null},
+{"id":"c120687","d":"2025-08-06","s":[["Natsuko Tora"],["Sayaka Kurara"]],"t":"single","e":5,"r":7.55,"v":76,"c":"120687","u":null},
+{"id":"c137090","d":"2026-04-17","s":[["Athena"],["Rina"]],"t":"single","e":5,"r":7.55,"v":87,"c":"137090","u":null},
+{"id":"c79328","d":"2023-09-16","s":[["Hazuki"],["Natsupoi"]],"t":"single","e":4,"r":7.54,"v":49,"c":"79328","u":null},
+{"id":"c63658","d":"2022-11-19","s":[["Himeka","Maika"],["Nanae Takahashi","Yuu"]],"t":"tag","e":4,"r":7.54,"v":62,"c":"63658","u":null},
+{"id":"c48790","d":"2022-02-23","s":[["Giulia","MIRAI","Thekla"],["Himeka","Maika","Syuri"]],"t":"six","e":4,"r":7.54,"v":88,"c":"48790","u":null},
+{"id":"c43165","d":"2021-11-06","s":[["AZM","Utami Hayashishita"],["Hazuki","Koguma"]],"t":"tag","e":4,"r":7.54,"v":25,"c":"43165","u":null},
+{"id":"c149834","d":"2026-10-29","s":[["Hirooki Goto","Yuna Mizumori"],["Natsupoi","Shingo Takagi"]],"t":"tag","e":5,"r":7.54,"v":64,"c":"149834","u":null},
+{"id":"c45815","d":"2021-12-29","s":[["AZM"],["Koguma"],["Starlight Kid"]],"t":"way3","e":4,"r":7.54,"v":133,"c":"45815","u":null},
+{"id":"c71408","d":"2023-04-15","s":[["Giulia","Himeka","Maika","Thekla"],["Mina Shirakawa","Natsupoi","SAKI","Tam Nakano"]],"t":"eight","e":4,"r":7.54,"v":40,"c":"71408","u":null},
+{"id":"c64458","d":"2022-12-04","s":[["Hazuki","Koguma"],["Himeka","Maika"]],"t":"tag","e":4,"r":7.54,"v":27,"c":"64458","u":null},
+{"id":"c17047","d":"2020-08-08","s":[["Jungle Kyona"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.53,"v":42,"c":"17047","u":null},
+{"id":"c37924","d":"2021-07-22","s":[["Giulia","Syuri"],["Saya Kamitani","Utami Hayashishita"]],"t":"tag","e":4,"r":7.53,"v":29,"c":"37924","u":null},
+{"id":"c40408","d":"2021-09-12","s":[["AZM"],["Tam Nakano"]],"t":"single","e":4,"r":7.53,"v":44,"c":"40408","u":null},
+{"id":"c139922","d":"2026-05-23","s":[["Maika"],["Natsuko Tora"],["Starlight Kid"],["Suzu Suzuki"]],"t":"way4","e":5,"r":7.53,"v":65,"c":"139922","u":null},
+{"id":"c21951","d":"2020-10-03","s":[["Bea Priestley"],["Momo Watanabe"]],"t":"single","e":4,"r":7.53,"v":52,"c":"21951","u":null},
+{"id":"c91623","d":"2024-04-27","s":[["Maika"],["Momo Watanabe"]],"t":"single","e":5,"r":7.53,"v":143,"c":"91623","u":null},
+{"id":"c17345","d":"2020-08-09","s":[["AZM"],["Momo Watanabe"]],"t":"single","e":4,"r":7.53,"v":37,"c":"17345","u":null},
+{"id":"c31263","d":"2021-03-28","s":[["Natsupoi"],["Starlight Kid"]],"t":"single","e":4,"r":7.53,"v":39,"c":"31263","u":null},
+{"id":"c150035","d":"2026-11-01","s":[["HANAKO","Maika"],["Momo Watanabe","Saya Kamitani"]],"t":"tag","e":5,"r":7.53,"v":39,"c":"150035","u":null},
+{"id":"c79699","d":"2023-09-23","s":[["Maika"],["Mina Shirakawa"]],"t":"single","e":4,"r":7.52,"v":43,"c":"79699","u":null},
+{"id":"c144073","d":"2026-07-28","s":[["Maika"],["Natsuko Tora"]],"t":"single","e":5,"r":7.52,"v":72,"c":"144073","u":null},
+{"id":"c60256","d":"2022-09-18","s":[["MIRAI"],["Saya Kamitani"]],"t":"single","e":4,"r":7.52,"v":51,"c":"60256","u":null},
+{"id":"c62179","d":"2022-10-22","s":[["Himeka"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.52,"v":51,"c":"62179","u":null},
+{"id":"c16715","d":"2018-04-01","s":[["Mayu Iwatani"],["Toni Storm"]],"t":"single","e":2,"r":7.52,"v":26,"c":"16715","u":null},
+{"id":"c60723","d":"2022-09-24","s":[["Tam Nakano"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.52,"v":57,"c":"60723","u":null},
+{"id":"c64461","d":"2022-12-04","s":[["Giulia","Thekla"],["Momo Watanabe","Starlight Kid"]],"t":"tag","e":4,"r":7.52,"v":28,"c":"64461","u":null},
+{"id":"c75492","d":"2023-07-02","s":[["Natsupoi"],["Saori Anou"]],"t":"single","e":4,"r":7.52,"v":86,"c":"75492","u":null},
+{"id":"c78823","d":"2023-09-02","s":[["AZM"],["Mina Shirakawa"]],"t":"single","e":4,"r":7.52,"v":57,"c":"78823","u":null},
+{"id":"c97201","d":"2024-07-28","s":[["Hanan","Mayu Iwatani"],["Natsupoi","Tam Nakano"]],"t":"tag","e":5,"r":7.52,"v":30,"c":"97201","u":null},
+{"id":"c78691","d":"2023-09-03","s":[["Konami"],["MIRAI"]],"t":"single","e":4,"r":7.51,"v":79,"c":"78691","u":null},
+{"id":"c99290","d":"2024-08-28","s":[["Hanan"],["Syuri"]],"t":"single","e":5,"r":7.51,"v":64,"c":"99290","u":null},
+{"id":"c77380","d":"2023-08-05","s":[["Maika"],["Saori Anou"]],"t":"single","e":4,"r":7.51,"v":74,"c":"77380","u":null},
+{"id":"c92769","d":"2024-05-18","s":[["Mei Seira","Suzu Suzuki"],["Natsupoi","Starlight Kid"]],"t":"tag","e":5,"r":7.51,"v":84,"c":"92769","u":null},
+{"id":"c27723","d":"2021-01-17","s":[["Maika"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.5,"v":65,"c":"27723","u":null},
+{"id":"c37042","d":"2021-07-06","s":[["Maika"],["Momo Watanabe"]],"t":"single","e":4,"r":7.5,"v":27,"c":"37042","u":null},
+{"id":"c40485","d":"2021-09-16","s":[["Konami"],["Utami Hayashishita"]],"t":"single","e":4,"r":7.5,"v":47,"c":"40485","u":null},
+{"id":"c50441","d":"2022-03-27","s":[["Hazuki"],["Momo Watanabe"]],"t":"single","e":4,"r":7.5,"v":129,"c":"50441","u":null},
+{"id":"c58241","d":"2022-08-11","s":[["Hazuki"],["Natsupoi"]],"t":"single","e":4,"r":7.5,"v":73,"c":"58241","u":null},
+{"id":"c58353","d":"2022-08-14","s":[["AZM"],["Himeka"]],"t":"single","e":4,"r":7.5,"v":65,"c":"58353","u":null},
+{"id":"c62711","d":"2022-10-30","s":[["Giulia","Thekla"],["Himeka","Maika"],["Natsupoi","Tam Nakano"]],"t":"way3tag","e":4,"r":7.5,"v":27,"c":"62711","u":null},
+{"id":"c68384","d":"2023-02-17","s":[["Nanae Takahashi","Yuna Mizumori","Yuu"],["Rina Amikura","Waka Tsukiyama","Yuko Sakurai"]],"t":"six","e":4,"r":7.5,"v":27,"c":"68384","u":null},
+{"id":"c90749","d":"2024-04-12","s":[["Saya Kamitani"],["Utami Hayashishita"]],"t":"single","e":5,"r":7.5,"v":35,"c":"90749","u":null},
+{"id":"c83013","d":"2023-12-02","s":[["Hazuki"],["Suzu Suzuki"]],"t":"single","e":4,"r":7.5,"v":73,"c":"83013","u":null}
 ]
 }
