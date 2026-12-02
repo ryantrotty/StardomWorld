@@ -96,7 +96,10 @@
       var keys = [].concat.apply([], m.s).map(nk), best = null;
       X.any(function(w) {
         if (String(w.d || '') !== String(m.d)) return false;
-        return keys.every(function(k) { return (w.p || []).some(function(sd) { return sd.some(function(p) { return (p[0] || []).indexOf(k) >= 0; }); }); });
+        // 3.3.0: a big match (6+ names, such as a 32-woman gauntlet) needs three in four names found, not every one,
+        // since Cagematch and the index can spell a guest differently
+        var hit = keys.filter(function(k) { return (w.p || []).some(function(sd) { return sd.some(function(p) { return (p[0] || []).indexOf(k) >= 0; }); }); }).length;
+        return keys.length >= 6 ? hit >= Math.ceil(keys.length * 0.75) : hit === keys.length;
       }).forEach(function(x) { if (!best || (best.v.lg === 'en' && x.v.lg !== 'en') || (!best.v.th && x.v.th)) best = x; });
       if (best) out = '/contents/' + best.id;
       SU[m.id] = out;
@@ -109,7 +112,8 @@
       try { (JSON.parse(window.AndroidHost.matchTypesJson()).groups || []).forEach(function(g) { (g.items || []).forEach(function(x) { TNAME[x.id] = x.name; }); }); } catch (e) {}
     }
     var u = m.u || scopeUrl(m), lk = !!u, note = NOTE[m.n] || m.n || '';   // 2.131.0: a match with no address in the list is found in StarScope
-    var h = '<' + (lk ? 'a href="' + esc(absUrl(u)) + '" tabindex="0"' : 'div') + ' class="tp-row' + (lk ? ' tp-lk' : '') + '" data-id="' + esc(m.id) + '">';
+    // 3.3.0: a row with no video still takes focus (nothing happens on OK), so the remote can always reach the list
+    var h = '<' + (lk ? 'a href="' + esc(absUrl(u)) + '"' : 'div') + ' tabindex="0" class="tp-row' + (lk ? ' tp-lk' : '') + '" data-id="' + esc(m.id) + '">';
     h += '<div class="tp-rk notranslate" translate="no">' + i + '</div>';
     h += '<div class="tp-sm"><span>★★★★★</span><b style="width:' + (m.r * 10).toFixed(1) + '%">★★★★★</b></div>';
     h += window.__tvMatchIcon(m.t);
@@ -131,9 +135,11 @@
 })();
 (function(){
   // Top Rated Matches page: /mypage?tvtop=overall | era (&e=<1-5>) | type (&t=<match type id>).
-  // Stardom matches rated 8.50+ with 25+ votes on Cagematch, from assets/top_matches.json. Opening the page makes no
-  // request. A match with a confirmed video address ("u") is a link with a thumbnail and a WATCH NOW strip; one
-  // without stays text only. Colours, sizes and focus follow docs/DESIGN.md (single gold focus, orange selected fill).
+  // Stardom matches rated 7.50+ with 25+ votes on Cagematch (3.3.0, was 8.50+), from assets/top_matches.json. Opening
+  // the page makes no request. A match with a video (its address in the list, or found in StarScope) is a link with a
+  // WATCH strip; one without stays text only but still takes focus. 3.3.0: the one filter bar (window.__tvScopeFilter,
+  // assets/starcards.js) under the scope chips, and the rows drawn 40 at a time as focus moves down.
+  // Colours, sizes and focus follow docs/DESIGN.md (single gold focus, orange selected fill).
   if (window.__tvTop) return;
   var Q = null;
   try { if (location.pathname === '/mypage') Q = new URLSearchParams(location.search); } catch (e) { Q = null; }
@@ -150,11 +156,7 @@
   function isJa() { return document.cookie.indexOf('googtrans=/ja/ja') !== -1; }
   function T(en, ja) { return isJa() ? ja : en; }
   function menuOpen() { return document.documentElement.classList.contains('tv-sm-open'); }
-  function absUrl(u) { try { return new URL(u, location.origin).href; } catch (e) { return u; } }
-  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  function fmtD(iso) { var a = String(iso).split('-'); return (+a[2]) + ' ' + MONTHS[+a[1] - 1] + ' ' + a[0]; }
 
-  var NOTE = { twelve: '6 v 6', ten: '5 v 5', 'handicap 32v1 gauntlet': 'Handicap 32v1', 'Career Vs Career': 'Career vs Career', 'Hair Vs Hair': 'Hair vs Hair', 'Knockout Or Submission Only': 'KO or submission only', 'No Disqualification': 'No DQ', 'Loser Leaves': 'Loser leaves', 'No Time Limit': 'No time limit' };
   var TNAME = { other: 'Handicap match' };
   var GROUPS = MT.groups || [];
   GROUPS.forEach(function(g) { (g.items || []).forEach(function(x) { TNAME[x.id] = x.name; }); });
@@ -163,15 +165,14 @@
   var M = D.matches.slice();
   var tcount = {}, ecount = {};
   M.forEach(function(m) { tcount[m.t] = (tcount[m.t] || 0) + 1; ecount[m.e] = (ecount[m.e] || 0) + 1; });
-  function names(s) {
-    if (s.length >= 5) return s.slice(0, 3).join(', ') + ' +' + (s.length - 3);
-    if (s.length === 1) return s[0];
-    return s.slice(0, -1).join(', ') + ' & ' + s[s.length - 1];
-  }
-  function title(m) { return m.s.map(names).join(' vs '); }
-  function eraOf(n) { var r = null; ER.forEach(function(x) { if (x.n === n) r = x; }); return r; }
   function typeGroupOf(id) { var r = null; GROUPS.forEach(function(g) { (g.items || []).forEach(function(x) { if (x.id === id) r = g; }); }); return r; }
   function gcount(g) { var n = 0; (g.items || []).forEach(function(x) { n += tcount[x.id] || 0; }); return n; }
+  function hasVideo(m) {   // the row's own test: an address in the list, or found in StarScope (toprated rows above)
+    if (m.u) return true;
+    var h = window.__tvTopRow ? window.__tvTopRow(1, m) : '';
+    return h.indexOf('<a ') === 0;
+  }
+  function band(r) { return r >= 9 ? '9.00+' : r >= 8.5 ? '8.50 – 8.99' : r >= 8 ? '8.00 – 8.49' : '7.50 – 7.99'; }
 
   // ---- state from the address
   var scope = Q.get('tvtop') === 'era' ? 1 : Q.get('tvtop') === 'type' ? 2 : 0;
@@ -216,6 +217,9 @@
     '#tv-tp .tp-era.tp-on .k, #tv-tp .tp-era.tp-on .n, #tv-tp .tp-era.tp-on .y, #tv-tp .tp-era.tp-on .c{color:#1A1A1A;}',
     '#tv-tp .tp-era:focus{border-color:#F4C242;}',
     '#tv-tp .tp-era.tp-on:focus{border-color:#F4C242;}',
+    '#tv-tp #tp-fbw{margin-top:18px;}',
+    '#tv-tp #tp-fbw .tv-sf{margin:0;}',
+    '#tv-tp .tp-row:not(.tp-lk):focus .tp-mt .b{color:#C9D2DC;}',
     '#tv-tp .tp-more{font-size:13px;font-weight:700;color:#9AA6B4;text-align:right;padding:2px 6px;margin-top:10px;}',
     '#tv-tp .tp-empty{border:2px dashed #3B4656;border-radius:12px;padding:30px 24px;text-align:center;color:#9AA6B4;font-size:15px;font-weight:600;line-height:1.5;margin-top:14px;}',
     '#tv-tp .tp-empty b{display:block;color:#fff;font-size:20px;font-weight:700;margin-bottom:6px;}'
@@ -224,25 +228,24 @@
 
   var root = document.createElement('div');
   root.id = 'tv-tp';
-  root.innerHTML = '<div id="tv-tp-scroll"></div>';
+  root.innerHTML = '<div id="tv-tp-scroll"><div id="tp-top"></div><div id="tp-fbw"></div><div id="tp-list"></div></div>';
   (document.body || document.documentElement).appendChild(root);
   document.documentElement.style.overflow = 'hidden';
-  var scroller = root.firstChild;
+  var scroller = root.firstChild, topEl = scroller.children[0], fbw = scroller.children[1], listEl = scroller.children[2];
 
   // ---- pieces
   function chip(label, count, on, dim, attrs, extra) {
     return '<a class="tp-chip' + (extra || '') + (on ? ' tp-on' : '') + (dim ? ' tp-dim' : '') + '" tabindex="0" ' + attrs + '>' + label + (count != null ? '<small>' + count + '</small>' : '') + '</a>';
   }
-  function row(i, m) { return window.__tvTopRow(i, m); }
-  var SHOW = 1000;   // every match is listed; the page scrolls
-  function render(focusSel) {
-    var list, sub = '';
-    if (scope === 0) list = M;
-    else if (scope === 1) list = M.filter(function(m) { return m.e === curEra; });
-    else list = M.filter(function(m) { return m.t === curType; });
+  function scopeList() {
+    if (scope === 1) return M.filter(function(m) { return m.e === curEra; });
+    if (scope === 2) return M.filter(function(m) { return m.t === curType; });
+    return M;
+  }
+  function drawTop() {
     var scopes = [T('Overall', '総合'), T('By era', '時代別'), T('By match type', '試合形式別')];
     var h = '<div class="tp-head"><div class="tp-bar"></div><div><div class="tp-h1">' + esc(T('Top Rated Matches', '高評価の試合')) + '</div>' +
-      '<div class="tp-note">' + esc(T('Fan voted ratings from Cagematch.net, as of November 2026', 'Cagematch.netのファン投票による評価（2026年11月時点）')) + '</div></div>' +
+      '<div class="tp-note">' + esc(T('Fan voted ratings from Cagematch.net (7.50+ with 25+ votes), as of December 2026', 'Cagematch.netのファン投票による評価（7.50以上・25票以上、2026年12月時点）')) + '</div></div>' +
       '<div class="tp-instr">' + esc(T('Select a match to play it. Matches without a video are text only.', '試合を選ぶと再生します。動画のない試合は文字のみです。')) + '</div></div>';
     h += '<div class="tp-chips">' + scopes.map(function(s, k) { return chip(esc(s), null, k === scope, false, 'data-scope="' + k + '"'); }).join('') + '</div>';
     if (scope === 1) {
@@ -257,15 +260,61 @@
         '</div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
         (g.items || []).map(function(x) { return chip('<div class="tp-pl">' + window.__tvMatchIcon(x.id) + '</div>' + esc(isJa() && x.ja ? x.ja : x.name), tcount[x.id] || 0, x.id === curType, !(tcount[x.id] || 0), 'data-type="' + esc(x.id) + '"', ' tp-ci'); }).join('') + '</div></div>';
     }
-    if (!list.length) {
-      h += '<div class="tp-empty"><b>' + esc(T('No rated matches yet', 'まだ高評価の試合はありません')) + '</b>' + esc(T('Matches appear here once one is rated 8.50 or higher with 25 votes on Cagematch.', 'Cagematchで8.50以上・25票以上の試合がここに表示されます。')) + '</div>';
-    } else {
-      h += '<div class="tp-rows">' + list.slice(0, SHOW).map(function(m, k) { return row(k + 1, m); }).join('') + '</div>';
-      if (list.length > SHOW) h += '<div class="tp-more">' + SHOW + ' ' + esc(T('of', '/')) + ' ' + list.length + ' ' + esc(T('shown', '件表示')) + '</div>';
+    topEl.innerHTML = h;
+  }
+
+  // ---- the rows: the filtered list, drawn a page at a time
+  var PAGE = 40, shown = [], drawnN = 0;
+  function drawRows() {
+    if (!shown.length) {
+      listEl.innerHTML = '<div class="tp-empty"><b>' + esc(T('No matches', '該当する試合はありません')) + '</b>' + esc(scopeList().length ? T('Nothing here with these filters. Clear one above.', 'この条件の試合はありません。上で条件を外してください。') : T('No rated matches of this kind yet.', 'この形式の高評価の試合はまだありません。')) + '</div>';
+      drawnN = 0; return;
     }
-    scroller.innerHTML = h;
+    drawnN = Math.min(shown.length, Math.max(PAGE, drawnN));
+    listEl.innerHTML = '<div class="tp-rows">' + shown.slice(0, drawnN).map(function(m, k) { return window.__tvTopRow(k + 1, m); }).join('') + '</div>' + moreNote();
+  }
+  function moreNote() { return drawnN < shown.length ? '<div class="tp-more">' + drawnN + ' ' + esc(T('of', '/')) + ' ' + shown.length + ' ' + esc(T('shown · keep scrolling for more', '件表示・下へ進むと続きを表示')) + '</div>' : ''; }
+  function more() {
+    if (drawnN >= shown.length) return false;
+    var rows = listEl.querySelector('.tp-rows'), n = Math.min(shown.length, drawnN + PAGE), h = '';
+    for (var k = drawnN; k < n; k++) h += window.__tvTopRow(k + 1, shown[k]);
+    rows.insertAdjacentHTML('beforeend', h);
+    drawnN = n;
+    var old = listEl.querySelector('.tp-more'); if (old) old.remove();
+    listEl.insertAdjacentHTML('beforeend', moreNote());
+    return true;
+  }
+
+  // ---- the filter bar (wrestler, year, rating, video, sort), mounted once; the scope chips change its items
+  function wrap(list) { return list.map(function(m) { return { m: m, v: { d: m.d, x: { r: m.r, rc: 1 } } }; }); }
+  var FB = null;
+  function mountBar() {
+    if (FB || !window.__tvScopeFilter) return !!FB;
+    FB = window.__tvScopeFilter.mount(fbw, null, wrap(scopeList()), {
+      kinds: ['wr', 'yr', 'rt', 'vd', 'sort'],
+      pre: { sort: 'top' },
+      extra: {
+        wr: { label: T('Wrestler', '選手'), vals: function(x) { return [].concat.apply([], x.m.s); } },
+        rt: { label: T('Rating', '評価'), vals: function(x) { return [band(x.m.r)]; } },
+        vd: { label: T('Video', '動画'), vals: function(x) { return [hasVideo(x.m) ? T('Has a video', '動画あり') : T('No video', '動画なし')]; } }
+      },
+      onChange: function(list) { shown = list.map(function(x) { return x.m; }); drawnN = 0; drawRows(); },
+      onDown: function() { focusEl(listEl.querySelector('.tp-row')); },
+      onUp: function() { var f = Array.prototype.slice.call(topEl.querySelectorAll('[tabindex="0"]')); var a = topEl.querySelector('.tp-chip.tp-on[data-type], .tp-era.tp-on, .tp-chip.tp-on[data-scope]'); focusEl(scope === 0 ? topEl.querySelector('.tp-chip.tp-on') : (a && scope ? a : f[f.length - 1])); },
+      onLeft: function() { if (window.__tvOpenMenu) window.__tvOpenMenu(); }
+    });
+    shown = FB.first.map(function(x) { return x.m; }); drawnN = 0; drawRows();
+    return true;
+  }
+  function refilter() {
+    if (FB) FB.items(wrap(scopeList()));   // redraws the bar and, through onChange, the rows
+    else { shown = scopeList(); drawnN = 0; drawRows(); }
+  }
+  function render(focusSel) {
+    drawTop();
+    refilter();
     var f = focusSel ? scroller.querySelector(focusSel) : null;
-    if (!f) f = scroller.querySelector('.tp-row[tabindex]') || scroller.querySelector('.tp-chip');
+    if (!f) f = scroller.querySelector('.tp-row') || scroller.querySelector('.tp-chip');
     focusEl(f);
   }
   function focusEl(el) {
@@ -274,7 +323,7 @@
     try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {}
   }
 
-  // ---- choosing: scope chips, era tiles, type chips, rows
+  // ---- choosing: scope chips, era tiles, type chips (rows with a video are links)
   function choose(el) {
     if (el.getAttribute('data-scope') != null) { scope = +el.getAttribute('data-scope'); render('[data-scope="' + scope + '"]'); return true; }
     if (el.getAttribute('data-era') != null) { curEra = +el.getAttribute('data-era'); render('[data-era="' + curEra + '"]'); return true; }
@@ -287,26 +336,34 @@
     if (el.getAttribute('data-type') != null) { curType = el.getAttribute('data-type'); render('[data-type="' + curType + '"]'); return true; }
     return false;
   }
-  scroller.addEventListener('click', function(e) {
+  topEl.addEventListener('click', function(e) {
     var el = e.target.closest ? e.target.closest('[tabindex]') : null;
     if (el && choose(el)) { e.preventDefault(); }
   });
 
-  // ---- remote: Up/Down move through the rows and the chip rows, Left/Right along a row of chips, Left at the edge opens the menu
-  function focusables() { return Array.prototype.slice.call(scroller.querySelectorAll('[tabindex="0"]')); }
-  function rowOf(el) { return el.classList.contains('tp-row') ? el : el.parentNode; }
+  // ---- remote: Up/Down move through the chip rows, the filter bar and the rows, Left/Right along a row of chips,
+  // Left at the edge opens the menu. Inside the filter bar and its shelf, the bar's own keys apply.
+  function focusables() { return Array.prototype.slice.call(scroller.querySelectorAll('[tabindex="0"]')).filter(function(x) { return !FB || !FB.owns(x) || x.classList.contains('tv-sfb'); }); }
+  function rowOf(el) { return el.classList.contains('tp-row') ? el : el.closest('.tv-sfr') || el.parentNode; }
   window.addEventListener('keydown', function(e) {
-    if (!document.getElementById('tv-tp') || menuOpen() || document.getElementById('tv-fp-pop')) return;   // the video options pop-up has its own keys
-    var k = e.keyCode, ae = document.activeElement, list = focusables();
+    if (!document.getElementById('tv-tp') || menuOpen() || document.getElementById('tv-fp-pop') || document.getElementById('tv-sfp')) return;   // the video options pop-up and the filter shelf have their own keys
+    var k = e.keyCode, ae = document.activeElement;
+    if (FB && FB.owns(ae)) return;   // the filter bar moves between its buttons and hands Up/Down/Left back (onUp, onDown, onLeft)
     var stop = function() { e.preventDefault(); e.stopImmediatePropagation(); };
     if (k === 13 || k === 23) {
-      if (ae && ae.getAttribute && scroller.contains(ae)) {
+      if (ae && ae.getAttribute && topEl.contains(ae)) {
         if (choose(ae)) { stop(); return; }
       }
+      if (ae && ae.classList && ae.classList.contains('tp-row') && !ae.classList.contains('tp-lk')) { stop(); return; }   // no video: nothing to open
       return;
     }
     if (k !== 37 && k !== 38 && k !== 39 && k !== 40) return;
-    var idx = list.indexOf(ae);
+    // near the end of the drawn rows: draw the next page first
+    if (k === 40 && ae && ae.classList && ae.classList.contains('tp-row')) {
+      var rs = listEl.querySelectorAll('.tp-row');
+      if (Array.prototype.indexOf.call(rs, ae) >= rs.length - 3) more();
+    }
+    var list = focusables(), idx = list.indexOf(ae);
     if (idx < 0) { if (list.length) { stop(); focusEl(list[0]); } else if (k === 37) { stop(); if (window.__tvOpenMenu) window.__tvOpenMenu(); } return; }
     stop();
     var lines = [];
@@ -317,25 +374,34 @@
     else if (k === 39) { if (si < same.length - 1) focusEl(same[si + 1]); }
     else {
       var nl = lines[li + (k === 38 ? -1 : 1)];
-      if (nl) { var tg = nl.els[Math.min(si, nl.els.length - 1)]; focusEl(tg); if (tg.classList.contains('tp-row')) { try { tg.scrollIntoView({ block: 'center' }); } catch (e) {} } }
+      if (nl) {
+        var tg = nl.els[Math.min(si, nl.els.length - 1)];
+        if (FB && FB.owns(tg) && FB.focus()) return;   // into the filter bar: its last used button
+        focusEl(tg); if (tg.classList.contains('tp-row')) { try { tg.scrollIntoView({ block: 'center' }); } catch (e) {} }
+      }
       else if (k === 38) scroller.scrollTop = 0;
-      else if (scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 4) scroller.scrollTop += 240;   // text-only rows below: scroll to read them
     }
   }, true);
 
-  render(null);
-  if (scope === 1) focusEl(scroller.querySelector('[data-era="' + curEra + '"]'));
-  // 2.131.0: StarScope's list (assets/starcards.js) comes after this script; once it is there, draw again so matches
-  // found in it get their Watch button, keeping the focused control.
+  drawTop();
+  shown = scopeList(); drawRows();
+  focusEl(scope === 1 ? scroller.querySelector('[data-era="' + curEra + '"]') : scroller.querySelector('.tp-row') || scroller.querySelector('.tp-chip'));
+  // StarScope's list and the filter bar (assets/starcards.js) come after this script; once they are there, mount the
+  // bar and draw again so matches found in StarScope get their Watch button, keeping the focused control.
   var redrawn = false;
   function again() {
+    var bar = mountBar();
     if (redrawn || !(window.__tvScopeIdx && window.__tvScopeIdx.ready && window.__tvScopeIdx.ready())) return false;
     redrawn = true;
-    var ae = document.activeElement, sel = null;
-    if (ae && scroller.contains(ae)) { ['data-scope', 'data-era', 'data-type', 'data-group', 'data-id'].forEach(function(a) { if (!sel && ae.getAttribute(a) != null) sel = '[' + a + '="' + String(ae.getAttribute(a)).replace(/"/g, '\\"') + '"]'; }); }
-    var y = scroller.scrollTop;
-    render(sel); scroller.scrollTop = y;
-    return true;
+    var ae = document.activeElement, sel = null, y = scroller.scrollTop, n = drawnN;
+    if (ae && topEl.contains(ae)) { ['data-scope', 'data-era', 'data-type', 'data-group'].forEach(function(a) { if (!sel && ae.getAttribute(a) != null) sel = '[' + a + '="' + String(ae.getAttribute(a)).replace(/"/g, '\\"') + '"]'; }); }
+    else if (ae && ae.getAttribute && ae.getAttribute('data-id')) sel = '.tp-row[data-id="' + ae.getAttribute('data-id') + '"]';
+    refilter();
+    while (drawnN < n && more()) {}
+    var f = sel ? scroller.querySelector(sel) : null;
+    if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
+    scroller.scrollTop = y;
+    return bar;
   }
   var tries = 0, tm = setInterval(function() { if (again() || ++tries > 40) clearInterval(tm); }, 300);
   window.addEventListener('tvscopelist', function() { redrawn = false; again(); });

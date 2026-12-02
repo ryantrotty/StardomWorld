@@ -2,6 +2,16 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.3.0
+
+Top Rated Matches: 625 matches, a filter bar, and no dead ends.
+- **Down to 7.50:** the list now holds every Stardom match rated 7.50+ with 25+ votes on Cagematch (was 8.50+): 625 matches, up from 128. Read from Cagematch's Stardom match guide on 1 Dec 2026, so the ratings and vote counts of the first 128 are refreshed too. New matches by era: Genesis 7, Threedom 14, Draft Years 23, Arena Boom 279, New Horizons 174. Matches on Stardom shows with other promotions' wrestlers are kept. Match types for the new rows are worked out from the line-ups (singles, tag, 6/8/10/12-person, 3- and 4-way, tag and trios ways); stipulations only on the original 128. Maki Ito is shown as Maki Itoh.
+- **Filter bar** under Overall / By era / By match type, the same bar as the other match lists: Wrestler (MOST MATCHES and A–Z), Year, Rating (9.00+, 8.50–8.99, 8.00–8.49, 7.50–7.99), Video (has a video / no video) and Sort (Top rated, Newest, Oldest), each choice with its count. Up from the bar goes back to the chosen era tile or match type, Down to the first match.
+- **Rows 40 at a time:** the next 40 are drawn as focus nears the end ("40 of 625 shown"), so a long list opens quickly.
+- **Fix: a match with no video couldn't be reached.** Text-only rows didn't take focus, so in By match type → Special rules → Handicap (one match, no video) Down from the chip went nowhere. Every row now takes focus; OK does nothing on a row with no video.
+- Videos for big matches: a match with 6 or more names finds its StarScope video when three in four names match (was every name), since a guest's spelling can differ between Cagematch and the index.
+- Era pages (the All N matches tile), the Matches menu's count and Ask StarScope's top rated answers read the same, longer list.
+
 ## 3.2.5
 
 - **StarScope in numbers on the home page:** a row of five tiles at the very bottom, under Watch Later, like the stats row at the bottom of each era page but for everything logged: shows, matches, title matches, title changes (Stardom's own belts, as on the era pages) and wrestlers. Worked out on the TV from the StarScope list and the title histories; no site calls. Down from the last row reaches it (look C ring, like the other home tiles); Shows opens every show, Title matches every championship match. Every build where StarScope is on (assets/homestats.js).
