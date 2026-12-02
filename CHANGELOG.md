@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.2.5
+
+- **StarScope in numbers on the home page:** a row of five tiles at the very bottom, under Watch Later, like the stats row at the bottom of each era page but for everything logged: shows, matches, title matches, title changes (Stardom's own belts, as on the era pages) and wrestlers. Worked out on the TV from the StarScope list and the title histories; no site calls. Down from the last row reaches it (look C ring, like the other home tiles); Shows opens every show, Title matches every championship match. Every build where StarScope is on (assets/homestats.js).
+- **Ask StarScope:** the debug block is gone from the page. Voice problems still show in the status line.
+
 ## 3.2.4
 
 Ask StarScope icon.

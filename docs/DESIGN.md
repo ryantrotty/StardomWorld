@@ -369,8 +369,12 @@ One filter bar over every match grid drawn from the index: match type pages, Any
 - Ranked rows: two columns, 60 high, #161F2A, 2 px #2A323C, radius 12; rank 22/900 gold, name 21/700, detail 14/600 grey, count 18/700 #C9D2DC; focus look A.
 - Match cards: the StarScope video card (picture, then event, names and footer), four across, gap 24, look C; at most 8, then "See all with filters ▸" (button style above).
 - Example questions: the button style at 44 high, 17/700, radius 20 (chips).
-- Debug block (debug panel style) at the bottom, always on screen.
+- No debug block since 3.2.5 (voice problems show in the status line).
 - Menu (3.2.4): an icon-only button at the right end of the search row, 60 wide, the row's height, #172029 with a 1 px #2A323C border like the box; focus 3 px gold border (the box's focus). Icon 36: white telescope with the three-star cluster (gold sparkles, large top right, small left, small low right). Up from the first menu entry lands on it; Left goes to the box. Your build only.
 - Icon: the three-star cluster telescope is the Ask StarScope mark: menu button, Ask page header and StarScope page header (40). Show-card counts keep the one-star telescope.
 - 3.2.1: while listening the Ask button reads Stop and the words heard so far show in the question line (22/700 #C9D2DC, ending in …); a voice problem shows in the status in error red. Typing adds a Search button (button style) after the box. The debug block is focusable: focus turns its border gold (look A border, no fill change); Down past it scrolls on.
 - 3.2.2: a ranked row with no link (a top rated match with no video yet) shows at 75 % opacity and isn't focusable; a rating shows as "★ 9.21" in the row's count spot.
+
+## Home page stats row (3.2.5, every build with StarScope on)
+
+The era page's stats boxes (#121922, 2 px #2A323C, radius 12, 26/900 white number, 12/800 gold uppercase label, .1em spacing) as the last home row, five across with the rows' 24 px gap, under Watch Later. Each box is a home row tile (`.tv-grid-row` of `.tv-card`), so it takes look C on focus and the home page's own arrows. Shows and Title matches are links; Matches, Title changes and Wrestlers only take focus. Excluded from translation; numbers with thousands separators. No new colours.

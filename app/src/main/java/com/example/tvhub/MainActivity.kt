@@ -12111,6 +12111,8 @@ class MainActivity : Activity() {
         })();
     """
 
+    private fun pPathEarly(view: WebView): String = try { android.net.Uri.parse(view.url ?: "").path ?: "" } catch (_: Exception) { "" }
+
     private fun injectPageScripts(view: WebView) {
         if (metrics.enabled) view.evaluateJavascript(errorHookJs, null)
         view.evaluateJavascript(assetText("keepawake.js"), null)
@@ -12168,6 +12170,7 @@ class MainActivity : Activity() {
         view.evaluateJavascript(assetText("shownames.js"), null)   // English show names (2.78.2), used by the next two
         view.evaluateJavascript(assetText("starcards.js"), null)
         view.evaluateJavascript(assetText("sitecards.js"), null)   // 2.126.0: one match card everywhere (your build)
+        if (pPathEarly(view) == "/" || pPathEarly(view).isEmpty()) view.evaluateJavascript(assetText("homestats.js"), null)   // 3.2.5: StarScope in numbers at the bottom of home
         // Before the title bar (playerPageJs), so a StarScope video gets its StarScope title straight away.
         view.evaluateJavascript(assetText("scopeplayer.js"), null)
         view.evaluateJavascript(stage1TestGridJs, null)
