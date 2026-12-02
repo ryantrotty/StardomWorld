@@ -38,6 +38,10 @@
  *   vi_ai {prompt}                                              (2.92.0) card check's "Ask Gemini": the prompt to the Gemini API
  *                                                              with Google Search grounding; GEMINI_API_KEY (and optional
  *                                                              GEMINI_MODEL) in the script properties. Answers {text, model, sources}
+ *   vi_ask {q, lang}                                          (3.2.0) Ask StarScope (private build): a spoken question to Gemini
+ *                                                              (no search), which answers only with a structured query; the TV
+ *                                                              finds the answer in its own StarScope list. Place questions also get
+ *                                                              the matching venue ids. Answers {query, model, vids, ms}
  *   vi_save_many {items: [vi_save bodies]}                     (2.94.0) card check's Confirm / Confirm all: a whole card in one request,
  *                                                              each tab read once; answers {results: [{video, ok, error, match_id}]}
  *   vi_translate {text}                                        (2.87.0) Japanese to English (Google's translator), for the logger
@@ -124,6 +128,7 @@ function doPost(e) {
   if (body.action === 'vi_lib' || body.action === 'vi_save' || body.action === 'vi_propose') return out(withLock(function() { return viAction(body); }));
   if (body.action === 'vi_translate') return out(viTranslate(body));
   if (body.action === 'vi_ai') return out(viAi(body));
+  if (body.action === 'vi_ask') return out(viAsk(body));
   if (body.action === 'vi_thumbs') return out(withLock(function() { return viThumbs(body); }));
   if (body.action === 'vi_show_venue') return out(withLock(function() { return viShowVenue(body); }));
   if (body.action === 'vi_save_many') return out(withLock(function() { return viSaveMany(body); }));
@@ -1428,4 +1433,115 @@ function viSaveMany(b) {
     } catch (e) { return { video: video, ok: false, error: String(e && e.message || e) }; }
   });
   return { ok: true, results: results, saved: results.filter(function(x) { return x.ok; }).length };
+}
+
+
+// Ask StarScope (3.2.0, private build): the question as heard, to Gemini with no Google Search. Gemini only turns it
+// into a query (what to count or list, and for whom); the TV works the answer out from its own StarScope list, so the
+// numbers are the index's, never the model's. Wrestler names the sheet knows are sent with the question so a misheard
+// name comes back spelled the way the index has it. A place also gets the venue ids it matches (country, prefecture,
+// city, area or name), since the TV's list carries only each show's venue id.
+var ASK_INTENTS = ['top_champions', 'reigns_of', 'current_champion', 'first_match', 'top_rated', 'top_partners', 'top_opponents', 'head_to_head', 'together', 'wrestler',
+  'most_matches', 'shows_place', 'matches_place', 'matches_promotion', 'title_matches', 'competition', 'unknown'];
+var ASK_TITLES = 'world (World of Stardom, red belt), wonder (Wonder of Stardom, white belt), goddess (Goddess of Stardom tag), artist (Artist of Stardom trios), highspeed (High Speed), future (Future of Stardom), newblood (NEW BLOOD Tag), iwgp (IWGP Women\'s), strong (STRONG Women\'s), kawaii (Kawaii)';
+function askNames_() {
+  var cache = CacheService.getScriptCache(), hit = cache.get('ask_names');
+  if (hit) return hit;
+  var seen = {}, list = [];
+  viRows('talent').forEach(function(t) {
+    var n = String(t.name_en || '').trim();
+    if (!n || t.merged_into || !viTrue(t.active) || seen[n.toLowerCase()]) return;
+    seen[n.toLowerCase()] = 1; list.push(n);
+  });
+  var txt = list.join(', ').slice(0, 30000);
+  try { cache.put('ask_names', txt, 21600); } catch (e) {}
+  return txt;
+}
+function askPlace_(place) {
+  var k = viNorm(place);
+  if (!k) return [];
+  var CC = { japan: 'jp', jp: 'jp', usa: 'us', us: 'us', unitedstates: 'us', america: 'us', unitedstatesofamerica: 'us', china: 'cn', cn: 'cn' };
+  var cc = CC[k] || '';
+  return viRows('venues').filter(function(v) {
+    if (!viTrue(v.active) || v.merged_into) return false;
+    if (cc) return String(v.country || '').toLowerCase() === cc;
+    return [v.prefecture, v.prefecture_ja, v.city, v.city_ja, v.area, v.name_en, v.name_ja].some(function(x) {
+      var n = viNorm(x); return n && (n === k || n.indexOf(k) >= 0 || (k.length >= 4 && k.indexOf(n) >= 0));
+    });
+  }).map(function(v) { return String(v.venue_id); });
+}
+function viAsk(b) {
+  var t0 = Date.now(), props = PropertiesService.getScriptProperties(), key = props.getProperty('GEMINI_API_KEY');
+  // 3.2.3: the TV already worked the question out itself and only needs the venues for its place: no Gemini.
+  if (b.query && typeof b.query === 'object' && b.query.intent) {
+    var lo = { ok: true, query: b.query, model: 'none (venues only)' };
+    if (b.query.place) lo.vids = askPlace_(String(b.query.place).slice(0, 100));
+    lo.ms = Date.now() - t0;
+    return lo;
+  }
+  if (!key) return { ok: false, error: 'GEMINI_API_KEY is not set in the script properties' };
+  var q = String(b.q || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (!q) return { ok: false, error: 'no question' };
+  var prompt = [
+    'You turn a spoken question about the women\'s wrestling promotion STARDOM into a query for a match index. Do not answer the question yourself.',
+    'The question came from speech recognition, so names may be misheard: match them to the closest name in the known wrestler list below and return that spelling. Japanese questions are fine; always return names and places in English.',
+    'Intents:',
+    '- top_champions: who has the most title reigns overall, or for one title (title). "Most decorated" means most total reigns.',
+    '- reigns_of: how many reigns wrestler a has had (optionally one title).',
+    '- current_champion: who holds a title now (title; "" for every title).',
+    '- first_match: wrestler a\'s first (debut) match in STARDOM; set n to -1 for her latest match instead.',
+    '- top_rated: the best rated matches (optionally a year, optionally with wrestler a).',
+    '- top_partners: pairs who teamed most. mode "tag" = only straight 2 v 2 tag matches (tag team, tag partners); mode "team" = on the same side in any match (teamed, teammates, side by side). With a: wrestler a\'s most frequent partners.',
+    '- top_opponents: wrestler a\'s most frequent opponents (rivals).',
+    '- head_to_head: matches between wrestler a and wrestler b on opposite sides.',
+    '- together: matches where a and b were on the same side (mode tag or team as above).',
+    '- wrestler: show wrestler a (her page or her matches).',
+    '- most_matches: wrestlers with the most matches (optionally in a year).',
+    '- shows_place: shows held in a place (place: a city, prefecture, country or venue).',
+    '- matches_place: matches held in a place.',
+    '- matches_promotion: matches involving another promotion or its shows (promotion: AEW, ROH, CMLL, NJPW, WAVE, Sendai Girls, SWA and so on).',
+    '- title_matches: title matches (title; with a: only wrestler a\'s title matches, any title when title is "").',
+    '- competition: matches of a tournament (comp: stargp = 5STAR Grand Prix, cinderella = Cinderella Tournament, tagleague = Goddesses of Stardom Tag League), optionally a year.',
+    '- unknown: anything else.',
+    'Title ids: ' + ASK_TITLES + '. Leave out any field that is not given. n is how many results to list (default 10).',
+    'Known wrestlers: ' + askNames_(),
+    'Question: ' + q
+  ].join('\n');
+  var schema = { type: 'OBJECT', properties: {
+    intent: { type: 'STRING', enum: ASK_INTENTS }, a: { type: 'STRING' }, b: { type: 'STRING' },
+    mode: { type: 'STRING', enum: ['tag', 'team'] }, title: { type: 'STRING' }, comp: { type: 'STRING' },
+    place: { type: 'STRING' }, promotion: { type: 'STRING' }, year: { type: 'STRING' }, n: { type: 'INTEGER' }
+  }, required: ['intent'] };
+  // 3.2.3: the model that answered last time is tried first (kept 6 hours), so a model that keeps failing doesn't cost
+  // a round trip on every question; thinking is turned down (a query, not an essay), and if a model won't take that
+  // setting it is asked again without it. "tried" says what happened to each model, for the TV's debug block.
+  var cache = CacheService.getScriptCache(), good = cache.get('ask_model_ok');
+  var models = [props.getProperty('GEMINI_ASK_MODEL'), good, 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'].filter(function(m, k, all) { return m && all.indexOf(m) === k; }), last = '', tried = [];
+  function ask(model, thinking) {
+    var gen = { temperature: 0, responseMimeType: 'application/json', responseSchema: schema };
+    if (thinking) gen.thinkingConfig = /2\.5/.test(model) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' };
+    var t1 = Date.now(), res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: gen })
+    });
+    var j = null; try { j = JSON.parse(res.getContentText()); } catch (e) {}
+    return { code: res.getResponseCode(), j: j, ms: Date.now() - t1, raw: res.getContentText() };
+  }
+  for (var i = 0; i < models.length; i++) {
+    var r = ask(models[i], true);
+    if (r.code === 400 && /thinking/i.test(String((r.j && r.j.error && r.j.error.message) || ''))) r = ask(models[i], false);
+    var why = String((r.j && r.j.error && r.j.error.message) || '').replace(/\s+/g, ' ').slice(0, 160);
+    tried.push(models[i] + ' ' + r.code + ' ' + r.ms + ' ms' + (r.code !== 200 && why ? ' (' + why + ')' : ''));
+    if (r.code === 404 || r.code === 429 || r.code === 400 || r.code >= 500) { last += (last ? ' · ' : '') + models[i] + ' ' + r.code + ': ' + why; if (good === models[i]) cache.remove('ask_model_ok'); continue; }
+    if (r.code !== 200 || !r.j) return { ok: false, error: 'Gemini ' + r.code + ': ' + String(why || r.raw).slice(0, 300), tried: tried };
+    var c = (r.j.candidates || [])[0] || {}, text = ((c.content && c.content.parts) || []).map(function(p) { return p.text || ''; }).join(''), query = null;
+    try { query = JSON.parse(text); } catch (e) {}
+    if (!query || !query.intent) return { ok: false, error: 'Gemini gave no query (' + (c.finishReason || text.slice(0, 120)) + ')', tried: tried };
+    try { cache.put('ask_model_ok', models[i], 21600); } catch (e) {}
+    var out = { ok: true, query: query, model: models[i], tried: tried };
+    if (query.place) out.vids = askPlace_(query.place);
+    out.ms = Date.now() - t0;
+    return out;
+  }
+  return { ok: false, error: 'no Gemini model answered (' + last + ')', tried: tried };
 }

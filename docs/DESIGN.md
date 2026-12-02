@@ -359,3 +359,18 @@ One filter bar over every match grid drawn from the index: match type pages, Any
 - Wrestler choices are the Wrestlers menu's names only (the sheet's active talent), so joke and billed-only names stay out.
 - Main menu (2.131.1): entries 52 high at 28/600, spare height shared evenly above, between and below them (as before 2.131.0) so they fill the menu's height. The StarScope entry is off (SCOPE_NAV in the menu script); the player telescope is off (PLAYER_TELESCOPE).
 - Unlogged video cards (sitecards.js): English titles only in English; a whole show in one clip reads FULL SHOW, the short English show name, its series bottom left (Goddess League for Tag League shows) and the date bottom right.
+
+## Ask StarScope (3.2.0, your build)
+
+`/mypage?tvask=1` (assets/askscope.js), on the empty page. Page #0B1118, padding 28 × 40. No new colours, sizes or focus looks.
+- Header: the page title's 10 × 36 gold bar, the telescope (40) and the wordmark "ASK STAR**SCOPE**" (30/900, SCOPE gold).
+- Controls row: Ask (mic icon) and Type instead buttons, 52 high, radius 10, 19/700, 2 px rgba(255,255,255,.45) border; focus look B. Status 17/700 #9AA6B4 (gold while listening or thinking). The typed question box: 52 high, #172029, 2 px #3B4656, focus 3 px gold border.
+- The question as heard 22/700 #C9D2DC in quotes; the answer 30/900 white; what was counted 17/600 #9AA6B4.
+- Ranked rows: two columns, 60 high, #161F2A, 2 px #2A323C, radius 12; rank 22/900 gold, name 21/700, detail 14/600 grey, count 18/700 #C9D2DC; focus look A.
+- Match cards: the StarScope video card (picture, then event, names and footer), four across, gap 24, look C; at most 8, then "See all with filters ▸" (button style above).
+- Example questions: the button style at 44 high, 17/700, radius 20 (chips).
+- Debug block (debug panel style) at the bottom, always on screen.
+- Menu (3.2.4): an icon-only button at the right end of the search row, 60 wide, the row's height, #172029 with a 1 px #2A323C border like the box; focus 3 px gold border (the box's focus). Icon 36: white telescope with the three-star cluster (gold sparkles, large top right, small left, small low right). Up from the first menu entry lands on it; Left goes to the box. Your build only.
+- Icon: the three-star cluster telescope is the Ask StarScope mark: menu button, Ask page header and StarScope page header (40). Show-card counts keep the one-star telescope.
+- 3.2.1: while listening the Ask button reads Stop and the words heard so far show in the question line (22/700 #C9D2DC, ending in …); a voice problem shows in the status in error red. Typing adds a Search button (button style) after the box. The debug block is focusable: focus turns its border gold (look A border, no fill change); Down past it scrolls on.
+- 3.2.2: a ranked row with no link (a top rated match with no video yet) shows at 75 % opacity and isn't focusable; a rating shows as "★ 9.21" in the row's count spot.

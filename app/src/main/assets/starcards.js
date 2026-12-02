@@ -293,10 +293,29 @@
       Object.keys(map).forEach(function(id) { var v = map[id]; if (v && v.x && v.x.k !== 'segment' && isType(v, a)) ml.push({ id: id, v: v }); });
       return oneEach(ml).sort(function(x, y) { return String(y.v.d).localeCompare(String(x.v.d)); });
     }
+    if (kind === 'q') {   // 3.2.0 (Ask StarScope): matches whose show, series, titles or event name the words a
+      var qk = norm(a), ql = [];
+      if (!qk) return [];
+      Object.keys(map).forEach(function(id) {
+        var v = map[id], X = v && v.x;
+        if (!v || !X || X.k === 'segment') return;
+        var txt = norm([v.sh, v.she, v.sr, v.e, X.c, (X.ti || []).join(' '), (X.tv || []).join(' '), v.ss ? v.ss.n + ' ' + (v.ss.ne || '') : '', v.vt].join(' '));
+        if (txt.indexOf(qk) >= 0) ql.push({ id: id, v: v });
+      });
+      return oneEach(ql).sort(function(x, y) { return String(y.v.d).localeCompare(String(x.v.d)); });
+    }
+    if (kind === 'pl') {   // 3.2.0 (Ask StarScope): matches at the venues in b (ids, comma-separated), named a
+      var vs = {}; String(b || '').split(',').forEach(function(x) { if (x) vs[x] = 1; });
+      var pl = [];
+      Object.keys(map).forEach(function(id) { var v = map[id]; if (v && v.x && v.x.k !== 'segment' && vs[String(v.vid || '')]) pl.push({ id: id, v: v }); });
+      return oneEach(pl).sort(function(x, y) { return String(y.v.d).localeCompare(String(x.v.d)); });
+    }
     var out = [];
     Object.keys(map).forEach(function(id) {
       var v = map[id], sides = v.p || [], hit = false;
-      if (kind === 'w') {
+      if (kind === 'p') {   // 3.2.0 (Ask StarScope): a and b on the same side in any match (not only 2 v 2)
+        if (!(v.x && v.x.k === 'segment')) sides.forEach(function(s) { if (s.some(function(p) { return hasKey(p, [norm(a)]); }) && s.some(function(p) { return hasKey(p, [norm(b)]); })) hit = true; });
+      } else if (kind === 'w') {
         var want = [norm(a), norm(b)];
         sides.forEach(function(s) { s.forEach(function(p) { if (hasKey(p, want)) hit = true; }); });
       } else if (!(v.x && v.x.k === 'segment') && twoOnTwo(v)) {   // a segment isn't a team match (2.96.0); 2 v 2 only (2.106.2)
@@ -361,7 +380,7 @@
     if (scopeDone || !map || !document.body) return;
     scopeDone = true;
     var a = Q.get('a') || '', b = Q.get('b') || '', list = results(scopeKind, a, b);
-    var head = scopeKind === 't' ? a + ' & ' + b : a;
+    var head = scopeKind === 't' || scopeKind === 'p' ? a + ' & ' + b : a;
     if (scopeKind === 'v') head = a + ' vs ' + b;
     if (scopeKind === 'f') { var fa = facMembers(a), fb = facMembers(b); head = (fa ? fa.name : a) + ' vs ' + (fb ? fb.name : b); }
     if (scopeKind === 'ti') { var tln = null; try { tln = JSON.parse(H.lineageJson(a)); } catch (e) { tln = null; } head = tln ? String((ja && tln.ja) || tln.title).replace(/ Championship$/, '') : a; }
@@ -383,7 +402,7 @@
     // 2.131.0: the filter bar (window.__tvScopeFilter) over every one of these grids. Which filters depends on the list:
     // a match type page doesn't offer match types, a title's own list doesn't offer titles. All matches from a title
     // page (&fti=) opens every championship match with that title already chosen.
-    var KINDS = { mt: ['ch', 'wr', 'fa', 'yr', 'sh', 'vn', 'tr', 'sort'], v: ['yr', 'mt', 'ch', 'sh', 'tr', 'sort'], t: ['yr', 'mt', 'ch', 'fa', 'sh', 'tr', 'sort'], f: ['yr', 'mt', 'ch', 'wr', 'sh', 'sort'], w: ['yr', 'mt', 'ch', 'wr', 'sh', 'sort'] };
+    var KINDS = { mt: ['ch', 'wr', 'fa', 'yr', 'sh', 'vn', 'tr', 'sort'], v: ['yr', 'mt', 'ch', 'sh', 'tr', 'sort'], t: ['yr', 'mt', 'ch', 'fa', 'sh', 'tr', 'sort'], f: ['yr', 'mt', 'ch', 'wr', 'sh', 'sort'], w: ['yr', 'mt', 'ch', 'wr', 'sh', 'sort'], p: ['yr', 'mt', 'ch', 'fa', 'sh', 'tr', 'sort'], q: ['yr', 'mt', 'ch', 'wr', 'sh', 'vn', 'sort'], pl: ['yr', 'mt', 'ch', 'wr', 'sh', 'vn', 'sort'] };
     var kinds = scopeKind === 'ti' ? (a === '*any' || a === '*other' ? ['ch', 'mt', 'wr', 'yr', 'sh', 'vn', 'sort'] : ['mt', 'wr', 'yr', 'sh', 'vn', 'sort']) : (KINDS[scopeKind] || ['yr', 'mt', 'ch', 'wr', 'sort']);
     var pre = {}; if (Q.get('fti')) pre.ch = Q.get('fti');
     var FB = SF.mount(d.querySelector('.fbh'), null, list, {
@@ -463,11 +482,11 @@
   function homeHtml() {
     var list = homeList(), f = home.f, t = home.tab, ppl = {};
     if (SHMODE && t === 'shows') {   // 2.129.0: the global nav's Shows page: its own title, no StarScope header or tabs
-      var stl = f.sb || (f.sy ? (ja ? f.sy + '年の大会' : 'Shows of ' + f.sy) : f.sa ? (ja ? 'すべての大会' : 'All shows') : (ja ? '大会' : 'Shows'));
+      var stl = f.sb || (f.spl ? (ja ? f.spl + 'の大会' : 'Shows in ' + f.spl) + (f.sy ? ' · ' + f.sy : '') : '') || (f.sy ? (ja ? f.sy + '年の大会' : 'Shows of ' + f.sy) : f.sa ? (ja ? 'すべての大会' : 'All shows') : (ja ? '大会' : 'Shows'));
       return '<div class="hd"><span class="bar"></span><span class="wm">' + esc(stl) + '</span></div>' + showsHtml() + (home.pop ? popHtml(list) : '');
     }
     list.forEach(function(x) { people(x.v).forEach(function(n) { ppl[n] = 1; }); });
-    var h = '<div class="hd"><span class="bar"></span>' + TEL.replace('width="30" height="30"', 'width="40" height="40"') + '<span class="wm">STAR<b>SCOPE</b></span><span class="tg">' + HT.tag + '</span><span class="ct">' + (t === 'shows' || t === 'next' || t === 'log' ? '' : list.length + ' ' + HT.matches + ' · ' + Object.keys(ppl).length + ' ' + HT.wrestlers) + '</span></div>';
+    var h = '<div class="hd"><span class="bar"></span>' + TEL2 + '<span class="wm">STAR<b>SCOPE</b></span><span class="tg">' + HT.tag + '</span><span class="ct">' + (t === 'shows' || t === 'next' || t === 'log' ? '' : list.length + ' ' + HT.matches + ' · ' + Object.keys(ppl).length + ' ' + HT.wrestlers) + '</span></div>';
     h += '<div class="row">' + chipH('Trecent', HT.recent, t === 'recent', ' style="border-radius:22px"') + chipH('Ttop', HT.top, t === 'top', ' style="border-radius:22px"') + chipH('Tall', HT.all, t === 'all', ' style="border-radius:22px"') + chipH('Tshows', HT.shows, t === 'shows', ' style="border-radius:22px"') + (SHEET ? chipH('Tnext', nextLabel(), t === 'next', ' style="border-radius:22px"') : '') + (logOn() ? chipH('Tlog', HT.log, t === 'log', ' style="border-radius:22px"') : '') + '</div>';
     if (t === 'shows') return h + showsHtml() + (home.pop ? popHtml(list) : '');
     if (t === 'next') return h + nextHtml();
@@ -608,6 +627,8 @@
     var v = o.x.v, k = o.sc === 5 ? HT.opener + ' · ' + (ja ? v.ej : v.e) : eventLine(v);
     return '<div class="hl">' + ico(o.icon, 16) + '<div><div class="k">' + esc(k) + '</div><div class="n">' + esc(oneLine(v)) + '</div></div></div>';
   }
+  // 3.2.4: the page header's telescope carries the three-star cluster (the Ask StarScope icon); cards keep TEL.
+  var TEL2 = '<svg width="40" height="40" viewBox="0 -16 64 64" aria-hidden="true"><g transform="rotate(-32 24 20)"><rect x="9" y="15" width="24" height="10" rx="1.5" fill="currentColor"/><rect x="3" y="17.5" width="6" height="5" rx="1" fill="currentColor"/><path d="M33 12.5H40V27.5H33Z" fill="currentColor"/><ellipse cx="40" cy="20" rx="4.5" ry="8.5" fill="#0B1118" stroke="currentColor" stroke-width="1.4"/></g><path d="M23 25L14 45M25 25L34 45M24 25V44" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><path fill="#F4C242" d="M52 -14Q52 -4 62 -4Q52 -4 52 6Q52 -4 42 -4Q52 -4 52 -14Z"/><path fill="#F4C242" d="M40 -12Q40 -7.5 44.5 -7.5Q40 -7.5 40 -3Q40 -7.5 35.5 -7.5Q40 -7.5 40 -12Z"/><path fill="#F4C242" d="M58 8Q58 11 61 11Q58 11 58 14Q58 11 55 11Q58 11 58 8Z"/></svg>';
   var TEL18 = TEL.replace('width="30" height="30"', 'width="18" height="18"');
   // OK on a show opens its first logged match, so the show plays in card order from there.
   // One show card (Shows and Log next): picture with the date stamp and count, name and venue, main event, the rest.
@@ -672,12 +693,13 @@
   }
   function showsHtml() {
     var f = home.f, all = showsList();
-    if (SHMODE && !f.sa && !f.sy && !f.sv && !f.sb && !f.sc && (f.ss || 'date') === 'date') return landingHtml(all);
+    if (SHMODE && !f.sa && !f.sy && !f.sv && !f.sb && !f.sc && !f.svid && (f.ss || 'date') === 'date') return landingHtml(all);
     var shown = all.filter(function(s) {
       if (f.sb && brandOf(s) !== f.sb) return false;
       if (f.sy && String(s.date).slice(0, 4) !== f.sy) return false;
       if (f.sv && s.venue !== f.sv) return false;
       if (f.sc && !s.complete) return false;
+      if (f.svid && !f.svid[String(s.list[0].v.vid || '')]) return false;   // 3.2.0: Ask StarScope's place (venue ids)
       return true;
     });
     var ss = f.ss || 'date';
@@ -994,7 +1016,7 @@
     homeEl.innerHTML = homeHtml();
     var el = homeEl.querySelector('[data-k="' + (keep || '') + '"]') || (home.pop ? homeEl.querySelector('.pp .ch.on') || homeEl.querySelector('.pp .ch') : homeEl.querySelector('.ch.on'));
     if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); }
-    try { history.replaceState(null, '', '/mypage?tvscope=' + home.tab + (home.tab === 'log' && home.lf === 'year' && home.ly ? '&y=' + home.ly : '') + (home.tab === 'shows' && home.f.sy ? '&sy=' + home.f.sy : '') + (home.tab === 'shows' && SHMODE ? '&sh=1' + (home.f.sb ? '&sb=' + encodeURIComponent(home.f.sb) : '') + (home.f.sa ? '&all=1' : '') : '')); } catch (e) {}   // 2.131.0: the Shows page keeps its own address
+    try { history.replaceState(null, '', '/mypage?tvscope=' + home.tab + (home.tab === 'log' && home.lf === 'year' && home.ly ? '&y=' + home.ly : '') + (home.tab === 'shows' && home.f.sy ? '&sy=' + home.f.sy : '') + (home.tab === 'shows' && SHMODE ? '&sh=1' + (home.f.sb ? '&sb=' + encodeURIComponent(home.f.sb) : '') + (home.f.sa ? '&all=1' : '') + (home.f.svid ? '&spl=' + encodeURIComponent(home.f.spl || '') + '&svid=' + encodeURIComponent(Object.keys(home.f.svid).join(',')) : '') : '')); } catch (e) {}   // 2.131.0: the Shows page keeps its own address
     loadPictures();
   }
   function openPop(key) {
@@ -1067,7 +1089,8 @@
     var qsy = Q.get('sy');
     if (scopeKind === 'shows' && /^\d{4}$/.test(qsy || '')) home.f.sy = qsy;
     if (scopeKind === 'shows' && Q.get('sb')) home.f.sb = Q.get('sb');   // 2.129.0: one brand from the Shows menu
-    if (scopeKind === 'shows' && Q.get('all') === '1') home.f.sa = true;   // 2.131.0: every show (Latest shows' All)
+    if (scopeKind === 'shows' && Q.get('all') === '1') home.f.sa = true;
+    if (scopeKind === 'shows' && Q.get('svid')) { home.f.svid = {}; Q.get('svid').split(',').forEach(function(x) { if (x) home.f.svid[x] = 1; }); home.f.spl = Q.get('spl') || ''; }   // 3.2.0: Ask StarScope's place   // 2.131.0: every show (Latest shows' All)
     homeRender('T' + scopeKind);
     homeMap = map;
   }

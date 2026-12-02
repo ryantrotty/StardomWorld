@@ -2,6 +2,52 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.2.4
+
+Ask StarScope icon.
+- **On the search row:** the Ask StarScope entry is now an icon button at the right end of the menu's search row (no text), so the menu has one row fewer again. Up from the menu's first entry lands on the icon, not the search box (which opens the keyboard as soon as it has focus); Up again, or Left, goes to the box; Right from an empty box (or with the cursor at the end) comes back to the icon. Focus: the search box's gold border. The menu still opens on the same first entry.
+- **New icon, three-star cluster (option A):** the white telescope with a large gold sparkle and two small ones, like the AI-mode marks on many sites. It's the menu button, the Ask StarScope page header and the StarScope page header (the small telescope on show cards is unchanged).
+
+## 3.2.3
+
+Ask StarScope answers fast again: the TV goes first, Gemini only when needed.
+- **Phrase reader first:** when it understands the question and finds every name in it, the answer is worked out on the TV at once, with no call to the sheet or Gemini (most questions, including all the examples). A place ("shows from Okinawa") still asks the sheet for its venues, without Gemini (about a second).
+- **Gemini only for the rest:** questions the TV can't read, or names it can't find ("02 line"). Its query for each question is kept on the TV (the newest 100), so asking the same thing again is instant.
+- **Gemini itself faster (sheet script, redeploy it):** the model that answered last time is tried first (kept 6 hours), so failing models stop costing a round trip each time; thinking is turned down on every model. The debug block now lists each model tried with its status and time.
+- The sheet gets 30 s to answer (was 20 s).
+- Phrase reader: "how many championships did … hold" (reigns); "tag" and "tagged" mean 2 v 2 tag matches, "teamed" any match on the same side.
+- Debug "from" says which way each answer came: phrase reader (instant), kept Gemini answer, Gemini (model and time), or venues from the sheet.
+
+## 3.2.2
+
+Ask StarScope: Gemini fixed, and more questions.
+- **Gemini answered nothing (sheet script):** Gemini refused the question format because one of its choices was blank ("mode … cannot be empty"), so every question fell back to the phrase reader. Fixed in `scripts/video_index_log.gs`; **redeploy the script** (new version of the existing deployment).
+- **New questions:** who holds a title now (one title, or every title); a wrestler's first (or latest) logged match, with that match's card; top rated matches (the Top Rated list's Cagematch ratings), optionally for a year or a wrestler, each opening its video; a wrestler's title matches ("how many title matches did Hazuki have").
+- **Names by sound:** when spelling doesn't match, names are also matched by how they sound (c and ck as k, no h, no vowels), so "Mackie ito" finds Maki Itoh even without Gemini.
+- **Phrase reader:** "matches in 2024" is a year, not a place; it also knows the new questions above.
+- **English show names** in answers (shows in a place, first match), the same as the StarScope cards and Shows page.
+- A ranked row with nothing to open (a top rated match with no video yet) is shown dimmed and isn't focusable.
+
+## 3.2.1
+
+Ask StarScope fixes, after the first try on the TV.
+- **Voice is now heard in the app:** the system speech screen opened but its words never came back. The app now runs the TV's speech recognizer itself, so your words are typed out on the page as you speak and the question is asked as soon as you stop. Press **Stop** (the Ask button while listening) to ask with what has been heard so far. The first time, the TV asks to allow the microphone. The microphone permission is in your build only (`app/src/privatevoice`, merged when the private branding folder is there); public builds never ask for it.
+- **When voice doesn't work**, the page says why and opens the text box, so the keyboard's own mic (which already works) can be used. "Didn't catch that" keeps focus on Ask to try again.
+- **Typed or keyboard-mic questions now search:** a **Search** button sits next to the box, and the keyboard's Search key works however the TV sends it (submit, Enter, or the box changing when the keyboard closes), asked once per question.
+- **Debug block reachable:** Down reaches it (gold border on focus) and keeps scrolling to its end. It now also lists every voice step with its time: which recognizer, microphone ready, speech started and ended, what was heard, or the error.
+
+## 3.2.0
+
+Ask StarScope (your build): ask a question out loud and get the answer from the index.
+- **Menu entry "Ask StarScope"** (telescope icon) right under the search box. One press opens its page (`/mypage?tvask=1`, app-drawn) and starts listening with the TV's own voice input (the system speech screen, so nothing to hold down and no microphone permission). Also: Ask again, Type instead, and four example questions.
+- **How it answers:** what was heard goes to the sheet's script (new `vi_ask` action), where Gemini (no Google Search) only turns it into a query: what to count or list and for whom, with misheard names matched to the sheet's wrestler names. The TV then works the answer out from its own StarScope list and the title histories, so every number is the index's. Nothing is asked of the video site. If Gemini can't be reached, a small phrase reader on the TV has a go.
+- **Questions it knows:** most title reigns ("most decorated" = total reigns; a tag or trios reign counts for each champion), one wrestler's reigns, most frequent partners (tag team = 2 v 2 matches only; team = on the same side in any match), most frequent opponents, head to head, together, a wrestler, most matches (optionally a year), shows or matches in a place, matches with another promotion (AEW, ROH…), title matches, and tournament matches.
+- **Answers:** a one-line answer and a note on what was counted, then a ranked list (links to wrestler pages and to pair or rivalry results) or the first 8 StarScope match cards with "See all with filters ▸" (the usual results page with its filter bar). Shows in a place list the shows and open the Shows page filtered to those venues.
+- **Back** from any link shows the same answer again without listening again (the question is kept in the address, `&q=`).
+- **Debug block** at the bottom stays on screen: what was heard, the query, Gemini model or phrase reader, how each name was matched, venues matched, result counts and time.
+- New results pages (from Ask StarScope's links): `tvscope=p` (two wrestlers on the same side in any match), `tvscope=q` (show, series or title text, such as AEW), `tvscope=pl` (venues); the Shows page takes `spl` and `svid` (a place and its venue ids).
+- **Sheet script:** redeploy it for `vi_ask`. It uses the existing `GEMINI_API_KEY`; `GEMINI_ASK_MODEL` in the script properties can pick a model (default gemini-2.5-flash-lite, then gemini-2.5-flash).
+
 ## 3.1.1
 
 - **No focus glow on Google TV either:** the soft blurred glow around the gold focus ring, dropped on Fire TV in 3.1.0, is now gone on every TV. The ring, its lift and the hero's solid ring stay (docs/DESIGN.md, Focus looks).
