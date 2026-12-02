@@ -486,7 +486,7 @@
       return '<div class="hd"><span class="bar"></span><span class="wm">' + esc(stl) + '</span></div>' + showsHtml() + (home.pop ? popHtml(list) : '');
     }
     list.forEach(function(x) { people(x.v).forEach(function(n) { ppl[n] = 1; }); });
-    var h = '<div class="hd"><span class="bar"></span>' + TEL.replace('width="30" height="30"', 'width="40" height="40"') + '<span class="wm">STAR<b>SCOPE</b></span><span class="tg">' + HT.tag + '</span><span class="ct">' + (t === 'shows' || t === 'next' || t === 'log' ? '' : list.length + ' ' + HT.matches + ' · ' + Object.keys(ppl).length + ' ' + HT.wrestlers) + '</span></div>';
+    var h = '<div class="hd"><span class="bar"></span>' + TEL2 + '<span class="wm">STAR<b>SCOPE</b></span><span class="tg">' + HT.tag + '</span><span class="ct">' + (t === 'shows' || t === 'next' || t === 'log' ? '' : list.length + ' ' + HT.matches + ' · ' + Object.keys(ppl).length + ' ' + HT.wrestlers) + '</span></div>';
     h += '<div class="row">' + chipH('Trecent', HT.recent, t === 'recent', ' style="border-radius:22px"') + chipH('Ttop', HT.top, t === 'top', ' style="border-radius:22px"') + chipH('Tall', HT.all, t === 'all', ' style="border-radius:22px"') + chipH('Tshows', HT.shows, t === 'shows', ' style="border-radius:22px"') + (SHEET ? chipH('Tnext', nextLabel(), t === 'next', ' style="border-radius:22px"') : '') + (logOn() ? chipH('Tlog', HT.log, t === 'log', ' style="border-radius:22px"') : '') + '</div>';
     if (t === 'shows') return h + showsHtml() + (home.pop ? popHtml(list) : '');
     if (t === 'next') return h + nextHtml();
@@ -627,6 +627,8 @@
     var v = o.x.v, k = o.sc === 5 ? HT.opener + ' · ' + (ja ? v.ej : v.e) : eventLine(v);
     return '<div class="hl">' + ico(o.icon, 16) + '<div><div class="k">' + esc(k) + '</div><div class="n">' + esc(oneLine(v)) + '</div></div></div>';
   }
+  // 3.2.4: the page header's telescope carries the three-star cluster (the Ask StarScope icon); cards keep TEL.
+  var TEL2 = '<svg width="40" height="40" viewBox="0 -16 64 64" aria-hidden="true"><g transform="rotate(-32 24 20)"><rect x="9" y="15" width="24" height="10" rx="1.5" fill="currentColor"/><rect x="3" y="17.5" width="6" height="5" rx="1" fill="currentColor"/><path d="M33 12.5H40V27.5H33Z" fill="currentColor"/><ellipse cx="40" cy="20" rx="4.5" ry="8.5" fill="#0B1118" stroke="currentColor" stroke-width="1.4"/></g><path d="M23 25L14 45M25 25L34 45M24 25V44" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><path fill="#F4C242" d="M52 -14Q52 -4 62 -4Q52 -4 52 6Q52 -4 42 -4Q52 -4 52 -14Z"/><path fill="#F4C242" d="M40 -12Q40 -7.5 44.5 -7.5Q40 -7.5 40 -3Q40 -7.5 35.5 -7.5Q40 -7.5 40 -12Z"/><path fill="#F4C242" d="M58 8Q58 11 61 11Q58 11 58 14Q58 11 55 11Q58 11 58 8Z"/></svg>';
   var TEL18 = TEL.replace('width="30" height="30"', 'width="18" height="18"');
   // OK on a show opens its first logged match, so the show plays in card order from there.
   // One show card (Shows and Log next): picture with the date stamp and count, name and venue, main event, the rest.

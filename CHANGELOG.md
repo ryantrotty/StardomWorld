@@ -2,6 +2,12 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.2.4
+
+Ask StarScope icon.
+- **On the search row:** the Ask StarScope entry is now an icon button at the right end of the menu's search row (no text), so the menu has one row fewer again. Up from the menu's first entry lands on the icon, not the search box (which opens the keyboard as soon as it has focus); Up again, or Left, goes to the box; Right from an empty box (or with the cursor at the end) comes back to the icon. Focus: the search box's gold border. The menu still opens on the same first entry.
+- **New icon, three-star cluster (option A):** the white telescope with a large gold sparkle and two small ones, like the AI-mode marks on many sites. It's the menu button, the Ask StarScope page header and the StarScope page header (the small telescope on show cards is unchanged).
+
 ## 3.2.3
 
 Ask StarScope answers fast again: the TV goes first, Gemini only when needed.

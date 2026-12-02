@@ -6647,6 +6647,8 @@ class MainActivity : Activity() {
             '#tv-sm .tv-sm-grp.tv-sm-expanded > .tv-sm-item{color:#F4C242 !important;}',
             '#tv-sm .tv-sm-grp.tv-sm-expanded > .tv-sm-item .tv-sm-chev{transform:rotate(90deg);}',
             '#tv-sm .tv-sm-chev{flex:0 0 auto;transition:transform .12s;}',
+            '#tv-sm .tv-sm-toprow{display:flex;flex:none;gap:10px;align-items:stretch;}#tv-sm .tv-sm-toprow > .tv-sm-search{flex:1 1 auto;min-width:0;width:auto;}',
+            '#tv-sm .tv-sm-ask{flex:0 0 60px;width:60px !important;padding:0 !important;justify-content:center !important;background:#172029 !important;border:1px solid #2a323c !important;}#tv-sm .tv-sm-ask:focus{border:3px solid #F4C242 !important;}',
             '#tv-sm .tv-sm-search{gap:12px;justify-content:flex-start;background:#172029 !important;border:1px solid #2a323c !important;padding:0 14px;}',
             '#tv-sm .tv-sm-search:focus-within{border:3px solid #F4C242 !important;padding:0 12px;}',
             '#tv-sm .tv-sm-search input{flex:1 1 auto;min-width:0;height:46px;background:transparent !important;border:0 !important;outline:none !important;color:#ffffff !important;font-size:22px;font-family:inherit;padding:0;}',
@@ -6954,12 +6956,14 @@ class MainActivity : Activity() {
             var ja = isJa();
             var logo = logoSrc();
             var h = '';
+            // 3.2.4: Ask StarScope (your build) is an icon button on the search row, after the box: Up from the menu lands on
+            // it (not on the box, which opens the keyboard); Left goes to the box, and Right from an empty box comes back.
+            var askOk = false; try { askOk = !!(window.AndroidHost && AndroidHost.askOn && AndroidHost.askOn()); } catch (e) {}
+            if (askOk) h += '<div class="tv-sm-toprow">';
             h += '<div class="tv-sm-item tv-sm-search notranslate" translate="no" data-search="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9aa6b4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="tv-sm-formhost"></span><span class="tv-sm-mic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4DA3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span></div>';
+            if (askOk) h += '<a class="tv-sm-item tv-sm-ask notranslate" translate="no" tabindex="0" data-go="/mypage?tvask=1" href="' + BASE + '/mypage?tvask=1" aria-label="' + esc(T('Ask StarScope', 'StarScopeに質問')) + '"><svg width="36" height="36" viewBox="0 -16 64 64" aria-hidden="true"><g transform="rotate(-32 24 20)"><rect x="9" y="15" width="24" height="10" rx="1.5" fill="#ffffff"/><rect x="3" y="17.5" width="6" height="5" rx="1" fill="#ffffff"/><path d="M33 12.5H40V27.5H33Z" fill="#ffffff"/><ellipse cx="40" cy="20" rx="4.5" ry="8.5" fill="#0B1118" stroke="#ffffff" stroke-width="1.4"/></g><path d="M23 25L14 45M25 25L34 45M24 25V44" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none"/><path fill="#F4C242" d="M52 -14Q52 -4 62 -4Q52 -4 52 6Q52 -4 42 -4Q52 -4 52 -14Z"/><path fill="#F4C242" d="M40 -12Q40 -7.5 44.5 -7.5Q40 -7.5 40 -3Q40 -7.5 35.5 -7.5Q40 -7.5 40 -12Z"/><path fill="#F4C242" d="M58 8Q58 11 61 11Q58 11 58 14Q58 11 55 11Q58 11 58 8Z"/></svg></a></div>';
             h += '<div class="tv-sm-list"><div class="tv-sm-logorow"><div class="tv-sm-grp tv-sm-homegrp notranslate" translate="no"><a class="tv-sm-item tv-sm-home notranslate" translate="no" tabindex="0" ' + (shelfMode() ? 'data-shelf="home"' : 'data-go="/" data-homegrp="1"') + ' href="' + BASE + '/" aria-label="Home"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>' + (logo ? '<img src="' + esc(logo) + '" alt="">' : '') + chev() + '</a><div class="tv-sm-subs">' + (shelfMode() ? [] : homeList()).map(function(r) { return '<a class="tv-sm-item tv-sm-sub" tabindex="0" data-go="' + esc(r[1]) + '" href="' + esc(absUrl(r[1])) + '">' + esc(isJa() && r[2] ? r[2] : r[0]) + '</a>'; }).join('') + '</div></div></div>';
             // A to Z by English name; the account (or Log in) is last, set apart by a divider.
-            // 3.2.0: Ask StarScope (your build): one press opens its page, which starts listening.
-            var askOk = false; try { askOk = !!(window.AndroidHost && AndroidHost.askOn && AndroidHost.askOn()); } catch (e) {}
-            if (askOk) h += '<div class="tv-sm-grp notranslate" translate="no"><a class="tv-sm-item tv-sm-ask" tabindex="0" data-go="/mypage?tvask=1" href="' + BASE + '/mypage?tvask=1"><span class="tv-sm-acl"><svg width="26" height="26" viewBox="0 -13 60 60" aria-hidden="true"><g transform="rotate(-32 24 20)"><rect x="9" y="15" width="24" height="10" rx="1.5" fill="#ffffff"/><rect x="3" y="17.5" width="6" height="5" rx="1" fill="#ffffff"/><path d="M33 12.5H40V27.5H33Z" fill="#ffffff"/><ellipse cx="40" cy="20" rx="4.5" ry="8.5" fill="#0B1118" stroke="#ffffff" stroke-width="1.4"/></g><path fill="#F4C242" d="M50.5 -13Q50.5 -4.5 59 -4.5Q50.5 -4.5 50.5 4Q50.5 -4.5 42 -4.5Q50.5 -4.5 50.5 -13Z"/><path d="M23 25L14 45M25 25L34 45M24 25V44" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span>' + esc(T('Ask StarScope', 'StarScopeに質問')) + '</span></span></a></div>';
             h += group(T('Championships', '王座'), CHAMPS, 'champs');
             var facRows = factionRows();
             if (facRows.length) h += group(T('Factions', 'ユニット'), facRows, 'factions');
@@ -7089,7 +7093,7 @@ class MainActivity : Activity() {
             if (hint && hint.parentNode) hint.parentNode.removeChild(hint);
             setNativeFlag(true);
             learnXlat();
-            setTimeout(function() { focusItem(items()[2] || items()[0]); }, 30);
+            setTimeout(function() { var L0 = items(), sk = panel.querySelector('.tv-sm-ask') ? 1 : 0; focusItem(L0[2 + sk] || L0[0]); }, 30);   // 3.2.4: the same first entry with the Ask icon in the list
           }
           function closeMenu() {
             if (!isOpen) return false;
@@ -7774,6 +7778,7 @@ class MainActivity : Activity() {
             if (k === 38) { stop(e); move(-1); return; }
             if (k === 39) {
               if (inInput && ae.value && ae.selectionStart < ae.value.length) return;   // let the cursor move inside typed text
+              if (inInput) { var askB = panel.querySelector('.tv-sm-ask'); if (askB) { stop(e); focusItem(askB); return; } }   // 3.2.4: the box's Right: the Ask icon
               if (ae && ae.getAttribute && ae.getAttribute('data-homegrp')) {
                 stop(e);
                 var hg = ae.parentNode, hwas = hg.classList.contains('tv-sm-expanded');
@@ -7787,6 +7792,7 @@ class MainActivity : Activity() {
             if (k === 37) {
               if (inInput && ae.value && ae.selectionStart > 0) return;
               stop(e);
+              if (ae && ae.classList && ae.classList.contains('tv-sm-ask')) { focusItem(panel.querySelector('.tv-sm-search')); return; }   // 3.2.4: the Ask icon's Left: the box
               if (ae && ae.classList && ae.classList.contains('tv-sm-sub')) {
                 var par = ae.parentNode.parentNode;
                 var head = par && par.firstElementChild;
