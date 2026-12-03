@@ -1,17 +1,18 @@
 {
- "generated": "2026-12-02T06:32:58Z",
+ "generated": "2026-12-03T07:06:22Z",
  "status": {
   "result": "partial",
-  "started": "2026-12-02T06:28:58Z",
-  "finished": "2026-12-02T06:32:58Z",
-  "requests": 56,
+  "started": "2026-12-03T06:29:01Z",
+  "finished": "2026-12-03T07:06:22Z",
+  "requests": 138,
   "schedule": {
    "ok": true,
-   "events": 62,
+   "events": 63,
    "changed": [
-    "20261210-marvelous",
-    "20270115-takamatsu",
-    "20270116-tokushima"
+    "20261205-himeji",
+    "20261206-kobe",
+    "20261210-korakuen",
+    "20261227-unagi"
    ],
    "error": ""
   },
@@ -21,37 +22,37 @@
     "world": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
     },
     "wonder": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
     },
     "future": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
     },
     "goddess": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
     },
     "highspeed": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
     },
     "kawaii": {
      "read": false,
@@ -73,8 +74,31 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: new event 20261210-marvelous takes its Japanese venue string: 新木場1stRING",
-    "schedule: new event 20261210-marvelous title translated from Japanese: [Participation from another organization] マーベラス",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261206_kobe/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261220_sendai/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261224_korakuen/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270109_kyoto/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270110_sakae_day1/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270111_sakae_day2/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270117_okayama/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270120_korakuen/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270121_korakuen/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/fighters/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/news/news_media/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/news/news_ppv/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261204_ryukyu/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261205_roh/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261206_aew/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261207_judo/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261210_marvelous/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261224_korakuen/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261227_akihabara_event_day2/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261227_unagi/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20270110_chunichi_day1/",
+    "schedule: new event 20261227-unagi takes its Japanese venue string: 新木場1stRING",
+    "schedule: new event 20261227-unagi title translated from Japanese: [Participation from another organization] ウナギ・サヤカ自主興行",
+    "schedule: unknown match type kept in Japanese: 3WAYトリオバトル",
+    "schedule: unknown match type kept in Japanese: ハイスピード選手権試合",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -109,7 +133,7 @@
   "errors": []
  },
  "schedule": {
-  "updated": "2026-12-02T06:31:12Z",
+  "updated": "2026-12-03T07:04:10Z",
   "note": "Times are Japan time (+09:00). own = a Stardom show.",
   "posters": {
    "202611": "https://wwr-stardom.com/wp/wp-content/uploads/2026/09/pos_fix-1.jpg",
@@ -167,7 +191,8 @@
    "20270130-gokigen": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/20270130_%E3%82%B4%E3%82%AD%E3%82%B2%E3%83%B3%E9%9D%99%E5%B2%A1_%E5%A4%A7%E4%BC%9A%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpeg",
    "20261210-marvelous": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261024_marvelous_bracket.jpg",
    "20270115-takamatsu": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/27.1.15%E9%AB%98%E6%9D%BE%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg",
-   "20270116-tokushima": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/27.1.16%E5%BE%B3%E5%B3%B6%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg"
+   "20270116-tokushima": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/27.1.16%E5%BE%B3%E5%B3%B6%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg",
+   "20261227-unagi": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261227_%E3%82%A6%E3%83%8A%E3%82%AE%E3%83%BB%E3%82%B5%E3%83%A4%E3%82%AB%E8%87%AA%E4%B8%BB%E8%88%88%E8%A1%8C_%E5%AF%BE%E6%88%A6%E3%82%AB%E3%83%BC%E3%83%89.jpg"
   },
   "ppv_seen": {
    "i10418": {
@@ -175,7 +200,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-02T06:31:28Z",
+    "read": "2026-12-03T07:05:01Z",
     "list": "a5ee44df32943a57"
    }
   },
@@ -1698,7 +1723,89 @@
     "start": "2026-12-05T13:00:00+09:00",
     "fc": "2026-12-05T12:00:00+09:00",
     "doors": "2026-12-05T12:15:00+09:00",
-    "venue": "アクリエひめじ 展示場A"
+    "venue": "アクリエひめじ 展示場A",
+    "matches": [
+     {
+      "type": "Tag Match",
+      "sides": [
+       "Hina & Kiyoka Kotatsu",
+       "Konami & Azusa Inaba"
+      ],
+      "type_ja": "タッグマッチ",
+      "sides_ja": [
+       "妃南 & 虎龍清花",
+       "小波 & 稲葉あずさ(JTO)"
+      ]
+     },
+     {
+      "type": "3WAYトリオバトル",
+      "sides": [
+       "Lady C",
+       "Tomoka Inaba",
+       "Ranna Yagami",
+       "Maki Itoh",
+       "Kikyo Furusawa",
+       "Rian"
+      ],
+      "type_ja": "3WAYトリオバトル",
+      "sides_ja": [
+       "レディ・C",
+       "稲葉ともか(JTO)",
+       "八神蘭奈",
+       "伊藤麻希",
+       "古沢稀杏",
+       "梨杏"
+      ]
+     },
+     {
+      "type": "Tag Match",
+      "sides": [
+       "Sayaka Kurara & Natsupoi",
+       "Starlight Kid & Ema Maishima"
+      ],
+      "type_ja": "タッグマッチ",
+      "sides_ja": [
+       "玖麗さやか & なつぽい",
+       "スターライト・キッド & 儛島エマ"
+      ]
+     },
+     {
+      "type": "8-person Tag Match",
+      "sides": [
+       "Saya Iida & HANAKO & Waka Tsukiyama & Hime Yuria",
+       "Aya Sakura & Saori Anou & Yuna Mizumori & Anne Kanaya"
+      ],
+      "type_ja": "8人タッグマッチ",
+      "sides_ja": [
+       "飯田沙耶 & HANAKO & 月山和香 & 姫ゆりあ",
+       "さくらあや & 安納サオリ & 水森由菜 & 金屋あんね"
+      ]
+     },
+     {
+      "type": "6-person tag match",
+      "sides": [
+       "Syuri & Ami Sohrei & Fuwa-chan",
+       "Momo Watanabe & Saya Kamitani & Bea Priestley"
+      ],
+      "type_ja": "6人タッグマッチ",
+      "sides_ja": [
+       "朱里 & 壮麗亜美 & フワちゃん",
+       "渡辺桃 & 上谷沙弥 & ビー・プレストリー"
+      ]
+     },
+     {
+      "type": "8-person Tag Match",
+      "sides": [
+       "Suzu Suzuki & Akira Kurogane & Hazuki & Koguma",
+       "Hanan & Maika & Utami Hayashishita & Matoi Hamabe"
+      ],
+      "type_ja": "8人タッグマッチ",
+      "sides_ja": [
+       "鈴季すず & 鉄アキラ & 葉月 & コグマ",
+       "羽南 & 舞華 & 林下詩美 & 浜辺纏"
+      ]
+     }
+    ]
    },
    {
     "id": "20261205-roh",
@@ -1720,7 +1827,93 @@
     "start": "2026-12-06T13:00:00+09:00",
     "fc": "2026-12-06T12:00:00+09:00",
     "doors": "2026-12-06T12:15:00+09:00",
-    "venue": "神戸サンボーホール 2F大展示場"
+    "venue": "神戸サンボーホール 2F大展示場",
+    "matches": [
+     {
+      "type": "Tag Match",
+      "sides": [
+       "Starlight Kid & Ema Maishima",
+       "Momo Watanabe & Saya Kamitani"
+      ],
+      "type_ja": "タッグマッチ",
+      "sides_ja": [
+       "スターライト・キッド & 儛島エマ",
+       "渡辺桃 & 上谷沙弥"
+      ]
+     },
+     {
+      "type": "6-person tag match",
+      "sides": [
+       "Saya Iida & Hime Yuria & Matoi Hamabe",
+       "Maki Itoh & Kikyo Furusawa & Rian"
+      ],
+      "type_ja": "6人タッグマッチ",
+      "sides_ja": [
+       "飯田沙耶 & 姫ゆりあ & 浜辺纏",
+       "伊藤麻希 & 古沢稀杏 & 梨杏"
+      ]
+     },
+     {
+      "type": "Tag Match",
+      "sides": [
+       "Sayaka Kurara & Anne Kanaya",
+       "Rina & Bea Priestley"
+      ],
+      "type_ja": "タッグマッチ",
+      "sides_ja": [
+       "玖麗さやか & 金屋あんね",
+       "吏南 & ビー・プレストリー"
+      ]
+     },
+     {
+      "type": "8-person Tag Match",
+      "sides": [
+       "Syuri & Hina & Lady C & Tomoka Inaba",
+       "Natsuko Tora & Konami & Ruaka & Azusa Inaba"
+      ],
+      "type_ja": "8人タッグマッチ",
+      "sides_ja": [
+       "朱里 & 妃南 & レディ・C & 稲葉ともか(JTO)",
+       "刀羅ナツコ & 小波 & 琉悪夏 & 稲葉あずさ(JTO)"
+      ]
+     },
+     {
+      "type": "6-person tag match",
+      "sides": [
+       "Ami Sohrei & Ranna Yagami & Kiyoka Kotatsu",
+       "Hazuki & Koguma & Fuwa-chan"
+      ],
+      "type_ja": "6人タッグマッチ",
+      "sides_ja": [
+       "壮麗亜美 & 八神蘭奈 & 虎龍清花",
+       "葉月 & コグマ & フワちゃん"
+      ]
+     },
+     {
+      "type": "Tag Match",
+      "sides": [
+       "Suzu Suzuki & Akira Kurogane",
+       "Maika & HANAKO"
+      ],
+      "type_ja": "タッグマッチ",
+      "sides_ja": [
+       "鈴季すず & 鉄アキラ",
+       "舞華 & HANAKO"
+      ]
+     },
+     {
+      "type": "6-person tag match",
+      "sides": [
+       "Aya Sakura & Natsupoi & Yuna Mizumori",
+       "Hanan & Utami Hayashishita & Waka Tsukiyama"
+      ],
+      "type_ja": "6人タッグマッチ",
+      "sides_ja": [
+       "さくらあや & なつぽい & 水森由菜",
+       "羽南 & 林下詩美 & 月山和香"
+      ]
+     }
+    ]
    },
    {
     "id": "20261206-aew",
@@ -1765,7 +1958,103 @@
     "venue": "Korakuen Hall, Tokyo",
     "matches": [
      {
-      "type": "ワールド・オブ・スターダム選手権試合",
+      "type": "10-Person Tag Match",
+      "sides": [
+       "AZM & Miyu Amasaki & Starlight Kid & Mei Seira & Ema Maishima",
+       "Momo Watanabe & Konami & Saya Kamitani & Ruaka & Bea Priestley"
+      ],
+      "type_ja": "10人タッグマッチ",
+      "sides_ja": [
+       "AZM & 天咲光由 & スターライト・キッド & 星来芽依 & 儛島エマ",
+       "渡辺桃 & 小波 & 上谷沙弥 & 琉悪夏 & ビー・プレストリー"
+      ]
+     },
+     {
+      "type": "3WAYトリオバトル",
+      "sides": [
+       "Saya Iida",
+       "Utami Hayashishita",
+       "HANAKO",
+       "Syuri",
+       "Ranna Yagami",
+       "Kiyoka Kotatsu"
+      ],
+      "type_ja": "3WAYトリオバトル",
+      "sides_ja": [
+       "飯田沙耶",
+       "林下詩美",
+       "HANAKO",
+       "朱里",
+       "八神蘭奈",
+       "虎龍清花"
+      ]
+     },
+     {
+      "type": "4WAY Battle",
+      "sides": [
+       "Anne Kanaya",
+       "Tomoka Inaba",
+       "Fuwa-chan",
+       "Fukigen Death"
+      ],
+      "type_ja": "4WAYバトル",
+      "sides_ja": [
+       "金屋あんね",
+       "稲葉ともか(JTO)",
+       "フワちゃん",
+       "フキゲンです★"
+      ]
+     },
+     {
+      "type": "6-person tag match",
+      "sides": [
+       "Hanan & Hime Yuria & Matoi Hamabe",
+       "Ami Sohrei & Lady C & Hina"
+      ],
+      "type_ja": "6人タッグマッチ",
+      "sides_ja": [
+       "羽南 & 姫ゆりあ & 浜辺纏",
+       "壮麗亜美 & レディ・C & 妃南"
+      ]
+     },
+     {
+      "type": "6-person tag match",
+      "sides": [
+       "Maki Itoh & Kikyo Furusawa & Rian",
+       "Natsuko Tora & Rina & Azusa Inaba"
+      ],
+      "type_ja": "6人タッグマッチ",
+      "sides_ja": [
+       "伊藤麻希 & 古沢稀杏 & 梨杏",
+       "刀羅ナツコ & 吏南 & 稲葉あずさ(JTO)"
+      ]
+     },
+     {
+      "type": "Tag Match",
+      "sides": [
+       "Aya Sakura & Sayaka Kurara",
+       "Natsupoi & Saori Anou"
+      ],
+      "type_ja": "タッグマッチ",
+      "sides_ja": [
+       "さくらあや & 玖麗さやか",
+       "なつぽい & 安納サオリ"
+      ]
+     },
+     {
+      "type": "ハイスピード選手権試合",
+      "sides": [
+       "Yuna Mizumori",
+       "Waka Tsukiyama"
+      ],
+      "type_ja": "ハイスピード選手権試合",
+      "sides_ja": [
+       "水森由菜",
+       "月山和香"
+      ]
+     },
+     {
+      "type": "World of Stardom Championship",
       "sides": [
        "Suzu Suzuki",
        "Maika"
@@ -1887,6 +2176,16 @@
     "fc": "2026-12-24T17:30:00+09:00",
     "doors": "2026-12-24T17:40:00+09:00",
     "venue": "Korakuen Hall, Tokyo"
+   },
+   {
+    "id": "20261227-unagi",
+    "own": false,
+    "url": "https://wwr-stardom.com/schedule/20261227_unagi/",
+    "poster": "20261227-unagi",
+    "title": "[Participation from another organization] ウナギ・サヤカ自主興行",
+    "short": "[Participation from another organization] ウナギ・サヤカ自主興行",
+    "start": "2026-12-27T12:00:00+09:00",
+    "venue": "新木場1stRING"
    },
    {
     "id": "20261229-ryogoku",
