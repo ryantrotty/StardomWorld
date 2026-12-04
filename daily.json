@@ -1,19 +1,14 @@
 {
- "generated": "2026-12-03T07:06:22Z",
+ "generated": "2026-12-04T06:33:31Z",
  "status": {
   "result": "partial",
-  "started": "2026-12-03T06:29:01Z",
-  "finished": "2026-12-03T07:06:22Z",
-  "requests": 138,
+  "started": "2026-12-04T06:29:09Z",
+  "finished": "2026-12-04T06:33:31Z",
+  "requests": 55,
   "schedule": {
    "ok": true,
    "events": 63,
-   "changed": [
-    "20261205-himeji",
-    "20261206-kobe",
-    "20261210-korakuen",
-    "20261227-unagi"
-   ],
+   "changed": [],
    "error": ""
   },
   "lineage": {
@@ -22,37 +17,37 @@
     "world": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "wonder": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "future": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "goddess": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "highspeed": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-02T06:32:58Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "kawaii": {
      "read": false,
@@ -74,29 +69,6 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261206_kobe/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261220_sendai/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261224_korakuen/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270109_kyoto/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270110_sakae_day1/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270111_sakae_day2/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270117_okayama/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270120_korakuen/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270121_korakuen/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/fighters/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/news/news_media/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/news/news_ppv/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261204_ryukyu/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261205_roh/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261206_aew/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261207_judo/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261210_marvelous/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261224_korakuen/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261227_akihabara_event_day2/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261227_unagi/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20270110_chunichi_day1/",
-    "schedule: new event 20261227-unagi takes its Japanese venue string: 新木場1stRING",
-    "schedule: new event 20261227-unagi title translated from Japanese: [Participation from another organization] ウナギ・サヤカ自主興行",
     "schedule: unknown match type kept in Japanese: 3WAYトリオバトル",
     "schedule: unknown match type kept in Japanese: ハイスピード選手権試合",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
@@ -200,7 +172,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-03T07:05:01Z",
+    "read": "2026-12-04T06:31:40Z",
     "list": "a5ee44df32943a57"
    }
   },
