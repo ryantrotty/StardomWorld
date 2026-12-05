@@ -106,6 +106,10 @@
     // 3.6.7: where the time before that went, in ms from the start of this page's load: inj_at (the app's first script
     // ran), html_ms (the site's page had arrived), dcl_ms (the page was read through: DOMContentLoaded finished)
     if (window.__tvInjT0 != null) o.inj_at = Math.round(window.__tvInjT0);
+    // 3.6.11: the site's own work between the app's scripts (each lap in inj_top is now the script's own time), and how
+    // the scripts went in when it wasn't at the page's first showing ("read": once read through, "load": at the end)
+    if (window.__tvLapGap != null) o.inj_gap = Math.round(window.__tvLapGap);
+    if (window.__tvInjBy === 'read' || window.__tvInjBy === 'load') o.inj_by = window.__tvInjBy;
     try {
       var nv = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
       if (nv) { if (nv.responseEnd > 0) o.html_ms = Math.round(nv.responseEnd); if (nv.domContentLoadedEventEnd > 0) o.dcl_ms = Math.round(nv.domContentLoadedEventEnd); }
@@ -143,13 +147,27 @@
     perf(timedOut);
     try { H.pageReady(seq); } catch (e) {}
   }
+  // 3.6.11: what the page waits for as it times out, looked at then (the last check's value could be seconds old on a
+  // page too busy to check: two cold home pages said "style" with the style long in). "none": nothing by then.
+  function waitNow() {
+    if (document.readyState === 'loading' || !document.body) return 'loading';
+    if (!document.getElementById('tv-app-style')) return 'style';
+    if (jumping()) return 'jump';
+    if (!translated()) return 'translate';
+    var s = sig();
+    if (!lastSig) return 'fold';
+    if (s !== lastSig) { noteChange(lastSig, s); return 'fold'; }
+    if (Date.now() - stableAt < 350) return 'fold';
+    if (!foldPictures()) return 'pictures';
+    return 'none';
+  }
   function check() {
     var now = Date.now(), pn = Math.round(performance.now());
     checks++;
     if (!check1) check1 = pn;
     if (lastCheck && pn - lastCheck > gapMax) gapMax = pn - lastCheck;
     lastCheck = pn;
-    if (now - t0 > 4800) { finish(true); return; }
+    if (now - t0 > 4800) { try { waitOn = waitNow(); } catch (e) {} finish(true); return; }
     if (document.readyState === 'loading' || !document.body) { waitOn = 'loading'; stableAt = 0; return; }
     if (!document.getElementById('tv-app-style')) { waitOn = 'style'; stableAt = 0; return; }
     if (jumping()) { waitOn = 'jump'; stableAt = 0; return; }

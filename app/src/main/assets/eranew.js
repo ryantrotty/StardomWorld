@@ -63,7 +63,8 @@
     if (!X) return [];
     if (EL.key === f + '|' + t && Date.now() - EL.at < 2000) return EL.list;   // the same drawing: read once
     // 2.111.2: one entry per match (a linked English video is the same match, it was counted twice).
-    var L = X.find(function(v) { var d = String(v.d || ''); return d >= f && (!t || d <= t); });
+    // 3.6.11: only the cards dated in the era (kept summaries), not the whole list
+    var L = X.find(function(v) { var d = String(v.d || ''); return d >= f && (!t || d <= t); }, false, { dates: { from: f, to: t } });
     EL = { key: f + '|' + t, at: Date.now(), list: X.oneEach ? X.oneEach(L) : L, people: null };
     return EL.list;
   }

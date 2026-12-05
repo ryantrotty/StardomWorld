@@ -93,6 +93,12 @@ Each event carries:
   `checks`, `check1_ms`, `check_gap_ms`, `fold_at_ms` (3.6.10, only with `timed_out`): how many times the readiness
   check ran (it is meant to run every 120 ms), when it first ran, its longest gap between two runs, and when it first got
   as far as the first screen (all ms from the start of the load). Few checks or a long gap: the page was too busy to look.
+  3.6.11: on a timeout `wait_on` is what the page waited for at that moment (it was the previous check's, which could be
+  seconds old), and `none` means nothing: the page had settled but was too busy to check in time.
+  `inj_gap` (3.6.11, with usage numbers on): ms of the site's own work that ran between the app's scripts. From 3.6.11
+  each `inj_top` lap is that script's own time; before, that work was counted in the lap of the script before it.
+  `inj_by` (3.6.11): how the app's scripts went in when not at the page's first showing: `read` (the page had been read
+  through, the app looks every 200 ms) or `load` (the end of the load). Left out for the usual first showing.
   `inj_top` (3.6.3): the three slowest of those scripts, `name:ms` separated by commas (for example
   `favorites:5200,starcards:310,teams:90`); names are the asset file without `.js`, or the app's script without `Js`.
   Sent only while usage numbers are on, which is also when the app marks the laps.

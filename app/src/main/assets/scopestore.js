@@ -324,6 +324,7 @@
   // this page's own stand-in qualifies). A page still runs its own test on each card: these are only the candidates.
   window.__tvScopeIdsWith = function(h, m) {
     try {
+      if (h && h.dates) return idsByDate(h.dates, m);
       if (REAL || !HEADC || !FIX || !H || !H.scopeIdsWith || !h || m !== LAZY) return null;
       var D = HEADC.D || {}, XD = HEADC.XD || {}, A = HEADC.A || [];
       // a card that leaves a field out takes the header's default: only safe while those defaults are empty
@@ -378,6 +379,21 @@
       return o;
     } catch (e) { return null; }
   };
+  // 3.6.11: h.dates { from, to } (dates as the cards give them, to optional): every card dated in that range, from the
+  // kept summaries' cards by date, already fetched and in the list's own order (the era page's match list).
+  function idsByDate(r, m) {
+    if (REAL || !HEADC || !FIX || m !== LAZY) return null;
+    var f = String(r.from || ''), t = String(r.to || '');
+    if (!f) return null;   // undated cards could pass an open start: go through the whole list
+    var e = window.__tvScopeX();
+    if (REAL || !e || !e.dates) return null;
+    var ids = [];
+    Object.keys(e.dates).forEach(function(d) { if (d >= f && (!t || d <= t)) { var L = e.dates[d] || []; for (var i = 0; i < L.length; i++) ids.push(String(L[i])); } });
+    if (ids.some(function(id) { return !/^\d{1,9}$/.test(id); })) return null;
+    ids.sort(function(a, b) { return Number(a) - Number(b); });   // as Object.keys lists the whole list's ids
+    window.__tvScopeWarm(ids);
+    return ids;
+  }
   // 3.6.10: the ids of the cards that may be on show sid (its set's cards and those listed under it from another set,
   // from the kept summaries), already fetched and in the list's own order; null when the page should go through the
   // whole list as before. The page still groups them itself (starcards.js showsList).

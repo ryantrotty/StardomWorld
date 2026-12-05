@@ -2,6 +2,12 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.11
+
+- **The era page no longer reads the whole StarScope list** (about 1.3–1.7 s). Its match list (every card in the era's dates) now comes from the kept summaries' cards by date, and each card is still checked against the era's dates. With this, 3.6.10's must-see shows also use only their own cards.
+- **The app's scripts no longer wait for the whole page when its first showing is missed.** They normally go in when the page first shows. When that never came, they waited until every picture had loaded (a home page's scripts started at 7.6 s, its HTML had arrived at 1.2 s). The app now looks every 200 ms from the start of each load and puts them in as soon as the page has been read through.
+- **Usage stats:** each script's lap (`inj_top`) is now its own time, and the site's own work between the scripts is counted apart (`inj_gap`). A page that times out reports what it was waiting for at that moment (`wait_on`, now with `none`). `inj_by` says when the scripts went in if not at the first showing (docs/USAGE_METRICS.md).
+
 ## 3.6.10
 
 - **Faster first home page after a start:** the app's wrestler, title and faction lookup is now built only after the first page says it is ready (or 10 s after the start), so it no longer competes with that page. In 3.6.9 it ran during the first home page, whose menu and styles took 1.0–1.7 s, slower than in 3.6.8. A wrestler, team, title or faction page opened before then starts the build at once.

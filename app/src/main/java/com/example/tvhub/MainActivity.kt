@@ -2418,6 +2418,7 @@ class MainActivity : Activity() {
                 if (isPpvHost(url)) ppvSession = true else if (isSiteHost(url)) ppvSession = false
                 pageOnSite = isSiteHost(url)
                 updatePpvBar(url)
+                watchForRead(view, url)
                 if (url != null && url != lastNavigatedUrl) {
                     lastNavigatedUrl = url
                     navSeq++
@@ -2461,7 +2462,7 @@ class MainActivity : Activity() {
             }
 
             override fun onPageCommitVisible(view: WebView, url: String?) {
-                injectPageScripts(view)
+                if (injectedGen != loadGen) injectPageScripts(view)   // 3.6.11: not again when watchForRead already did
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
@@ -2471,7 +2472,7 @@ class MainActivity : Activity() {
                 // time (2.73.0). Ask the page first; inject only if it doesn't have them (the first-show event can be
                 // skipped, for instance on a page served from cache or a load that replaced another).
                 view.evaluateJavascript("window.__tvInjectedAll === true") { had ->
-                    if (had != "true" && !rendererDead) injectPageScripts(view)
+                    if (had != "true" && !rendererDead) { view.evaluateJavascript("window.__tvInjBy='load'", null); injectPageScripts(view) }
                 }
                 CookieManager.getInstance().flush()
                 // A shell page has no site header for the sign-in check to read. If the app starts on one (after a
@@ -12806,20 +12807,47 @@ class MainActivity : Activity() {
 
     private fun pPathEarly(view: WebView): String = try { android.net.Uri.parse(view.url ?: "").path ?: "" } catch (_: Exception) { "" }
 
+    // 3.6.11: the scripts normally go in when the page first shows (onPageCommitVisible). When that never comes, they
+    // waited for the whole page, pictures and all (onPageFinished: a home page's scripts started 7.6 s in, its HTML had
+    // arrived at 1.2 s). Now, from the start of each load, the app looks every 200 ms (for at most 15 s) and puts them in
+    // as soon as the page has been read through (readyState past "loading") if they aren't in yet.
+    private var loadGen = 0
+    private var injectedGen = -1
+    private fun watchForRead(view: WebView, url: String?) {
+        val gen = ++loadGen
+        if (url == null) return
+        val t0 = SystemClock.uptimeMillis()
+        val probe = "document.readyState!=='loading'&&window.__tvInjectedAll!==true&&location.href===" + org.json.JSONObject.quote(url)
+        var tick: Runnable? = null
+        tick = Runnable {
+            if (gen != loadGen || injectedGen == gen || rendererDead || SystemClock.uptimeMillis() - t0 > 15000) return@Runnable
+            view.evaluateJavascript(probe) { r ->
+                if (gen == loadGen && injectedGen != gen && !rendererDead) {
+                    if (r == "true") { view.evaluateJavascript("window.__tvInjBy='read'", null); injectPageScripts(view) }
+                    else tick?.let { handler.postDelayed(it, 200) }
+                }
+            }
+        }
+        handler.postDelayed(tick!!, 200)
+    }
     private fun injectPageScripts(view: WebView) {
+        injectedGen = loadGen
         // 3.5.0: when the first of this page's scripts ran (the last one notes how long they all took: page_ready inj_ms)
         // 3.6.3: with usage numbers on, each script below is followed by a lap mark, so page_ready can name the slowest
         // ones (inj_top). Each mark is the time since the one before it: how long that script took to run.
+        // 3.6.11: each script now carries its own start mark (in the same evaluation), so a lap is that script's own time;
+        // the site's work that runs between two scripts is added up apart (page_ready inj_gap). It used to land on the
+        // script before it (a cold start's styles showed 1.5 s, 0.18 s warm).
         val laps = metrics.enabled
         view.evaluateJavascript(
             "if(window.__tvInjT0==null){window.__tvInjT0=performance.now();" +
-                (if (laps) "window.__tvLaps=[];window.__tvLapT=window.__tvInjT0;window.__tvLap=function(n){if(window.__tvInjMs!=null)return;var t=performance.now();window.__tvLaps.push([n,t-window.__tvLapT]);window.__tvLapT=t;};" else "") +
+                (if (laps) "window.__tvLaps=[];window.__tvLapT=window.__tvInjT0;window.__tvLapGap=0;window.__tvLap=function(n){if(window.__tvInjMs!=null)return;var t=performance.now(),s=window.__tvLapS;if(s==null||s<window.__tvLapT)s=window.__tvLapT;window.__tvLapGap+=s-window.__tvLapT;window.__tvLaps.push([n,t-s]);window.__tvLapT=t;window.__tvLapS=null;};" else "") +
                 "}",
             null
         )
         fun ev(label: String, js: String) {
-            view.evaluateJavascript(js, null)
-            if (laps) view.evaluateJavascript("window.__tvLap&&window.__tvLap('" + label + "')", null)
+            if (laps) view.evaluateJavascript("window.__tvLapS=performance.now();\n" + js + "\n;window.__tvLap&&window.__tvLap('" + label + "')", null)
+            else view.evaluateJavascript(js, null)
         }
         if (metrics.enabled) view.evaluateJavascript(errorHookJs, null)
         // On the home page, the site's own banner and rows (which the app replaces with its own grid) are hidden by CSS.
