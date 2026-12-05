@@ -2,6 +2,10 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.4.1
+
+- **Build fix:** the new one-card call is named `scopeCardJson` (the name `scopeCard` was already the video page's StarScope card call), so 3.4.0 now builds.
+
 ## 3.4.0
 
 Leaner pages, from the 3.1.1 usage stats: every page still spent about 0.9 s reading the whole StarScope list, Fire TV pages took about 7 s to settle and the home page was the slowest of all.

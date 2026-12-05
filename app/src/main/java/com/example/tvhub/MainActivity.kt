@@ -4366,7 +4366,7 @@ class MainActivity : Activity() {
         } catch (_: Throwable) { "" }
 
         @android.webkit.JavascriptInterface
-        fun scopeCard(id: String): String = try {
+        fun scopeCardJson(id: String): String = try {
             synchronized(scopeListLock) { if (this@MainActivity.scopeIndexReady()) this@MainActivity.scopeIdx?.get(id) ?: "" else "" }
         } catch (_: Throwable) { "" }
 

@@ -92,7 +92,7 @@
   function fetchCard(id) {
     if (CACHE.hasOwnProperty(id)) return CACHE[id] === MISSING ? undefined : CACHE[id];
     var t0 = Date.now(), raw = '';
-    try { raw = H.scopeCard(id) || ''; } catch (e) { raw = ''; }
+    try { raw = H.scopeCardJson(id) || ''; } catch (e) { raw = ''; }
     var v;
     try { v = raw ? FIX(JSON.parse(raw)) : undefined; } catch (e) { v = undefined; }
     CACHE[id] = v === undefined ? MISSING : v;
@@ -147,7 +147,7 @@
     HEADC = null; FIX = null; CACHE = {}; REAL = null; LAZY = null; XC = undefined;
     var t0 = Date.now(), raw = '', L = null;
     // the cards one at a time, when the app has them by id
-    try { raw = (H && H.scopeHead && H.scopeCard) ? (H.scopeHead() || '') : ''; } catch (e) { raw = ''; }
+    try { raw = (H && H.scopeHead && H.scopeCardJson) ? (H.scopeHead() || '') : ''; } catch (e) { raw = ''; }
     if (raw) {
       try { HEADC = JSON.parse(raw); } catch (e) { HEADC = null; }
       if (HEADC && HEADC.z) {
