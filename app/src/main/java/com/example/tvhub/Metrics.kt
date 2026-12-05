@@ -264,7 +264,7 @@ class Metrics(context: Context) {
         if (how == "compact" || how == "full" || how == "lazy" || how == "none") props.put("scope_read", how)   // lazy (3.4.0): cards one at a time
         // 3.5.0: which code first needed the whole StarScope list ("homeList<draw", "nohead"); function names only
         val why = o.optString("scope_why", "")
-        if (why.isNotEmpty() && why.length <= 80 && why.all { it.isLetterOrDigit() || it == '_' || it == '.' || it == '<' }) props.put("scope_why", why)
+        if (why.isNotEmpty() && why.length <= 80 && why.all { it.isLetterOrDigit() || it == '_' || it == '.' || it == '<' || it == '@' }) props.put("scope_why", why)
         props.put("app_drawn", appDrawn)
         enqueue("page_ready", props, System.currentTimeMillis())
     }

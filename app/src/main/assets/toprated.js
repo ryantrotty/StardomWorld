@@ -88,13 +88,33 @@
   // the StarScope index (assets/starcards.js): a logged video on the same date with every wrestler in it, a copy with a
   // picture and Stardom's own (not the English) first. Found once per page.
   var SU = {};
+  // 3.6.0: the logged videos of one date, without going through every card for every match. The filter bar's Video
+  // counts look up all 625 matches, and each look-up used to scan the whole index (about 7,300 cards): the page took over
+  // 20 s. Now: the kept summaries' cards by date (assets/scopestore.js), each card fetched on its own; without those, one
+  // pass over the index, grouped by date, for the whole page. Same cards in the same order as before.
+  var BYDATE = null, SXD = null;
+  function onDate(X, d) {
+    d = String(d || '');
+    if (!BYDATE) {
+      BYDATE = {};
+      var SX = null; try { SX = window.__tvScopeX ? window.__tvScopeX() : null; } catch (e) { SX = null; }
+      if (SX && SX.dates && X.get) SXD = SX.dates;
+      else X.any(function() { return true; }).forEach(function(x) { var k = String(x.v.d || ''); (BYDATE[k] || (BYDATE[k] = [])).push(x); });
+    }
+    if (SXD && !BYDATE.hasOwnProperty(d)) {
+      BYDATE[d] = (SXD[d] || []).map(function(id) { return { id: String(id), v: X.get(id) }; })
+        .filter(function(x) { return x.v && x.v.x && x.v.x.k !== 'segment'; });
+    }
+    return BYDATE.hasOwnProperty(d) ? BYDATE[d] : [];
+  }
   function nk(s) { return String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・·.．★☆_-]+/g, ''); }
   function scopeUrl(m) {
     if (SU[m.id] !== undefined) return SU[m.id];
     var X = window.__tvScopeIdx, out = '';
     if (X && X.any && X.ready && X.ready()) {
       var keys = [].concat.apply([], m.s).map(nk), best = null;
-      X.any(function(w) {
+      onDate(X, m.d).filter(function(x) {
+        var w = x.v;
         if (String(w.d || '') !== String(m.d)) return false;
         // 3.3.0: a big match (6+ names, such as a 32-woman gauntlet) needs three in four names found, not every one,
         // since Cagematch and the index can spell a guest differently

@@ -76,6 +76,8 @@ Each event carries:
   sit), not the whole page's height, so rows added further down no longer hold it back: compare 3.5.0+ with earlier
   versions with that in mind. `scope_why`: when the page needed the whole list, the code that first asked for it (the
   first two function names, newest first, such as `homeList<draw`; `nohead` when the app had no cards by id).
+  3.6.0: methods of an object are no longer skipped (3.5.0 sent `unknown` for them), and a caller with no name is
+  sent as `@line.column` of its script.
   `inj_ms`: milliseconds from the first to the last script the app put into the page.
 
 ## Error tracking

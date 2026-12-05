@@ -2,6 +2,13 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.0
+
+Fewer scripts per page, and Top Rated fast again.
+- **Page-only scripts stay on their pages:** the faction page, the Eras page (both its scripts), Recently Watched's page, the filter bar (searches and categories) and the event bar (categories) now go only into the pages they serve; each one used to be read on every page and stop at once. Tag Teams (`teams.js`), Community (`community.js`) and Top Rated (`toprated.js`) also share a few things with every page (menu shelves, match icons, the Eras page's rows): other pages now get just that shared part. About 340 KB less script on most pages (of about 1.1 MB).
+- **Top Rated took over 20 s:** the filter bar's Video counts look up all 625 matches, and each look-up went through the whole StarScope index (about 7,300 cards). Now a match only looks at the logged videos of its own date (the kept summaries' cards by date, or one pass over the index for the whole page). Same videos found as before.
+- **Usage stats:** `scope_why` sent `unknown` in 3.5.0 (it skipped every object method, such as the index's own look-ups). It now keeps those, and sends `@line.column` for a caller with no name.
+
 ## 3.5.0
 
 Lighter pages, from the performance sweep: the top five fixes.

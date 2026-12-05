@@ -3415,6 +3415,16 @@ class MainActivity : Activity() {
         try { assets.open(name).bufferedReader().use { it.readText() } } catch (_: Exception) { "" }
     }
 
+    // 3.6.0: an asset script (one function that runs at once) cut just after its own page check (`guard`, a whole line
+    // ending in "return;"), with the function closed there. Everything above that line is what the script shares with
+    // every page; everything below only ever ran on its own page. The whole script when the line isn't found.
+    private fun assetHead(name: String, guard: String): String = assetCache.getOrPut("head:$name") {
+        val full = assetText(name)
+        val i = full.indexOf("\n" + guard + "\n")
+        if (i < 0 || !full.trimStart().startsWith("(function(){") || !full.trimEnd().endsWith("})();")) full
+        else full.substring(0, i + 1 + guard.length) + "\n})();\n"
+    }
+
     private fun scheduleText(): String = withLearnedWatch(withRosterPpv(scheduleTextRaw()))
 
     // The roster file's "ppv" section (2.79.0) marks shows as PPV without a new build, before Stagecrowd lists them:
@@ -12401,6 +12411,13 @@ class MainActivity : Activity() {
             view.evaluateJavascript("window.__tvInjectedAll = true;", null)
             return
         }
+        // The page's address, for the page-only scripts below (3.1.0; 3.6.0: more of them).
+        val pu = try { android.net.Uri.parse(view.url ?: "") } catch (_: Exception) { null }
+        val pPath = pu?.path ?: ""
+        val pQuery = pu?.encodedQuery ?: ""
+        fun q(name: String) = Regex("(^|&)$name=").containsMatchIn(pQuery)
+        val onSearch = pPath.startsWith("/contents/search")
+        val onCategory = pPath.startsWith("/contents/category/")
         view.evaluateJavascript(viewportJs(), null)
         view.evaluateJavascript(hideTranslateJs, null)
         view.evaluateJavascript(translateJs, null)
@@ -12408,14 +12425,23 @@ class MainActivity : Activity() {
         view.evaluateJavascript(authJs, null)
         view.evaluateJavascript(loginPageJs(), null)
         view.evaluateJavascript(cookieBannerJs(), null)
-        view.evaluateJavascript(factionJs, null)
-        view.evaluateJavascript(assetText("toprated.js"), null)
+        // 3.6.0: these page-only scripts go only into the addresses they check for themselves first thing (each returned at
+        // once anywhere else, before doing or sharing anything), so the rest of the pages skip reading them.
+        if (onSearch && q("tvfaction")) view.evaluateJavascript(factionJs, null)
+        // toprated.js: the match icons (menu) and the shared rows (Eras page) go everywhere; its page only to /mypage?tvtop=
+        view.evaluateJavascript(
+            if (pPath == "/mypage" && q("tvtop")) assetText("toprated.js")
+            else assetHead("toprated.js", "  if (!Q || !Q.get('tvtop')) return;"),
+            null
+        )
         view.evaluateJavascript(yearUrlJs, null)   // before the Years menu and the Eras page, which link years with it
-        view.evaluateJavascript(assetText("eranew.js"), null)   // 2.109.0: the StarScope version of an era (read by eraJs)
-        view.evaluateJavascript(eraJs, null)
-        view.evaluateJavascript(recentPageJs, null)
-        view.evaluateJavascript(filterBarJs, null)
-        view.evaluateJavascript(eventBarJs, null)
+        if (onSearch && q("tvera")) {
+            view.evaluateJavascript(assetText("eranew.js"), null)   // 2.109.0: the StarScope version of an era (read by eraJs only)
+            view.evaluateJavascript(eraJs, null)
+        }
+        if (pPath == "/mypage" && q("tvrecent")) view.evaluateJavascript(recentPageJs, null)
+        if (onSearch || onCategory) view.evaluateJavascript(filterBarJs, null)   // searches, the year and title categories
+        if (onCategory || (onSearch && q("tvev"))) view.evaluateJavascript(eventBarJs, null)
         view.evaluateJavascript(infiniteScrollJs, null)
         view.evaluateJavascript(assetText("setorder.js"), null)
         view.evaluateJavascript(redirectToFirstMatchJs, null)
@@ -12437,15 +12463,18 @@ class MainActivity : Activity() {
         view.evaluateJavascript(assetText("favorites.js"), null)
         // 3.1.0: page-only scripts go only into their own pages (each one used to stop at once everywhere else, but the
         // TV still had to read it on every page).
-        val pu = try { android.net.Uri.parse(view.url ?: "") } catch (_: Exception) { null }
-        val pPath = pu?.path ?: ""
-        val pQuery = pu?.encodedQuery ?: ""
         if (pPath == "/mypage" && Regex("(^|&)tvch=").containsMatchIn(pQuery)) view.evaluateJavascript(assetText("lineage.js"), null)
-        view.evaluateJavascript(assetText("teams.js"), null)
+        // 3.6.0: teams.js and community.js share a few things with every page (the menu's Tag Teams and Community shelves,
+        // My Favorites' team cards); the rest is their own pages. Other pages get just the shared part (assetHead).
+        view.evaluateJavascript(
+            if (pPath == "/mypage" && (q("tvteams") || q("tvteam") || q("tvwr"))) assetText("teams.js")
+            else assetHead("teams.js", "  if (!Q || (!Q.get('tvteams') && !Q.get('tvteam') && !Q.get('tvwr'))) return;"),
+            null
+        )
         if (pPath == "/contents/search" || (pPath == "/mypage" && Regex("(^|&)tvwr=").containsMatchIn(pQuery))) view.evaluateJavascript(assetText("wrestler.js"), null)
         else view.evaluateJavascript("window.__tvWrReady = true;", null)
         view.evaluateJavascript(assetText("wrspot.js"), null)
-        view.evaluateJavascript(assetText("community.js"), null)
+        view.evaluateJavascript(if (onSearch && q("tvcomm")) assetText("community.js") else assetHead("community.js", "  if (!MODE) return;"), null)
         view.evaluateJavascript(listNavJs, null)
         view.evaluateJavascript(homeAnchorJs, null)
         view.evaluateJavascript(sideMenuJs, null)

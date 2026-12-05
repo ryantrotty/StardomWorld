@@ -117,13 +117,24 @@
   }
   // 3.5.0: which code first needed the whole list, for the usage stats (page_ready scope_why): the first two function
   // names on the call stack outside this reader, newest first ("homeList<draw"). "nohead": the app had no cards by id.
-  var OWN = /^(?:(?:why|wholeMap|ownKeys|set|get|has|deleteProperty|defineProperty|getOwnPropertyDescriptor|keys|forEach|map|filter|some|every|reduce)$|(?:Object|Reflect|Function|Array|Proxy)\.|new )/;
+  // 3.6.0: only the built-in Object.* calls are skipped; a method of an object (V8 calls it Object.find) is kept, as find.
+  // A caller with no name at all is shown as @line:column of its script, so it can still be found.
+  var OWN = /^(?:why|wholeMap|ownKeys|set|get|has|deleteProperty|defineProperty|getOwnPropertyDescriptor|keys|forEach|map|filter|some|every|reduce|Object\.(?:keys|values|entries|assign|ownKeys|set|get|has|deleteProperty|defineProperty|getOwnPropertyDescriptor|getOwnPropertyNames)|Reflect\.[a-zA-Z]+|Function\.keys|Array\.[a-zA-Z]+|Proxy\.[a-zA-Z]+|new [a-zA-Z]+)$/;
   function why() {
-    var st = '', out = [];
+    var st = '', out = [], seenOwn = false, lim = Error.stackTraceLimit;
+    try { Error.stackTraceLimit = 30; } catch (e) {}
     try { st = String(new Error().stack || ''); } catch (e) { st = ''; }
+    try { Error.stackTraceLimit = lim; } catch (e) {}
     st.split('\n').forEach(function(l) {
+      if (out.length >= 2) return;
       var m = /^\s*at\s+([^\s(]+)\s*\(/.exec(l);
-      if (!m || out.length >= 2) return;
+      if (!m) {
+        // an unnamed function: its place in its script ("at <anonymous>:449:30")
+        var a = /^\s*at\s+<anonymous>:(\d+):(\d+)\s*$/.exec(l);
+        if (a && seenOwn) out.push('@' + a[1] + '.' + a[2]);
+        return;
+      }
+      if (/^(why|wholeMap)$/.test(m[1])) { seenOwn = true; return; }
       var f = m[1].replace(/^Object\.|^window\./, '');
       if (OWN.test(m[1]) || OWN.test(f)) return;
       out.push(f.replace(/[^A-Za-z0-9_.]/g, '_').slice(0, 36));
