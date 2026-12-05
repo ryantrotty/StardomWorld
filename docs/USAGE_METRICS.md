@@ -72,6 +72,11 @@ Each event carries:
   missing when the page didn't need it). 3.4.0: `lazy` when the page only asked for the cards it needed, one at a
   time (`scope_cards`: how many); `compact` then means the page needed the whole list.
 - `heap_mb`: memory the page's scripts use.
+- 3.5.0: `ready_ms` now waits only for the first screenful to stop moving (where its cards, players and app blocks
+  sit), not the whole page's height, so rows added further down no longer hold it back: compare 3.5.0+ with earlier
+  versions with that in mind. `scope_why`: when the page needed the whole list, the code that first asked for it (the
+  first two function names, newest first, such as `homeList<draw`; `nohead` when the app had no cards by id).
+  `inj_ms`: milliseconds from the first to the last script the app put into the page.
 
 ## Error tracking
 

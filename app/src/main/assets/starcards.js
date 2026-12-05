@@ -369,6 +369,7 @@
       Array.prototype.forEach.call(c.querySelectorAll('.im'), function(im) {
         if (r >= lo && r <= hi) {
           var u = im.getAttribute('data-bg');
+          if (u && window.__tvThumb) u = window.__tvThumb(u);   // 3.5.0: TV-size thumbnail
           if (u) { im.style.backgroundImage = 'url(\'' + u + '\')'; im.setAttribute('data-u', u); im.removeAttribute('data-bg'); }
         } else if (r <= fi - 2 && im.getAttribute('data-u') && im.style.backgroundImage) {
           im.setAttribute('data-bg', im.getAttribute('data-u')); im.style.backgroundImage = '';

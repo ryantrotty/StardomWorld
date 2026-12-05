@@ -2,6 +2,16 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.5.0
+
+Lighter pages, from the performance sweep: the top five fixes.
+- **Home banners at TV size:** the site's home banners are 8000 x 2549 pictures (a 22 MB PNG and a 5 MB JPEG, about 78 MB each once drawn), and the hero showed them full size, changing slide every 5 s. The app now fetches each banner once, keeps a copy at most 2000 px wide in its cache (rechecked with the site after 12 hours) and hands the page that. Same picture and shape.
+- **The site's trackers left out:** Microsoft Clarity (it records every change to the page, the app's own included), Google Tag Manager, Analytics and the ad tags get an empty answer from the app, and reCAPTCHA is left out of the home page only (sign-in, sign-up and every other page keep it). PPV and other outside pages are untouched.
+- **The cover lifts when the top of the page is ready:** the page-ready check watched the whole page's height and card count, so rows added further down (Recently Watched, the stats row, Watch Later, the next page of a long list) kept the transition cover up, often to its 4.8 s limit. It now watches only the first screenful.
+- **Home rows hidden first:** the style that hides the site's own home rows (the app draws its own) now goes in before anything else, instead of with the app's style sheet about 1 MB of script later, so their hundred-odd thumbnails are mostly never asked for.
+- **Thumbnails at TV size:** on screens up to 1920 pixels wide, card pictures set by the app (StarScope rows, team and title histories, the home rows) use the site's 640 x 360 thumbnail instead of 960 x 540: half the download, under half the memory.
+- **Usage stats:** `page_ready` adds `scope_why` (the code that first needed the whole StarScope list) and `inj_ms` (time from the first to the last script the app put in), and `ready_ms` now means the first screenful (docs/USAGE_METRICS.md).
+
 ## 3.4.1
 
 - **Build fix:** the new one-card call is named `scopeCardJson` (the name `scopeCard` was already the video page's StarScope card call), so 3.4.0 now builds.

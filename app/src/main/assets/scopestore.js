@@ -105,6 +105,7 @@
     var t0 = Date.now(), raw = '', L = null;
     try { raw = H.scopeListLoadC() || ''; if (raw) L = expand(JSON.parse(raw)); } catch (e) { L = null; }
     perf.ms += Date.now() - t0; perf.kb += raw.length / 1024; perf.how = 'compact';
+    if (!perf.why) perf.why = why();
     raw = '';
     if (!L || !L.map) return null;
     REAL = L.map;
@@ -113,6 +114,21 @@
     CACHE = {};
     setTimeout(function() { keepExtras(REAL, HEADC); }, 1500);
     return REAL;
+  }
+  // 3.5.0: which code first needed the whole list, for the usage stats (page_ready scope_why): the first two function
+  // names on the call stack outside this reader, newest first ("homeList<draw"). "nohead": the app had no cards by id.
+  var OWN = /^(?:(?:why|wholeMap|ownKeys|set|get|has|deleteProperty|defineProperty|getOwnPropertyDescriptor|keys|forEach|map|filter|some|every|reduce)$|(?:Object|Reflect|Function|Array|Proxy)\.|new )/;
+  function why() {
+    var st = '', out = [];
+    try { st = String(new Error().stack || ''); } catch (e) { st = ''; }
+    st.split('\n').forEach(function(l) {
+      var m = /^\s*at\s+([^\s(]+)\s*\(/.exec(l);
+      if (!m || out.length >= 2) return;
+      var f = m[1].replace(/^Object\.|^window\./, '');
+      if (OWN.test(m[1]) || OWN.test(f)) return;
+      out.push(f.replace(/[^A-Za-z0-9_.]/g, '_').slice(0, 36));
+    });
+    return out.join('<') || 'unknown';
   }
   var NUM = /^[0-9]+$/;
   function lazyMap() {
@@ -170,6 +186,7 @@
       if (L && L.map && H && H.scopeListSaveC) { try { H.scopeListSaveC(compact(L)); } catch (e) {} }
     }
     perf.ms += Date.now() - t0; perf.kb += raw.length / 1024;
+    if (L && L.map && !perf.why) perf.why = 'nohead';
     raw = '';
     if (L && L.map) { REAL = L.map; window.__tvScopeList = L; return L; }
     return null;

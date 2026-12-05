@@ -1541,11 +1541,13 @@
   // Pictures near the screen only (pages with hundreds of cards): set as a card comes within a screen of view, let go
   // when it is three screens away.
   var ccIO = null;
+  // 3.5.0: the TV-size thumbnail (640 x 360 instead of 960 x 540 on a 1080p TV; MainActivity.kt window.__tvThumb)
+  function ccThumb(u) { return window.__tvThumb ? window.__tvThumb(u) : u; }
   function ccPictures() {
     var box = scroller;   // every StarScope card on the page: the debut card sits outside the grid (2.118.1)
-    if (!window.IntersectionObserver) { Array.prototype.forEach.call(box.querySelectorAll('.cc-sc .im[data-bg]'), function(im) { im.style.backgroundImage = 'url(\'' + im.getAttribute('data-bg') + '\')'; }); return; }
+    if (!window.IntersectionObserver) { Array.prototype.forEach.call(box.querySelectorAll('.cc-sc .im[data-bg]'), function(im) { im.style.backgroundImage = 'url(\'' + ccThumb(im.getAttribute('data-bg')) + '\')'; }); return; }
     if (ccIO) ccIO.disconnect();
-    var near = new IntersectionObserver(function(es) { es.forEach(function(e) { var im = e.target; if (e.isIntersecting && !im.style.backgroundImage) im.style.backgroundImage = 'url(\'' + im.getAttribute('data-bg') + '\')'; }); }, { root: scroller, rootMargin: '600px 0px' });
+    var near = new IntersectionObserver(function(es) { es.forEach(function(e) { var im = e.target; if (e.isIntersecting && !im.style.backgroundImage) im.style.backgroundImage = 'url(\'' + ccThumb(im.getAttribute('data-bg')) + '\')'; }); }, { root: scroller, rootMargin: '600px 0px' });
     var far = new IntersectionObserver(function(es) { es.forEach(function(e) { if (!e.isIntersecting) e.target.style.backgroundImage = ''; }); }, { root: scroller, rootMargin: '1800px 0px' });
     Array.prototype.forEach.call(box.querySelectorAll('.cc-sc .im[data-bg]'), function(im) { near.observe(im); far.observe(im); });
     ccIO = { disconnect: function() { near.disconnect(); far.disconnect(); } };

@@ -5,7 +5,7 @@
   //   - the page's own content has arrived and the app's styles are in
   //   - it is not a set page that is about to jump to its first match
   //   - the page translation (English mode) has been applied
-  //   - the layout has stopped changing for 350 ms (page height and the number of cards and players)
+  //   - the first screenful has stopped changing for 350 ms (where its cards, players and app blocks sit; 3.5.0)
   //   - the pictures in the first screenful have loaded, for which it waits at most 2.5 s from the start
   if (window.__tvPageReadyOn) return;
   window.__tvPageReadyOn = true;
@@ -20,9 +20,24 @@
     var sel = document.querySelector('select.goog-te-combo');
     return !(sel && sel.options && sel.options.length > 1) || sel.value === 'en';
   }
+  // 3.5.0: only the first screenful counts. The whole page's height and card count kept changing as rows were added
+  // below it (Recently Watched, the stats row, Watch Later, the next page of a long list), so the cover stayed up, or
+  // hit its 4.8 s limit, with the top of the page long settled. Now: where each card, player and app block in the first
+  // screen sits (a tall block counts only down to the bottom of the screen). A page with none of those (sign-in, a
+  // plain site page) still goes by its height.
+  var FOLD_SEL = 'a.tv-card, a.tv-thumbnail-link, .content-list-item, article, iframe, [id^="tv"]';
   function sig() {
-    return document.documentElement.scrollHeight + ':' +
-      document.querySelectorAll('a.tv-card, a.tv-thumbnail-link, .content-list-item, article, iframe').length;
+    var vh = window.innerHeight, list = document.querySelectorAll(FOLD_SEL), out = [], below = 0, i, r;
+    for (i = 0; i < list.length && out.length < 80; i++) {
+      r = list[i].getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (r.top >= vh) { if (++below > 24) break; continue; }
+      below = 0;
+      if (r.bottom <= 0) continue;
+      out.push(Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.width) + ',' + Math.round(Math.min(r.bottom, vh)));
+    }
+    if (!out.length) return 'h' + document.documentElement.scrollHeight;
+    return out.length + ':' + out.join(';');
   }
   function inFold(el) {
     var r = el.getBoundingClientRect();
@@ -66,7 +81,8 @@
     var o = { ready_ms: Math.round(performance.now()) }, P = window.__tvScopePerf;
     if (timedOut) o.timed_out = true;
     if (drawnAt) o.drawn_ms = drawnAt;
-    if (P && P.how !== 'none') { o.scope_ms = P.ms; o.scope_kb = Math.round(P.kb); o.scope_read = P.how; if (P.cards) o.scope_cards = P.cards; }
+    if (P && P.how !== 'none') { o.scope_ms = P.ms; o.scope_kb = Math.round(P.kb); o.scope_read = P.how; if (P.cards) o.scope_cards = P.cards; if (P.why) o.scope_why = P.why; }
+    if (window.__tvInjMs != null) o.inj_ms = Math.round(window.__tvInjMs);   // 3.5.0: first to last script the app put in
     try { var m = performance.memory; if (m && m.usedJSHeapSize) o.heap_mb = Math.round(m.usedJSHeapSize / 1048576); } catch (e) {}
     try { H.pagePerf(seq, JSON.stringify(o)); } catch (e) {}
   }

@@ -2483,8 +2483,23 @@ class MainActivity : Activity() {
             // App page shell (2.71.0): the app answers these addresses itself, so the site's My page is never asked for.
             // Runs off the main thread; reads only @Volatile values. Anything unexpected falls back to the real page.
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): android.webkit.WebResourceResponse? {
+                // 3.5.0: lighter site requests (trackers left out, the home page's 8000 px banners at TV size)
+                if (!request.isForMainFrame) {
+                    return try {
+                        val host = (request.url.host ?: "").lowercase()
+                        val path = request.url.path ?: ""
+                        if (interceptPagePath.startsWith("ppv:")) null   // not a Stardom World page (PPV, payment, outside links): untouched
+                        else if (blockedRequest(host, path)) emptyResponse()
+                        else if (request.method == "GET" && isBannerImage(host, path)) bannerResponse(request.url.toString(), request.requestHeaders["User-Agent"])
+                        else null
+                    } catch (_: Throwable) { null }
+                }
+                interceptPagePath = try {
+                    val u = request.url.toString()
+                    if (!isSiteHost(u)) "ppv:" + (request.url.host ?: "") else (request.url.path ?: "")
+                } catch (_: Throwable) { "" }
                 return try {
-                    if (!request.isForMainFrame || request.method != "GET" || !isShellUrl(request.url.toString())) return null
+                    if (request.method != "GET" || !isShellUrl(request.url.toString())) return null
                     val html = shellHtml() ?: return null
                     android.webkit.WebResourceResponse(
                         "text/html", "utf-8", 200, "OK",
@@ -2662,6 +2677,109 @@ class MainActivity : Activity() {
         val sheet = BuildConfig.VIDEO_INDEX_URL.isNotEmpty() && BuildConfig.VIDEO_INDEX_KEY.isNotEmpty()
         return sheet && Regex("(^|&)tv(fav|recent)=").containsMatchIn(q)
     }
+
+    // ---- Lighter site requests (3.5.0) --------------------------------------------------------------------------------
+    // Runs on the browser's own request threads (shouldInterceptRequest), never the main thread. Anything unexpected
+    // answers null, so the browser loads the address itself as before.
+
+    // The page address now loading (main frame), as the request threads see it.
+    @Volatile private var interceptPagePath = ""
+
+    // The site's trackers and ads (session recording, tag manager, analytics, ad tags). None of them draws anything, and
+    // Clarity in particular records every change to the page, the app's own included. Answered with an empty script.
+    private val BLOCKED_HOSTS = listOf(
+        "clarity.ms", "googletagmanager.com", "google-analytics.com", "googlesyndication.com",
+        "doubleclick.net", "googleadservices.com"
+    )
+    private fun hostIs(host: String, base: String): Boolean = host == base || host.endsWith(".$base")
+    private fun blockedRequest(host: String, path: String): Boolean {
+        if (BLOCKED_HOSTS.any { hostIs(host, it) }) return true
+        // reCAPTCHA (about 350 KB of script) only on the home page, which has no form that needs it. Sign-in, sign-up
+        // and every other page keep it.
+        val p = interceptPagePath
+        if ((p == "/" || p == "/index.html" || p.isEmpty()) &&
+            ((hostIs(host, "google.com") && path.startsWith("/recaptcha/")) || (hostIs(host, "gstatic.com") && path.startsWith("/recaptcha/")))) return true
+        return false
+    }
+    private fun emptyResponse(): android.webkit.WebResourceResponse =
+        android.webkit.WebResourceResponse(
+            "application/javascript", "utf-8", 200, "OK",
+            mapOf("Cache-Control" to "no-store", "Access-Control-Allow-Origin" to "*"),
+            java.io.ByteArrayInputStream(ByteArray(0))
+        )
+
+    // The home page's banners (/file_upload/images/…) are 8000 x 2549 pictures, a 22 MB PNG and a 5 MB JPEG, about 78 MB
+    // each once drawn; the app's hero shows them about 1300 px wide and changes slide every 5 s. The app fetches each
+    // banner once, keeps a copy at most 2000 px wide (a quarter, a half or as it is) in its cache, and hands the page that.
+    // Same picture and shape, so nothing on the page moves. Rechecked with the site (If-None-Match) after 12 hours.
+    private val HERO_MAX_W = 2000
+    private val HERO_RECHECK_MS = 12L * 3600 * 1000
+    private val heroLocks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+    private fun isBannerImage(host: String, path: String): Boolean {
+        if (!hostIs(host, "stardom-world.com") || !path.startsWith("/file_upload/images/")) return false
+        val p = path.lowercase()
+        return p.endsWith(".png") || p.endsWith(".jpg") || p.endsWith(".jpeg")
+    }
+    private fun heroKey(url: String): String {
+        val d = java.security.MessageDigest.getInstance("SHA-1").digest(url.toByteArray(Charsets.UTF_8))
+        return d.joinToString("") { "%02x".format(it) }
+    }
+    private fun bannerResponse(url: String, ua: String?): android.webkit.WebResourceResponse? {
+        val dir = java.io.File(cacheDir, "banners").apply { mkdirs() }
+        val key = heroKey(url)
+        val lock = heroLocks.getOrPut(key) { Any() }
+        synchronized(lock) {
+            val out = java.io.File(dir, "$key.img")
+            val meta = java.io.File(dir, "$key.meta")   // line 1: mime type, line 2: the site's ETag
+            val m = if (meta.exists()) meta.readLines() else emptyList()
+            val have = out.exists() && out.length() > 0 && m.isNotEmpty()
+            if (have && System.currentTimeMillis() - out.lastModified() < HERO_RECHECK_MS) return serveFile(out, m[0])
+            val conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 10000; readTimeout = 20000
+                if (!ua.isNullOrEmpty()) setRequestProperty("User-Agent", ua)
+                if (have && m.size > 1 && m[1].isNotEmpty()) setRequestProperty("If-None-Match", m[1])
+            }
+            try {
+                val code = conn.responseCode
+                if (code == 304 && have) { out.setLastModified(System.currentTimeMillis()); return serveFile(out, m[0]) }
+                if (code != 200) return if (have) serveFile(out, m[0]) else null
+                val etag = conn.getHeaderField("ETag") ?: ""
+                val raw = java.io.File(dir, "$key.raw")
+                conn.inputStream.use { inp -> raw.outputStream().use { inp.copyTo(it, 65536) } }
+                val b = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(raw.path, b)
+                if (b.outWidth <= 0) { raw.delete(); return null }
+                var mime = if (b.outMimeType == "image/png") "image/png" else "image/jpeg"
+                if (b.outWidth <= HERO_MAX_W) {
+                    if (!raw.renameTo(out)) { raw.copyTo(out, true); raw.delete() }
+                } else {
+                    var sample = 1
+                    while (b.outWidth / (sample * 2) >= HERO_MAX_W) sample *= 2
+                    if (b.outWidth / sample > HERO_MAX_W * 3 / 2) sample *= 2   // e.g. 3500 px: halve to 1750 rather than keep it
+                    val bmp = BitmapFactory.decodeFile(raw.path, BitmapFactory.Options().apply { inSampleSize = sample })
+                    raw.delete()
+                    if (bmp == null) return null
+                    val tmp = java.io.File(dir, "$key.tmp")
+                    // A picture with see-through parts stays a PNG; any other becomes a JPEG.
+                    val png = bmp.hasAlpha()
+                    mime = if (png) "image/png" else "image/jpeg"
+                    tmp.outputStream().use { bmp.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 88, it) }
+                    bmp.recycle()
+                    if (!tmp.renameTo(out)) { tmp.copyTo(out, true); tmp.delete() }
+                }
+                meta.writeText(mime + "\n" + etag)
+                return serveFile(out, mime)
+            } finally {
+                conn.disconnect()
+            }
+        }
+    }
+    private fun serveFile(f: java.io.File, mime: String): android.webkit.WebResourceResponse =
+        android.webkit.WebResourceResponse(
+            mime, null, 200, "OK",
+            mapOf("Cache-Control" to "max-age=43200"),
+            java.io.FileInputStream(f)
+        )
 
     private fun htmlAttr(v: String): String = v.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -11653,7 +11771,7 @@ class MainActivity : Activity() {
               allRowsData.forEach(function(rowSec) {
                 html += '<div style="margin-bottom:35px;"><h2 tabindex="-1" style="display:flex !important; align-items:center; color:#ffffff !important; font-family:Arial,Helvetica,sans-serif !important; font-size:22px; line-height:1.2; margin:0 0 14px 0; font-weight:700 !important; outline:none !important; user-select:none !important;"><span style="display:block; flex:0 0 auto; width:8px; height:26px; background:#F4C242; margin-right:12px;"></span><span>' + rowSec.title + '</span></h2><div class="tv-grid-row" style="display:flex; flex-direction:row; gap:24px; overflow-x:auto; scroll-behavior:smooth; padding:12px 10px; margin:0 -10px;">';
                 rowSec.items.forEach(function(item) {
-                  var bgStyle = item.bgUrl ? 'background-image:url(' + item.bgUrl + ');' : '';
+                  var bgStyle = item.bgUrl ? 'background-image:url(' + (window.__tvThumb ? window.__tvThumb(item.bgUrl) : item.bgUrl) + ');' : '';
                   html += '<a class="tv-card" tabindex="0" href="' + item.href + '" style="' + cardCss + '"><div style="' + imgCss + ' ' + bgStyle + '"></div><div style="' + titleCss + '">' + item.title + '</div></a>';
                 });
                 if (rowSec.viewAll) {
@@ -11792,7 +11910,7 @@ class MainActivity : Activity() {
             var html = '<h2 tabindex="-1" style="display:flex !important; align-items:center; color:#ffffff !important; font-family:Arial,Helvetica,sans-serif !important; font-size:22px; line-height:1.2; margin:0 0 14px 0; font-weight:700 !important; outline:none !important; user-select:none !important;"><span style="display:block; flex:0 0 auto; width:8px; height:26px; background:#F4C242; margin-right:12px;"></span><span class="notranslate" translate="no">' + escHtml(rowTitle) + '</span></h2>' +
               '<div class="tv-grid-row" style="display:flex; flex-direction:row; gap:24px; overflow-x:auto; scroll-behavior:smooth; padding:12px 10px; margin:0 -10px;">';
             items.forEach(function(item) {
-              var bgStyle = item.bgUrl ? 'background-image:url(' + escHtml(item.bgUrl) + ');' : '';
+              var bgStyle = item.bgUrl ? 'background-image:url(' + escHtml(window.__tvThumb ? window.__tvThumb(item.bgUrl) : item.bgUrl) + ');' : '';
               html += '<a class="tv-card" tabindex="0" href="' + escHtml(item.href) + '" style="' + css.card + '"><div style="' + css.img + ' ' + bgStyle + '"></div><div style="' + css.title + '">' + escHtml(item.title) + '</div></a>';
             });
             if (showAllHref) {
@@ -12239,11 +12357,33 @@ class MainActivity : Activity() {
     private fun pPathEarly(view: WebView): String = try { android.net.Uri.parse(view.url ?: "").path ?: "" } catch (_: Exception) { "" }
 
     private fun injectPageScripts(view: WebView) {
+        // 3.5.0: when the first of this page's scripts ran (the last one notes how long they all took: page_ready inj_ms)
+        view.evaluateJavascript("if(window.__tvInjT0==null)window.__tvInjT0=performance.now();", null)
         if (metrics.enabled) view.evaluateJavascript(errorHookJs, null)
+        // On the home page, the site's own banner and rows (which the app replaces with its own grid) are hidden by CSS.
+        // 3.5.0: first of all, with its own small style, instead of waiting for the app's style sheet at the end of this
+        // list (about 1 MB of script later), so the hidden rows' hundred-odd thumbnails mostly aren't asked for.
+        if (!isPpvFlow(view.url)) view.evaluateJavascript(
+            "(function(){var p=location.pathname;if(p==='/'||p==='/index.html'||p===''){var d=document.documentElement;d.classList.add('tv-home');" +
+                "if(!document.getElementById('tv-home-early')){var s=document.createElement('style');s.id='tv-home-early';" +
+                "s.textContent='html.tv-home .content-list,html.tv-home .box-section,html.tv-home .main-visual,html.tv-home .slider-inner,html.tv-home .box-main-visual,html.tv-home .container.box-main,html.tv-home .news-wrap{display:none !important;}';" +
+                "(document.head||d).appendChild(s);}}})();",
+            null
+        )
         view.evaluateJavascript(assetText("keepawake.js"), null)
         // Rest check for the app's layout timers (2.74.0): window.__tvRest() is true while the page can't be seen (the app
         // is in the background, or a video is full screen over it), and those timers skip their work then.
         view.evaluateJavascript("if(!window.__tvRest){window.__tvRest=function(){return document.hidden||window.__tvFs===true;};}", null)
+        // 3.5.0: the TV-size thumbnail. Cards show about 330 px wide (about 440 screen pixels on a 1080p TV), and the site
+        // also serves each 960 x 540 thumbnail at 640 x 360: half the download and under half the memory once drawn. Used
+        // where the app sets card pictures (StarScope rows, team and title histories, the home rows). Screens wider than
+        // 1920 pixels keep 960 x 540.
+        view.evaluateJavascript(
+            if (resources.displayMetrics.widthPixels <= 1920)
+                "if(!window.__tvThumb){window.__tvThumb=function(u){return typeof u==='string'?u.replace('/thumbnail/960x540/','/thumbnail/640x360/'):u;};}"
+            else "if(!window.__tvThumb){window.__tvThumb=function(u){return u;};}",
+            null
+        )
         // Before every script that asks the site for a page: the shared request gate (assets/sitegate.js, 2.69.0).
         if (!isPpvFlow(view.url)) view.evaluateJavascript(assetText("sitegate.js"), null)
         // 3.1.0: the one shared reader of the StarScope list (before every script that reads it).
@@ -12261,12 +12401,6 @@ class MainActivity : Activity() {
             view.evaluateJavascript("window.__tvInjectedAll = true;", null)
             return
         }
-        // On the home page, the site's own banner and rows (which the app replaces with its own grid) are
-        // hidden by CSS from the very first paint, instead of a moment later by a timer.
-        view.evaluateJavascript(
-            "(function(){var p=location.pathname;if(p==='/'||p==='/index.html'||p===''){document.documentElement.classList.add('tv-home');}})();",
-            null
-        )
         view.evaluateJavascript(viewportJs(), null)
         view.evaluateJavascript(hideTranslateJs, null)
         view.evaluateJavascript(translateJs, null)
@@ -12337,7 +12471,7 @@ class MainActivity : Activity() {
         view.evaluateJavascript(fireTvLiteJs, null)   // 3.1.0: the gold focus without its glow (every TV since 3.1.1)
         if (!cursorMode) view.evaluateJavascript(focusJs, null)
         // Every script above is in this page now (2.73.0): onPageFinished then skips the second round.
-        view.evaluateJavascript("window.__tvInjectedAll = true;", null)
+        view.evaluateJavascript("window.__tvInjectedAll = true;if(window.__tvInjMs==null&&window.__tvInjT0!=null)window.__tvInjMs=performance.now()-window.__tvInjT0;", null)
     }
 
     // ------------------------------------------------------- player controls auto-hide
