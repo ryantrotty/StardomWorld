@@ -341,6 +341,9 @@
     } catch (e) { return null; }
   };
 
+  // 3.6.6: how many cards the list has, from the app's header, without listing them (null: count them as before)
+  window.__tvScopeSize = function(m) { return m === LAZY && HEADC && HEADC.n != null ? Number(HEADC.n) : null; };
+
   // Your build saves each updated list: the full list (scopeListSave), then this compact copy for the pages.
   window.__tvScopeSaveCompact = function(c) {
     try { return !!(H && H.scopeListSaveC && H.scopeListSaveC(compact(c))); } catch (e) { return false; }

@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.6
+
+- **More pages read only their own StarScope cards:** each reign's title matches on a championship page, the Title Matches and Tag League tabs of a tag team page, the era page's wrestler-against-wrestler lists, and the wrestler page's debug line (it counted every card just to write "list on this TV: N videos"; the count now comes from the app). 3.6.5 had left these going through the whole list (0.8–1.4 s).
+- **The menu loads lighter, mostly just after the app starts** (1.1–1.4 s then, against 0.15 s later): to see which titles have a lineage page it read about 20 whole lineage files through the bridge, and now asks the app yes or no (`lineageHas`). The faction and past-wrestler lists, which the app rebuilt from its files on every request (the menu asks three times as it loads, and other pages too), are kept until the roster file changes. Nothing on screen changes.
+
 ## 3.6.5
 
 - **Fix: the home page redrew about a hundred cards nobody sees.** `sitecards.js` turned every site video card into a StarScope card, including the site's own home rows, which the app hides and replaces with its own (0.56 s per home page, 1.3–2.5 s just after start). Those are now left as they are. The cards it does draw are fetched from the app in one call, instead of one call per card.

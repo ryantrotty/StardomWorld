@@ -249,7 +249,7 @@
     var from = scIso(r.ms - DAY), to = scIso((r.cur ? NOW : r.endMs) + DAY);
     var dates = eventsOf(r).map(function(e) { return e.d; }).filter(Boolean);
     var all = dates.length > 0 && dates.every(function(x) { return S.covered(x); });
-    var items = S.find(function(v) { return S.isTitle(v, P) && String(v.d) >= from && String(v.d) <= to; }).map(function(x) {
+    var items = S.find(function(v) { return S.isTitle(v, P) && String(v.d) >= from && String(v.d) <= to; }, false, { tv: [P] }).map(function(x) {   // 3.6.6: only this title's cards
       var it = S.item(x); it.r = x.v.d; it.sc = 1; return it;
     });
     return { all: all, items: items, thru: S.thru() };

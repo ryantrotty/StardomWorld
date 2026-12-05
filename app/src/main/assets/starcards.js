@@ -231,7 +231,9 @@
   }
   function pairList(kind, a, b, from, to) {
     var out = [];
-    Object.keys(map || {}).forEach(function(id) {
+    // 3.6.6: wrestler a against wrestler b: only the cards with both (the app's candidates), not the whole list
+    var ids = kind === 'v' && window.__tvScopeIdsWith ? window.__tvScopeIdsWith({ groups: [[norm(a)], [norm(b)]] }, map) : null;
+    (ids || Object.keys(map || {})).forEach(function(id) {
       var v = map[id];
       if (!v || (v.x && v.x.k === 'segment') || (from && String(v.d || '') < from) || (to && String(v.d || '') > to)) return;
       if (kind === 'v' ? versus(v, a, b) : facVersus(v, a, b)) out.push({ id: id, v: v });
@@ -1299,7 +1301,7 @@
     X.any = function(test) { var o = []; Object.keys(map || {}).forEach(function(id) { var v = map[id]; if (v && v.x && v.x.k !== 'segment' && test(v)) o.push({ id: id, v: v }); }); return o; };
     X.oneEach = oneEach;
     X.ready = function() { return !!map; };
-    X.saveInfo = function() { return 'list on this TV: ' + Object.keys(map || {}).length + ' videos \u00b7 last save ' + (SAVE_INFO || 'none recorded'); };
+    X.saveInfo = function() { var n = window.__tvScopeSize ? window.__tvScopeSize(map) : null; return 'list on this TV: ' + (n != null ? n : Object.keys(map || {}).length) + ' videos \u00b7 last save ' + (SAVE_INFO || 'none recorded'); };
     X.vs = function(a, b, from) { return map ? pairList('v', a, b, from || '') : []; };
     X.fvs = function(a, b, from) { return map ? pairList('f', a, b, from || '') : []; };
     X.faction = facMembers;

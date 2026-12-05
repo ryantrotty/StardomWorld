@@ -3838,7 +3838,26 @@ class MainActivity : Activity() {
     //             name already in that faction replaces it.
     // Current Wrestlers is everyone in the current factions (including Unaffiliated), so moving a wrestler is a
     // remove in one faction and an add in another.
+    // 3.6.6: the merged lists are kept until the roster file changes. Pages ask for them many times (the menu alone
+    // three times as it loads), and each answer used to read, merge and write out the whole list again: slow just after
+    // the app starts, when its code isn't compiled yet.
+    private fun rosterKey(): Long {
+        val f = java.io.File(filesDir, "roster.json")
+        return if (f.exists()) f.lastModified() * 31 + f.length() else -1L
+    }
+    @Volatile private var rosterFacCache: Pair<Long, String>? = null
+    @Volatile private var rosterPastCache: Pair<Long, String>? = null
     private fun rosterFactions(): String {
+        val k = rosterKey()
+        rosterFacCache?.let { if (it.first == k) return it.second }
+        return rosterFactionsBuild().also { rosterFacCache = Pair(k, it) }
+    }
+    private fun rosterPast(): String {
+        val k = rosterKey()
+        rosterPastCache?.let { if (it.first == k) return it.second }
+        return rosterPastBuild().also { rosterPastCache = Pair(k, it) }
+    }
+    private fun rosterFactionsBuild(): String {
         val bundled = assetText("factions.json")
         return try {
             val base = org.json.JSONObject(bundled)
@@ -3892,7 +3911,7 @@ class MainActivity : Activity() {
 
     // Past wrestlers: assets/past_wrestlers.json with the roster file's "past" applied: "remove" (names) first, then
     // "add" ({name, search, ja}; same name = replaced). Kept in alphabetical order.
-    private fun rosterPast(): String {
+    private fun rosterPastBuild(): String {
         val bundled = assetText("past_wrestlers.json")
         return try {
             val base = org.json.JSONObject(bundled)
@@ -4492,6 +4511,17 @@ class MainActivity : Activity() {
         } catch (_: Exception) { "" }
 
         // Championship lineages (assets/lineage/<id>.json) and the belt picture, which only builds with the private branding folder have.
+        // 3.6.6: whether a title has a lineage page, the same answer as a non-empty lineageJson without reading, checking
+        // and handing over the whole file (the menu asks for each of about 20 titles as it loads).
+        @android.webkit.JavascriptInterface
+        fun lineageHas(id: String): Boolean = try {
+            val clean = id.filter { it.isLetterOrDigit() || it == '_' }
+            clean.isNotEmpty() && (this@MainActivity.assetExists("lineage/" + clean + ".json") || run {
+                val t = this@MainActivity.dailyData()?.optJSONObject("lineage")?.optJSONObject("titles")?.optJSONObject(clean)
+                t != null && (t.optJSONArray("reigns")?.length() ?: 0) > 0 && t.optString("title").isNotEmpty()
+            })
+        } catch (_: Throwable) { false }
+
         @android.webkit.JavascriptInterface
         fun lineageJson(id: String): String {
             val clean = id.filter { it.isLetterOrDigit() || it == '_' }
@@ -7005,7 +7035,7 @@ class MainActivity : Activity() {
           // Titles with a lineage file (assets/lineage/<id>.json) open their lineage page.
           var LN_HAS = {};
           function hasLineage(id) {
-            if (!(id in LN_HAS)) { try { LN_HAS[id] = !!AndroidHost.lineageJson(id); } catch (e) { LN_HAS[id] = false; } }
+            if (!(id in LN_HAS)) { try { LN_HAS[id] = AndroidHost.lineageHas ? !!AndroidHost.lineageHas(id) : !!AndroidHost.lineageJson(id); } catch (e) { LN_HAS[id] = false; } }
             return LN_HAS[id];
           }
           // 2.128.0: in your build a title with no lineage page lists its matches from the index by its title tag.
