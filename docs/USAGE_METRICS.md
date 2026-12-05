@@ -81,6 +81,11 @@ Each event carries:
   3.6.2: `scope_wait_ms` (how long the page waited for the app's card index: another thread building or saving the
   list) and `scope_build_ms` (how long the page's own call spent building it; 0 when it was ready).
   `inj_ms`: milliseconds from the first to the last script the app put into the page.
+  3.6.3: `nohead` also when the app was still building the index after 0.7 s (the first page after start; the page
+  then reads the whole list itself, `scope_read` `compact`).
+  `inj_top` (3.6.3): the three slowest of those scripts, `name:ms` separated by commas (for example
+  `favorites:5200,starcards:310,teams:90`); names are the asset file without `.js`, or the app's script without `Js`.
+  Sent only while usage numbers are on, which is also when the app marks the laps.
 
 ## Error tracking
 

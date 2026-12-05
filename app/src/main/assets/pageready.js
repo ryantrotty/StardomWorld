@@ -83,6 +83,14 @@
     if (drawnAt) o.drawn_ms = drawnAt;
     if (P && P.how !== 'none') { o.scope_ms = P.ms; o.scope_kb = Math.round(P.kb); o.scope_read = P.how; if (P.cards) o.scope_cards = P.cards; if (P.why) o.scope_why = P.why; if (P.wait != null) o.scope_wait_ms = P.wait; if (P.build != null) o.scope_build_ms = P.build; }
     if (window.__tvInjMs != null) o.inj_ms = Math.round(window.__tvInjMs);   // 3.5.0: first to last script the app put in
+    // 3.6.3: the three slowest of those scripts, "name:ms" (laps the app marks after each script when usage numbers are on)
+    try {
+      var L = window.__tvLaps;
+      if (L && L.length) {
+        var top = L.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
+        o.inj_top = top.map(function (x) { return x[0] + ':' + Math.round(x[1]); }).join(',');
+      }
+    } catch (e) {}
     try { var m = performance.memory; if (m && m.usedJSHeapSize) o.heap_mb = Math.round(m.usedJSHeapSize / 1048576); } catch (e) {}
     try { H.pagePerf(seq, JSON.stringify(o)); } catch (e) {}
   }

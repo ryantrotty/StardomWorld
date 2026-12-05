@@ -265,6 +265,9 @@ class Metrics(context: Context) {
         // 3.5.0: which code first needed the whole StarScope list ("homeList<draw", "nohead"); function names only
         val why = o.optString("scope_why", "")
         if (why.isNotEmpty() && why.length <= 80 && why.all { it.isLetterOrDigit() || it == '_' || it == '.' || it == '<' || it == '@' }) props.put("scope_why", why)
+        // 3.6.3: the slowest injected scripts, "name:ms,name:ms,name:ms"
+        val top = o.optString("inj_top", "")
+        if (top.isNotEmpty() && top.length <= 120 && top.all { it.isLetterOrDigit() || it == '_' || it == '.' || it == ':' || it == ',' }) props.put("inj_top", top)
         props.put("app_drawn", appDrawn)
         enqueue("page_ready", props, System.currentTimeMillis())
     }

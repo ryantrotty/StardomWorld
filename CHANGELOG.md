@@ -2,6 +2,12 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.3
+
+- **Fix: the first page after the app starts waited 3.5–5 s for its StarScope cards.** The page waited for the app to finish building its card index (a walk through the whole 4.6 MB list, slow just after start). Now the page waits at most 0.7 s, then reads the list itself, and that read no longer waits for the build.
+- **The card index builds fast at start:** each build now keeps where every card sits in the list (`scope_list_c.idx`, next to the list). The next start cuts the cards out from those positions instead of reading through the whole list. It checks the positions first and falls back to the full read if they don't match.
+- **Usage stats:** `page_ready` adds `inj_top`, the three slowest scripts the app put into the page as `name:ms` (to find what makes My Favorites take 6.5 s) (docs/USAGE_METRICS.md).
+
 ## 3.6.2
 
 - **Fix: Top Rated got slower in 3.6.1.** It looked up about 2,800 StarScope cards one at a time (3–5 s, sometimes past the 4.8 s limit). The cards of every date it will look up are now fetched in one go, 500 per call (`window.__tvScopeWarm`, the app's `scopeCards`).

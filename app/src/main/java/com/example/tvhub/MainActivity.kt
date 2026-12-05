@@ -2982,11 +2982,19 @@ class MainActivity : Activity() {
         scopeIdx = null; scopeIdxHead = ""
         val tb = SystemClock.uptimeMillis()
         val s = c.readText()
+        // 3.6.3: where each card sits in this file, kept from the last build (scope_list_c.idx), so building the index
+        // at app start is a few thousand cuts instead of a walk through 4.6 million characters (4–5 s at start, when the
+        // app's code isn't compiled yet).
+        if (scopeIndexFromOffsets(s, stamp)) {
+            scopeIdxBuildMs = SystemClock.uptimeMillis() - tb; scopeIdxBuilds++
+            return true
+        }
         val mi = s.indexOf("\"map\":{")
         if (mi < 0) return false
         var head = s.substring(0, mi).trimEnd()
         if (head.endsWith(",")) head = head.substring(0, head.length - 1)
         val idx = HashMap<String, String>(8192)
+        val offs = StringBuilder(160000)
         var i = mi + 7
         val n = s.length
         fun skipWs() { while (i < n && s[i].isWhitespace()) i++ }
@@ -3017,13 +3025,61 @@ class MainActivity : Activity() {
             }
             if (depth != 0) return false
             idx[key] = s.substring(st, i)
+            offs.append(key).append('\t').append(st).append('\t').append(i).append('\n')
         }
         scopeIdx = idx; scopeIdxHead = "$head}"; scopeIdxStamp = stamp
+        writeScopeOffsets(stamp, head.length, offs)
         scopeIdxBuildMs = SystemClock.uptimeMillis() - tb; scopeIdxBuilds++
         return true
     }
+    // 3.6.3: the offsets file. Line 1: "v1 <stamp> <header length>"; then "<id>\t<start>\t<end>" per card, positions in
+    // the compact file's text. Only used when its stamp is the compact file's own (written with each slow build).
+    private val SCOPE_OFFSETS = "scope_list_c.idx"
+    private fun writeScopeOffsets(stamp: Long, headLen: Int, offs: StringBuilder) {
+        try {
+            val tmp = java.io.File(filesDir, "$SCOPE_OFFSETS.tmp"); val f = java.io.File(filesDir, SCOPE_OFFSETS)
+            tmp.writeText("v1 $stamp $headLen\n$offs")
+            if (!tmp.renameTo(f)) { f.writeText("v1 $stamp $headLen\n$offs"); tmp.delete() }
+        } catch (_: Throwable) {}
+    }
+    // Call with scopeListLock held. True when the index was built from the offsets file.
+    private fun scopeIndexFromOffsets(s: String, stamp: Long): Boolean {
+        return try {
+            val f = java.io.File(filesDir, SCOPE_OFFSETS)
+            if (!f.exists()) return false
+            val t = f.readText()
+            val nl = t.indexOf('\n')
+            if (nl < 0) return false
+            val h = t.substring(0, nl).split(' ')
+            if (h.size != 3 || h[0] != "v1" || h[1].toLongOrNull() != stamp) return false
+            val headLen = h[2].toIntOrNull() ?: return false
+            if (headLen <= 0 || headLen > s.length) return false
+            val idx = HashMap<String, String>(8192)
+            var p = nl + 1
+            val n = t.length
+            while (p < n) {
+                val e = t.indexOf('\n', p).let { if (it < 0) n else it }
+                val a = t.indexOf('\t', p); val b = if (a in p until e) t.indexOf('\t', a + 1) else -1
+                if (a < 0 || b < 0 || b >= e) return false
+                val st = t.substring(a + 1, b).toInt(); val en = t.substring(b + 1, e).toInt()
+                if (st < headLen || en > s.length || st >= en || s[st] != '{' || s[en - 1] != '}') return false
+                idx[t.substring(p, a)] = s.substring(st, en)
+                p = e + 1
+            }
+            if (idx.isEmpty()) return false
+            scopeIdx = idx; scopeIdxHead = s.substring(0, headLen) + "}"; scopeIdxStamp = stamp
+            true
+        } catch (_: Throwable) { false }
+    }
+    // 3.6.3: how many index builds are under way (scopeHead waits a little for one, then lets the page read the list
+    // itself instead of holding it until the build is done).
+    private val scopeIdxWarming = java.util.concurrent.atomic.AtomicInteger(0)
     private fun scopeIndexWarm() {
-        Thread { try { synchronized(scopeListLock) { scopeIndexReady() } } catch (_: Throwable) {} }.start()
+        scopeIdxWarming.incrementAndGet()
+        Thread {
+            try { synchronized(scopeListLock) { scopeIndexReady() } } catch (_: Throwable) {}
+            finally { scopeIdxWarming.decrementAndGet() }
+        }.start()
     }
 
     private val scopeSplitLock = Any()
@@ -4471,12 +4527,12 @@ class MainActivity : Activity() {
         // 3.1.0: the compact copy of the list (assets/scopestore.js): about 45% smaller, so each page reads, receives and
         // unpacks far less (the Fire TV's page process was being ended for low memory). Empty when there is none yet, or
         // when it is older than the full list; the page then reads the full list and writes a new compact copy.
+        // 3.6.3: read without the lock: the compact file is only ever replaced whole (written to a temporary file, then
+        // renamed), so a page reading it while the index is built gets a complete copy.
         @android.webkit.JavascriptInterface
         fun scopeListLoadC(): String = try {
-            synchronized(scopeListLock) {
-                val c = java.io.File(filesDir, SCOPE_COMPACT); val f = java.io.File(filesDir, "scope_list.json")
-                if (c.exists() && (!f.exists() || c.lastModified() >= f.lastModified())) c.readText() else ""
-            }
+            val c = java.io.File(filesDir, SCOPE_COMPACT); val f = java.io.File(filesDir, "scope_list.json")
+            if (c.exists() && (!f.exists() || c.lastModified() >= f.lastModified())) c.readText() else ""
         } catch (_: Exception) { "" }
 
         @android.webkit.JavascriptInterface
@@ -4492,9 +4548,13 @@ class MainActivity : Activity() {
         // 3.6.2: the header also says how long this call waited for the lock (_w: another thread building or saving the
         // list) and building the index itself (_b, 0 when it was already built), and names one card (_id) for a page
         // that only needs to look at any one.
+        // 3.6.3: while the app is building the index (at start, or after a new list), wait for it at most 0.7 s; then
+        // answer "" so the page reads the compact list itself (scopeListLoadC, which no longer waits for the lock)
+        // instead of sitting out the whole build (4–5 s at start in 3.6.2).
         fun scopeHead(): String = try {
             val t0 = SystemClock.uptimeMillis()
-            synchronized(scopeListLock) {
+            while (this@MainActivity.scopeIdxWarming.get() > 0 && SystemClock.uptimeMillis() - t0 < 700) Thread.sleep(20)
+            if (this@MainActivity.scopeIdxWarming.get() > 0) "" else synchronized(scopeListLock) {
                 val waited = SystemClock.uptimeMillis() - t0
                 val before = this@MainActivity.scopeIdxBuilds
                 if (!this@MainActivity.scopeIndexReady()) "" else {
@@ -12383,7 +12443,19 @@ class MainActivity : Activity() {
 
     private fun injectPageScripts(view: WebView) {
         // 3.5.0: when the first of this page's scripts ran (the last one notes how long they all took: page_ready inj_ms)
-        view.evaluateJavascript("if(window.__tvInjT0==null)window.__tvInjT0=performance.now();", null)
+        // 3.6.3: with usage numbers on, each script below is followed by a lap mark, so page_ready can name the slowest
+        // ones (inj_top). Each mark is the time since the one before it: how long that script took to run.
+        val laps = metrics.enabled
+        view.evaluateJavascript(
+            "if(window.__tvInjT0==null){window.__tvInjT0=performance.now();" +
+                (if (laps) "window.__tvLaps=[];window.__tvLapT=window.__tvInjT0;window.__tvLap=function(n){if(window.__tvInjMs!=null)return;var t=performance.now();window.__tvLaps.push([n,t-window.__tvLapT]);window.__tvLapT=t;};" else "") +
+                "}",
+            null
+        )
+        fun ev(label: String, js: String) {
+            view.evaluateJavascript(js, null)
+            if (laps) view.evaluateJavascript("window.__tvLap&&window.__tvLap('" + label + "')", null)
+        }
         if (metrics.enabled) view.evaluateJavascript(errorHookJs, null)
         // On the home page, the site's own banner and rows (which the app replaces with its own grid) are hidden by CSS.
         // 3.5.0: first of all, with its own small style, instead of waiting for the app's style sheet at the end of this
@@ -12395,7 +12467,7 @@ class MainActivity : Activity() {
                 "(document.head||d).appendChild(s);}}})();",
             null
         )
-        view.evaluateJavascript(assetText("keepawake.js"), null)
+        ev("keepawake", assetText("keepawake.js"))
         // Rest check for the app's layout timers (2.74.0): window.__tvRest() is true while the page can't be seen (the app
         // is in the background, or a video is full screen over it), and those timers skip their work then.
         view.evaluateJavascript("if(!window.__tvRest){window.__tvRest=function(){return document.hidden||window.__tvFs===true;};}", null)
@@ -12410,19 +12482,19 @@ class MainActivity : Activity() {
             null
         )
         // Before every script that asks the site for a page: the shared request gate (assets/sitegate.js, 2.69.0).
-        if (!isPpvFlow(view.url)) view.evaluateJavascript(assetText("sitegate.js"), null)
+        if (!isPpvFlow(view.url)) ev("sitegate", assetText("sitegate.js"))
         // 3.1.0: the one shared reader of the StarScope list (before every script that reads it).
-        if (!isPpvFlow(view.url)) view.evaluateJavascript(assetText("scopestore.js"), null)
+        if (!isPpvFlow(view.url)) ev("scopestore", assetText("scopestore.js"))
         // The page-ready report for the transition screen (2.70.0). The page keeps the number of the visit it belongs to.
         if (!isPpvFlow(view.url)) {
             view.evaluateJavascript("if(window.__tvNavSeq==null)window.__tvNavSeq=" + navSeq + ";", null)
-            view.evaluateJavascript(assetText("pageready.js"), null)
-            view.evaluateJavascript(assetText("shelllearn.js"), null)
-            view.evaluateJavascript(assetText("recentsheet.js"), null)
+            ev("pageready", assetText("pageready.js"))
+            ev("shelllearn", assetText("shelllearn.js"))
+            ev("recentsheet", assetText("recentsheet.js"))
         }
         if (isPpvFlow(view.url)) {
-            view.evaluateJavascript(assetText("baricons.js"), null)
-            view.evaluateJavascript(assetText("ppv_host.js"), null)
+            ev("baricons", assetText("baricons.js"))
+            ev("ppv_host", assetText("ppv_host.js"))
             view.evaluateJavascript("window.__tvInjectedAll = true;", null)
             return
         }
@@ -12433,87 +12505,86 @@ class MainActivity : Activity() {
         fun q(name: String) = Regex("(^|&)$name=").containsMatchIn(pQuery)
         val onSearch = pPath.startsWith("/contents/search")
         val onCategory = pPath.startsWith("/contents/category/")
-        view.evaluateJavascript(viewportJs(), null)
-        view.evaluateJavascript(hideTranslateJs, null)
-        view.evaluateJavascript(translateJs, null)
-        view.evaluateJavascript(headerJs, null)
-        view.evaluateJavascript(authJs, null)
-        view.evaluateJavascript(loginPageJs(), null)
-        view.evaluateJavascript(cookieBannerJs(), null)
+        ev("viewport", viewportJs())
+        ev("hideTranslate", hideTranslateJs)
+        ev("translate", translateJs)
+        ev("header", headerJs)
+        ev("auth", authJs)
+        ev("loginPage", loginPageJs())
+        ev("cookieBanner", cookieBannerJs())
         // 3.6.0: these page-only scripts go only into the addresses they check for themselves first thing (each returned at
         // once anywhere else, before doing or sharing anything), so the rest of the pages skip reading them.
-        if (onSearch && q("tvfaction")) view.evaluateJavascript(factionJs, null)
+        if (onSearch && q("tvfaction")) ev("faction", factionJs)
         // toprated.js: the match icons (menu) and the shared rows (Eras page) go everywhere; its page only to /mypage?tvtop=
-        view.evaluateJavascript(
+        ev("toprated",
             if (pPath == "/mypage" && q("tvtop")) assetText("toprated.js")
-            else assetHead("toprated.js", "  if (!Q || !Q.get('tvtop')) return;"),
-            null
+            else assetHead("toprated.js", "  if (!Q || !Q.get('tvtop')) return;")
         )
-        view.evaluateJavascript(yearUrlJs, null)   // before the Years menu and the Eras page, which link years with it
+        ev("yearUrl", yearUrlJs)   // before the Years menu and the Eras page, which link years with it
         if (onSearch && q("tvera")) {
-            view.evaluateJavascript(assetText("eranew.js"), null)   // 2.109.0: the StarScope version of an era (read by eraJs only)
-            view.evaluateJavascript(eraJs, null)
+            ev("eranew", assetText("eranew.js"))   // 2.109.0: the StarScope version of an era (read by eraJs only)
+            ev("era", eraJs)
         }
-        if (pPath == "/mypage" && q("tvrecent")) view.evaluateJavascript(recentPageJs, null)
-        if (onSearch || onCategory) view.evaluateJavascript(filterBarJs, null)   // searches, the year and title categories
-        if (onCategory || (onSearch && q("tvev"))) view.evaluateJavascript(eventBarJs, null)
-        view.evaluateJavascript(infiniteScrollJs, null)
-        view.evaluateJavascript(assetText("setorder.js"), null)
-        view.evaluateJavascript(redirectToFirstMatchJs, null)
-        view.evaluateJavascript(reverseFirstCarouselJs, null)
-        view.evaluateJavascript(pageFullyLoadedJs, null)
+        if (pPath == "/mypage" && q("tvrecent")) ev("recentPage", recentPageJs)
+        if (onSearch || onCategory) ev("filterBar", filterBarJs)   // searches, the year and title categories
+        if (onCategory || (onSearch && q("tvev"))) ev("eventBar", eventBarJs)
+        ev("infiniteScroll", infiniteScrollJs)
+        ev("setorder", assetText("setorder.js"))
+        ev("redirectToFirstMatch", redirectToFirstMatchJs)
+        ev("reverseFirstCarousel", reverseFirstCarouselJs)
+        ev("pageFullyLoaded", pageFullyLoadedJs)
         // First, so its key handler runs before every other one on the page.
-        if (scopeLogOn()) view.evaluateJavascript(assetText("indexpanel.js"), null)   // StarScope logging: your build (2.76.0)
-        if (BuildConfig.SHOW_POSTERS) view.evaluateJavascript(assetText("starback.js"), null)
+        if (scopeLogOn()) ev("indexpanel", assetText("indexpanel.js"))   // StarScope logging: your build (2.76.0)
+        if (BuildConfig.SHOW_POSTERS) ev("starback", assetText("starback.js"))
         // StarScope cards, Shows and player: every build (2.76.0). They stay out of sight unless scopeOn() says yes.
-        view.evaluateJavascript(assetText("bgstatus.js"), null)   // 2.124.0: the background activity pill (before starcards.js)
-        view.evaluateJavascript(assetText("shownames.js"), null)   // English show names (2.78.2), used by the next two
-        view.evaluateJavascript(assetText("starcards.js"), null)
-        view.evaluateJavascript(assetText("sitecards.js"), null)   // 2.126.0: one match card everywhere (your build)
-        if (pPathEarly(view) == "/" || pPathEarly(view).isEmpty()) view.evaluateJavascript(assetText("homestats.js"), null)   // 3.2.5: StarScope in numbers at the bottom of home
+        ev("bgstatus", assetText("bgstatus.js"))   // 2.124.0: the background activity pill (before starcards.js)
+        ev("shownames", assetText("shownames.js"))   // English show names (2.78.2), used by the next two
+        ev("starcards", assetText("starcards.js"))
+        ev("sitecards", assetText("sitecards.js"))   // 2.126.0: one match card everywhere (your build)
+        if (pPathEarly(view) == "/" || pPathEarly(view).isEmpty()) ev("homestats", assetText("homestats.js"))   // 3.2.5: StarScope in numbers at the bottom of home
         // Before the title bar (playerPageJs), so a StarScope video gets its StarScope title straight away.
-        view.evaluateJavascript(assetText("scopeplayer.js"), null)
-        view.evaluateJavascript(stage1TestGridJs, null)
-        view.evaluateJavascript(cardFavoriteToggleJs, null)
-        view.evaluateJavascript(assetText("favorites.js"), null)
+        ev("scopeplayer", assetText("scopeplayer.js"))
+        ev("stage1TestGrid", stage1TestGridJs)
+        ev("cardFavoriteToggle", cardFavoriteToggleJs)
+        ev("favorites", assetText("favorites.js"))
         // 3.1.0: page-only scripts go only into their own pages (each one used to stop at once everywhere else, but the
         // TV still had to read it on every page).
-        if (pPath == "/mypage" && Regex("(^|&)tvch=").containsMatchIn(pQuery)) view.evaluateJavascript(assetText("lineage.js"), null)
+        if (pPath == "/mypage" && Regex("(^|&)tvch=").containsMatchIn(pQuery)) ev("lineage", assetText("lineage.js"))
         // 3.6.0: teams.js and community.js share a few things with every page (the menu's Tag Teams and Community shelves,
         // My Favorites' team cards); the rest is their own pages. Other pages get just the shared part (assetHead).
-        view.evaluateJavascript(
+        ev("teams",
             if (pPath == "/mypage" && (q("tvteams") || q("tvteam") || q("tvwr"))) assetText("teams.js")
-            else assetHead("teams.js", "  if (!Q || (!Q.get('tvteams') && !Q.get('tvteam') && !Q.get('tvwr'))) return;"),
-            null
+            else assetHead("teams.js", "  if (!Q || (!Q.get('tvteams') && !Q.get('tvteam') && !Q.get('tvwr'))) return;")
         )
-        if (pPath == "/contents/search" || (pPath == "/mypage" && Regex("(^|&)tvwr=").containsMatchIn(pQuery))) view.evaluateJavascript(assetText("wrestler.js"), null)
+        if (pPath == "/contents/search" || (pPath == "/mypage" && Regex("(^|&)tvwr=").containsMatchIn(pQuery))) ev("wrestler", assetText("wrestler.js"))
         else view.evaluateJavascript("window.__tvWrReady = true;", null)
-        view.evaluateJavascript(assetText("wrspot.js"), null)
-        view.evaluateJavascript(if (onSearch && q("tvcomm")) assetText("community.js") else assetHead("community.js", "  if (!MODE) return;"), null)
-        view.evaluateJavascript(listNavJs, null)
-        view.evaluateJavascript(homeAnchorJs, null)
-        view.evaluateJavascript(sideMenuJs, null)
-        view.evaluateJavascript(playerPageJs, null)
-        view.evaluateJavascript(relatedRowJs, null)
-        if (BuildConfig.VIDEO_INDEX_DRYRUN) view.evaluateJavascript(assetText("videoindex.js"), null)
-        if (BuildConfig.VIDEO_INDEX_DRYRUN) view.evaluateJavascript(assetText("favsync.js"), null)
-        if (scopeLogOn()) view.evaluateJavascript(assetText("scopelink.js"), null)
+        ev("wrspot", assetText("wrspot.js"))
+        ev("community", if (onSearch && q("tvcomm")) assetText("community.js") else assetHead("community.js", "  if (!MODE) return;"))
+        ev("listNav", listNavJs)
+        ev("homeAnchor", homeAnchorJs)
+        ev("sideMenu", sideMenuJs)
+        ev("playerPage", playerPageJs)
+        ev("relatedRow", relatedRowJs)
+        if (BuildConfig.VIDEO_INDEX_DRYRUN) ev("videoindex", assetText("videoindex.js"))
+        if (BuildConfig.VIDEO_INDEX_DRYRUN) ev("favsync", assetText("favsync.js"))
+        if (scopeLogOn()) ev("scopelink", assetText("scopelink.js"))
         // StarScope card check (2.83.0, assets/cardcheck.js): its own page, /mypage?tvscope=check&set=<id>. After
         // videoindex.js, whose reader it uses on the match pages it fetches.
-        if (scopeLogOn()) view.evaluateJavascript(assetText("cardcheck.js"), null)
+        if (scopeLogOn()) ev("cardcheck", assetText("cardcheck.js"))
         // Ask StarScope (3.2.0, assets/askscope.js): its own page, /mypage?tvask=1 (&q= once a question has been asked).
-        if (askOn() && pPath == "/mypage" && Regex("(^|&)tvask=").containsMatchIn(pQuery)) view.evaluateJavascript(assetText("askscope.js"), null)
-        view.evaluateJavascript(assetText("baricons.js"), null)
-        view.evaluateJavascript(playerBarJs, null)
-        view.evaluateJavascript(hideBodySearchJs, null)
-        if (Regex("^/set/[0-9]+/contents/[0-9]+").containsMatchIn(pPath)) view.evaluateJavascript(assetText("setcard.js"), null)
-        view.evaluateJavascript(autoFullScreenJs, null)
-        view.evaluateJavascript(playerNavJs, null)
-        view.evaluateJavascript(autoNextJs, null)
-        view.evaluateJavascript(playerControlsJs, null)
+        if (askOn() && pPath == "/mypage" && Regex("(^|&)tvask=").containsMatchIn(pQuery)) ev("askscope", assetText("askscope.js"))
+        ev("baricons", assetText("baricons.js"))
+        ev("playerBar", playerBarJs)
+        ev("hideBodySearch", hideBodySearchJs)
+        if (Regex("^/set/[0-9]+/contents/[0-9]+").containsMatchIn(pPath)) ev("setcard", assetText("setcard.js"))
+        ev("autoFullScreen", autoFullScreenJs)
+        ev("playerNav", playerNavJs)
+        ev("autoNext", autoNextJs)
+        ev("playerControls", playerControlsJs)
         injectCustomTvStyles(view)
-        view.evaluateJavascript(fireTvLiteJs, null)   // 3.1.0: the gold focus without its glow (every TV since 3.1.1)
-        if (!cursorMode) view.evaluateJavascript(focusJs, null)
+        if (laps) view.evaluateJavascript("window.__tvLap&&window.__tvLap('styles')", null)
+        ev("fireTvLite", fireTvLiteJs)   // 3.1.0: the gold focus without its glow (every TV since 3.1.1)
+        if (!cursorMode) ev("focus", focusJs)
         // Every script above is in this page now (2.73.0): onPageFinished then skips the second round.
         view.evaluateJavascript("window.__tvInjectedAll = true;if(window.__tvInjMs==null&&window.__tvInjT0!=null)window.__tvInjMs=performance.now()-window.__tvInjT0;", null)
     }
