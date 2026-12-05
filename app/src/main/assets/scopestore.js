@@ -341,12 +341,15 @@
       if (h.units && h.units.length) {
         if (!H.scopeFaCarriers || (XD.fa != null && !(Array.isArray(XD.fa) && !XD.fa.length))) return null;
         for (var u = 0; u < h.units.length; u++) {
-          var K = window.__tvScopeCarrierKeys(h.units[u].fa, m);
-          if (!K) return null;
-          var want2 = {};
-          Object.keys(K).forEach(function(k) { want2[k] = 1; });
+          // 3.6.9: the faction as the cards name it (its id and its full name)
+          var tags = h.units[u].tags || [h.units[u].fa], want2 = {};
+          for (var ti = 0; ti < tags.length; ti++) {
+            var K = window.__tvScopeCarrierKeys(tags[ti], m);
+            if (!K) return null;
+            Object.keys(K).forEach(function(k) { want2[k] = 1; });
+          }
           (h.units[u].keys || []).forEach(function(k) { if (k) want2[k] = 1; });
-          groups.push(nsFor(want2)); gf.push(String(h.units[u].fa || ''));
+          groups.push(nsFor(want2)); gf.push(tags.map(String));
         }
       }
       if (!groups.length && !(h.tv && h.tv.length)) return null;

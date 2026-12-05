@@ -2,6 +2,12 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.9
+
+- **Fix: faction matches were badly undercounted** (era rivalries, faction pages, opponent factions). The sheet lists each wrestler's faction by its name ("Donna Del Mondo (DDM)"), and the faction rule compared it with the faction's id ("donna-del-mondo"), so a side with factions listed never counted. Both now count. Expected era rivalry counts, from today's published list: Queen's Quest v Oedo Tai 18 (was 1), STARS v Oedo Tai 44 (0), Donna Del Mondo v Cosmic Angels 86 (3), NEO GENESIS v HATE 96 (3), Mi Vida Loca v EXV 17 (1). A faction page's rival factions are kept by id again.
+- **The first wrestler, team, title or faction page after a start no longer waits for the app's lookup** (3.7 s in 3.6.8): it is now built in the background, right after the card index, without holding the list.
+- **Home: the live row's tiles appear with the grid** (next live show, PPV, the show after), instead of at the menu's next 1.5 s tick one at a time, which kept the top of the home page changing (3.6.8's `last_change`: `#tv-live-wrap`).
+
 ## 3.6.8
 
 - **Faction pages and the era page's faction-against-faction lists no longer read the whole StarScope list** (about 0.8 s each). The faction rule counts a wrestler for a faction when the match lists her with it, or when she is listed with it on some other card or on its member list. The app now also keeps which cards list each faction and who has been listed with it (`scopeFaCarriers`), so these pages look only at the cards where the faction could have a side. Each page still applies the same rule to every one of those cards.

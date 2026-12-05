@@ -3252,7 +3252,22 @@ class MainActivity : Activity() {
     private fun scopeWhoReady(): ScopeWho? {
         val idx = scopeIdx ?: return null
         scopeWho?.let { if (it.stamp == scopeIdxStamp) return it }
-        val s = java.io.File(filesDir, SCOPE_COMPACT).readBytes()
+        val w = scopeWhoBuild(idx, scopeIdxStamp) ?: return null
+        scopeWho = w
+        return w
+    }
+    // 3.6.9: built by the index's own thread right after the index (scopeIndexWarm), without holding the list's lock, so
+    // the first wrestler, team, title or faction page after a start no longer waits for it (3.7 s in 3.6.8).
+    @Volatile private var scopeWhoBuilding = false
+    private fun scopeWhoWait() {
+        val t0 = SystemClock.uptimeMillis()
+        while (scopeWhoBuilding && SystemClock.uptimeMillis() - t0 < 5000) Thread.sleep(20)
+    }
+    private fun scopeWhoBuild(idx: HashMap<String, Long>, stamp: Long): ScopeWho? {
+        val cf = java.io.File(filesDir, SCOPE_COMPACT)
+        if (cf.lastModified() * 31 + cf.length() != stamp) return null
+        val s = cf.readBytes()
+        if (cf.lastModified() * 31 + s.size.toLong() != stamp) return null   // replaced while it was read
         val P = "\"p\":[".toByteArray(Charsets.UTF_8); val TV = "\"tv\":[".toByteArray(Charsets.UTF_8); val FA = "\"fa\":[".toByteArray(Charsets.UTF_8)
         val Q = '"'.code.toByte(); val BS = '\\'.code.toByte()
         val ids = ArrayList<String>(idx.size)
@@ -3299,14 +3314,12 @@ class MainActivity : Activity() {
                 }
             }
         }
-        val w = ScopeWho(scopeIdxStamp, ids.toTypedArray(),
+        return ScopeWho(stamp, ids.toTypedArray(),
             HashMap<Int, IntArray>(person.size).also { m -> person.forEach { (k, l) -> m[k] = l.toIntArray() } },
             HashMap<String, IntArray>(tv.size).also { m -> tv.forEach { (k, l) -> m[k] = l.toIntArray() } },
             always.toIntArray(),
             HashMap<String, IntArray>(fa.size).also { m -> fa.forEach { (k, l) -> m[k] = l.toIntArray() } },
             HashMap<String, IntArray>(carriers.size).also { m -> carriers.forEach { (k, l) -> m[k] = l.toIntArray() } })
-        scopeWho = w
-        return w
     }
     // 3.6.3: how many index builds are under way (scopeHead waits a little for one, then lets the page read the list
     // itself instead of holding it until the build is done).
@@ -3316,6 +3329,17 @@ class MainActivity : Activity() {
         Thread {
             try { synchronized(scopeListLock) { scopeIndexReady() } } catch (_: Throwable) {}
             finally { scopeIdxWarming.decrementAndGet() }
+            // 3.6.9: then the wrestler/title/faction lookup, at background priority, outside the lock
+            try {
+                val (idx, st) = synchronized(scopeListLock) { Pair(scopeIdx, scopeIdxStamp) }
+                if (idx != null && scopeWho?.stamp != st) {
+                    scopeWhoBuilding = true
+                    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+                    val w = scopeWhoBuild(idx, st)
+                    synchronized(scopeListLock) { if (w != null && scopeIdxStamp == st) scopeWho = w }
+                }
+            } catch (_: Throwable) {}
+            finally { scopeWhoBuilding = false }
         }.start()
     }
 
@@ -4862,6 +4886,7 @@ class MainActivity : Activity() {
         // A JSON list of ids, or "" when the app can't tell (the page then reads the whole list, as before).
         @android.webkit.JavascriptInterface
         fun scopeIdsWith(q: String): String = try {
+            this@MainActivity.scopeWhoWait()
             synchronized(scopeListLock) {
                 val o = org.json.JSONObject(q)
                 val ga = o.optJSONArray("g") ?: org.json.JSONArray(); val ta = o.optJSONArray("tv") ?: org.json.JSONArray()
@@ -4872,8 +4897,10 @@ class MainActivity : Activity() {
                     for (gi in 0 until ga.length()) {
                         val g = ga.getJSONArray(gi); val one = HashSet<Int>()
                         for (k in 0 until g.length()) { val l = w.person[g.getInt(k)]; if (l != null) for (x in l) one.add(x) }
-                        val f = gf?.optString(gi, "") ?: ""
-                        if (f.isNotEmpty()) { val l = w.fa[f]; if (l != null) for (x in l) one.add(x) }
+                        // 3.6.9: a list of names for the faction (its id and its full name), or one
+                        val fl = gf?.optJSONArray(gi)
+                        val fs = if (fl != null) (0 until fl.length()).map { fl.optString(it) } else listOf(gf?.optString(gi, "") ?: "")
+                        for (f in fs) if (f.isNotEmpty()) { val l = w.fa[f]; if (l != null) for (x in l) one.add(x) }
                         for (x in w.always) one.add(x)
                         sets.add(one)
                     }
@@ -4894,6 +4921,7 @@ class MainActivity : Activity() {
         // 3.6.8: the participant numbers of every wrestler listed with this faction on some card (JSON list), or "".
         @android.webkit.JavascriptInterface
         fun scopeFaCarriers(id: String): String = try {
+            this@MainActivity.scopeWhoWait()
             synchronized(scopeListLock) {
                 val w = if (this@MainActivity.scopeIndexReady()) this@MainActivity.scopeWhoReady() else null
                 if (w == null) "" else org.json.JSONArray().also { a -> w.carriers[id]?.forEach { a.put(it) } }.toString()
@@ -7075,6 +7103,9 @@ class MainActivity : Activity() {
           }
           function liveTick() { if (!ensureLiveCard()) ensureHomeTile(); ensurePpvTile(); ensureSecondTile(); }
           setInterval(function() { if (!(window.__tvRest && window.__tvRest())) liveTick(); }, 1500);
+          // 3.6.9: the home grid calls this as soon as it is drawn; and once now, for a grid already there
+          window.__tvLiveTick = function() { liveTick(); };
+          if (document.getElementById('tv-test-grid')) { try { liveTick(); } catch (e) {} }
           function absUrl(p) { return /^https?:/.test(p) ? p : (BASE + p); }
           // Match types: the same grouped list as the filter bar (assets/match_types.json). Choosing one opens a keyword
           // search with the type remembered ("tvmt"), and the filter bar's script tells similar titles apart.
@@ -10002,6 +10033,13 @@ class MainActivity : Activity() {
     SCOPE_WHY = 'complete faction history: ' + once.length + ' unit matches, ' + U.length + ' videos, first ' + first + ', complete from ' + from + (X.thru ? ' through ' + X.thru() : '');
     return { from: from, thru: X.thru ? X.thru() : '', U: U, once: once, first: first };
   }
+  // 3.6.9: a faction as a card names it (full name, or id) -> its id
+  function facIdOf(x) {
+    if (!x) return '';
+    var l = (data && data.factions) || [];
+    for (var i = 0; i < l.length; i++) if (l[i].id === x || l[i].name === x) return l[i].id;
+    return x;
+  }
   // The wrestlers on this faction's side of a unit match (name keys), and the factions on the other unit sides.
   function scopeSides(X, v) {
     var mine = null, others = [];
@@ -10009,6 +10047,7 @@ class MainActivity : Activity() {
       if (!mine && X.unitSide(v, i, fac.id)) { mine = { i: i, sd: sd }; return; }
       var fa = v.x && v.x.fa ? v.x.fa[i] : null, f0 = '';
       if (fa && sd.length >= 2) { f0 = fa[0] || ''; if (!f0 || !fa.every(function(f) { return f === f0; })) f0 = ''; }
+      f0 = facIdOf(f0);   // 3.6.9: the cards name factions by their full name; the page keeps them by id
       if (f0 && f0 !== fac.id) others.push(f0);
     });
     return { mine: mine, others: others };
@@ -12192,6 +12231,9 @@ class MainActivity : Activity() {
             updateHero();
             var firstFocus = gridDiv.querySelector('.tv-hero-card, .tv-card');
             if (firstFocus) firstFocus.focus();
+            // 3.6.9: the live row's tiles (next live, PPV, the show after) go in now, with the grid, instead of at the
+            // menu's next 1.5 s tick, one by one, which kept the top of the page changing for seconds
+            try { if (window.__tvLiveTick) window.__tvLiveTick(); } catch (e) {}
 
             startAccountRows(cardCss, imgCss, titleCss);
           }

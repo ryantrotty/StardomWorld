@@ -178,7 +178,7 @@
   function facMembers(id) {
     if (!FACM) {
       FACM = {};
-      try { ((JSON.parse(H.factionsJson()) || {}).factions || []).forEach(function(f) { FACM[f.id] = { name: String(f.name || '').replace(/ \(.*\)$/, ''), keys: (f.members || []).map(function(m) { return norm(m.search || m.name); }), captain: f.captain || (f.captains || [])[0] || '' }; }); } catch (e) {}
+      try { ((JSON.parse(H.factionsJson()) || {}).factions || []).forEach(function(f) { FACM[f.id] = { full: String(f.name || ''), name: String(f.name || '').replace(/ \(.*\)$/, ''), keys: (f.members || []).map(function(m) { return norm(m.search || m.name); }), captain: f.captain || (f.captains || [])[0] || '' }; }); } catch (e) {}
     }
     return FACM[id] || null;
   }
@@ -197,46 +197,53 @@
   // the faction when she has no faction on that match but carries it on some other logged match, or is on factions.json's
   // list. The side is the faction's when nobody on it carries another faction, two or more count, and they are more than
   // half of the side.
-  var KNOWN = null, KNOWN_AT = null, KNOWNL = {}, KNOWNL_AT = null;
+  var KNOWN = null, KNOWN_AT = null;
+  // 3.6.9: the sheet lists each wrestler's faction by its name ("Donna Del Mondo (DDM)"), not its id ("donna-del-mondo"):
+  // both count as the faction. (Until now only the id did, so a side with factions listed never counted: an era's
+  // faction rivalries showed 0 to 3 matches instead of 17 to 96.)
+  function facTags(id) { var F = facMembers(id), t = [id]; if (F && F.full && F.full !== id) t.push(F.full); return t; }
+  var KNOWNF = {}, KNOWNF_AT = null;
   function knownKeys(id) {
+    if (KNOWNF_AT !== map) { KNOWNF = {}; KNOWNF_AT = map; }
+    if (KNOWNF[id]) return KNOWNF[id];
+    var o = {}, tags = facTags(id), lazy = true;
     // 3.6.8: from the app (who is listed with each faction), so this doesn't go through the whole list
-    var ck = window.__tvScopeCarrierKeys ? window.__tvScopeCarrierKeys(id, map) : null;
-    if (ck) {
-      if (KNOWNL_AT !== map) { KNOWNL = {}; KNOWNL_AT = map; }
-      var o2 = KNOWNL[id];
-      if (!o2) {
-        o2 = {}; Object.keys(ck).forEach(function(k) { o2[k] = 1; });
-        var F2 = facMembers(id); if (F2) F2.keys.forEach(function(k) { o2[k] = 1; });
-        o2.__fj = 1; KNOWNL[id] = o2;
+    tags.forEach(function(t) {
+      var ck = lazy && window.__tvScopeCarrierKeys ? window.__tvScopeCarrierKeys(t, map) : null;
+      if (!ck) { lazy = false; return; }
+      Object.keys(ck).forEach(function(k) { o[k] = 1; });
+    });
+    if (!lazy) {
+      o = {};
+      if (!KNOWN || KNOWN_AT !== map) {
+        KNOWN = {}; KNOWN_AT = map;
+        Object.keys(map || {}).forEach(function(k) {
+          var v = map[k], fa = v && v.x && v.x.fa;
+          if (!fa) return;
+          (v.p || []).forEach(function(sd, i) { (sd || []).forEach(function(p, j) { var f = fa[i] && fa[i][j]; if (f && p[0] && p[0][0]) (KNOWN[f] = KNOWN[f] || {})[p[0][0]] = 1; }); });
+        });
       }
-      return o2;
+      tags.forEach(function(t) { Object.keys(KNOWN[t] || {}).forEach(function(k) { o[k] = 1; }); });
     }
-    if (!KNOWN || KNOWN_AT !== map) {
-      KNOWN = {}; KNOWN_AT = map;
-      Object.keys(map || {}).forEach(function(k) {
-        var v = map[k], fa = v && v.x && v.x.fa;
-        if (!fa) return;
-        (v.p || []).forEach(function(sd, i) { (sd || []).forEach(function(p, j) { var f = fa[i] && fa[i][j]; if (f && p[0] && p[0][0]) (KNOWN[f] = KNOWN[f] || {})[p[0][0]] = 1; }); });
-      });
-    }
-    var o = KNOWN[id] || {}, F = facMembers(id);
-    if (F && !o.__fj) { F.keys.forEach(function(k) { o[k] = 1; }); o.__fj = 1; KNOWN[id] = o; }
+    var F = facMembers(id);
+    if (F) F.keys.forEach(function(k) { o[k] = 1; });
+    KNOWNF[id] = o;
     return o;
   }
   function unitSide(v, i, id) {
     var sd = (v.p || [])[i] || [], fa = v.x && v.x.fa ? v.x.fa[i] : null;
     if (sd.length < 2) return false;
-    var K = knownKeys(id), n = 0, other = false;
+    var K = knownKeys(id), tags = facTags(id), n = 0, other = false;
     sd.forEach(function(p, j) {
       var f = fa ? fa[j] : '';
-      if (f === id) n++;
+      if (f && tags.indexOf(f) >= 0) n++;
       else if (f) other = true;
       else if ((p[0] || []).some(function(k) { return K[k]; })) n++;
     });
     return !other && n >= 2 && n * 2 > sd.length;
   }
   // 3.6.8: a faction for window.__tvScopeIdsWith: its id and its listed members' keys
-  function unitHint(id) { var F = facMembers(id); return { fa: id, keys: F ? F.keys : [] }; }
+  function unitHint(id) { var F = facMembers(id); return { fa: id, tags: facTags(id), keys: F ? F.keys : [] }; }
   function facVersus(v, fa, fb) {
     var A = facMembers(fa), B = facMembers(fb), sides = v.p || [], ia = -1, ib = -1;
     if (!A || !B) return false;
