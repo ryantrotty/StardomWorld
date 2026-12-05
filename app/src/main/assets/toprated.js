@@ -101,12 +101,24 @@
       if (SX && SX.dates && X.get) SXD = SX.dates;
       else X.any(function() { return true; }).forEach(function(x) { var k = String(x.v.d || ''); (BYDATE[k] || (BYDATE[k] = [])).push(x); });
     }
+    warmNow();
     if (SXD && !BYDATE.hasOwnProperty(d)) {
       BYDATE[d] = (SXD[d] || []).map(function(id) { return { id: String(id), v: X.get(id) }; })
         .filter(function(x) { return x.v && x.v.x && x.v.x.k !== 'segment'; });
     }
     return BYDATE.hasOwnProperty(d) ? BYDATE[d] : [];
   }
+  // 3.6.2: the Top Rated page hands over its matches (window.__tvTopWarm); at the first look-up, the cards of every date
+  // it will look up are fetched in one go (window.__tvScopeWarm), instead of about 2,800 one at a time.
+  var WARM = null, WARMED = false;
+  function warmNow() {
+    if (WARMED || !WARM || !SXD || !window.__tvScopeWarm) return;
+    WARMED = true;
+    var ids = [];
+    WARM.forEach(function(m) { if (!m.u && m.d) (SXD[String(m.d)] || []).forEach(function(id) { ids.push(id); }); });
+    try { window.__tvScopeWarm(ids); } catch (e) {}
+  }
+  window.__tvTopWarm = function(list) { WARM = list || null; };
   function nk(s) { return String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・·.．★☆_-]+/g, ''); }
   function scopeUrl(m) {
     if (SU[m.id] !== undefined) return SU[m.id];
@@ -183,6 +195,7 @@
 
   // ---- data
   var M = D.matches.slice();
+  if (window.__tvTopWarm) window.__tvTopWarm(M);   // 3.6.2: every card it will look up, in one go
   var tcount = {}, ecount = {};
   M.forEach(function(m) { tcount[m.t] = (tcount[m.t] || 0) + 1; ecount[m.e] = (ecount[m.e] || 0) + 1; });
   function typeGroupOf(id) { var r = null; GROUPS.forEach(function(g) { (g.items || []).forEach(function(x) { if (x.id === id) r = g; }); }); return r; }

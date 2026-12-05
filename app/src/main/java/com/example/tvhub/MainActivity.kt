@@ -2970,6 +2970,9 @@ class MainActivity : Activity() {
     private var scopeIdx: HashMap<String, String>? = null
     private var scopeIdxHead: String = ""
     private var scopeIdxStamp = 0L
+    // 3.6.2: how long the last build took and how many builds so far (page_ready scope_build_ms, through scopeHead)
+    private var scopeIdxBuildMs = 0L
+    private var scopeIdxBuilds = 0
     // Call with scopeListLock held. False when there is no compact list (or it is older than the full one).
     private fun scopeIndexReady(): Boolean {
         val c = java.io.File(filesDir, SCOPE_COMPACT); val f = java.io.File(filesDir, "scope_list.json")
@@ -2977,6 +2980,7 @@ class MainActivity : Activity() {
         val stamp = c.lastModified() * 31 + c.length()
         if (scopeIdx != null && scopeIdxStamp == stamp) return true
         scopeIdx = null; scopeIdxHead = ""
+        val tb = SystemClock.uptimeMillis()
         val s = c.readText()
         val mi = s.indexOf("\"map\":{")
         if (mi < 0) return false
@@ -3015,6 +3019,7 @@ class MainActivity : Activity() {
             idx[key] = s.substring(st, i)
         }
         scopeIdx = idx; scopeIdxHead = "$head}"; scopeIdxStamp = stamp
+        scopeIdxBuildMs = SystemClock.uptimeMillis() - tb; scopeIdxBuilds++
         return true
     }
     private fun scopeIndexWarm() {
@@ -4484,11 +4489,21 @@ class MainActivity : Activity() {
         // 3.4.0 (assets/scopestore.js): the compact list's header (t, s, f, pub, D, XD, TP, A, plus n: how many cards),
         // or "" when the app has no compact list. Then one card ("" when there is none) or several (a JSON object).
         @android.webkit.JavascriptInterface
+        // 3.6.2: the header also says how long this call waited for the lock (_w: another thread building or saving the
+        // list) and building the index itself (_b, 0 when it was already built), and names one card (_id) for a page
+        // that only needs to look at any one.
         fun scopeHead(): String = try {
+            val t0 = SystemClock.uptimeMillis()
             synchronized(scopeListLock) {
+                val waited = SystemClock.uptimeMillis() - t0
+                val before = this@MainActivity.scopeIdxBuilds
                 if (!this@MainActivity.scopeIndexReady()) "" else {
+                    val built = if (this@MainActivity.scopeIdxBuilds != before) this@MainActivity.scopeIdxBuildMs else 0L
+                    val idx = this@MainActivity.scopeIdx
+                    val one = idx?.keys?.firstOrNull() ?: ""
                     val h = this@MainActivity.scopeIdxHead
-                    h.substring(0, h.length - 1) + ",\"n\":" + (this@MainActivity.scopeIdx?.size ?: 0) + "}"
+                    h.substring(0, h.length - 1) + ",\"n\":" + (idx?.size ?: 0) + ",\"_w\":" + waited + ",\"_b\":" + built +
+                        (if (one.isNotEmpty()) ",\"_id\":" + org.json.JSONObject.quote(one) else "") + "}"
                 }
             }
         } catch (_: Throwable) { "" }

@@ -81,7 +81,7 @@
     var o = { ready_ms: Math.round(performance.now()) }, P = window.__tvScopePerf;
     if (timedOut) o.timed_out = true;
     if (drawnAt) o.drawn_ms = drawnAt;
-    if (P && P.how !== 'none') { o.scope_ms = P.ms; o.scope_kb = Math.round(P.kb); o.scope_read = P.how; if (P.cards) o.scope_cards = P.cards; if (P.why) o.scope_why = P.why; }
+    if (P && P.how !== 'none') { o.scope_ms = P.ms; o.scope_kb = Math.round(P.kb); o.scope_read = P.how; if (P.cards) o.scope_cards = P.cards; if (P.why) o.scope_why = P.why; if (P.wait != null) o.scope_wait_ms = P.wait; if (P.build != null) o.scope_build_ms = P.build; }
     if (window.__tvInjMs != null) o.inj_ms = Math.round(window.__tvInjMs);   // 3.5.0: first to last script the app put in
     try { var m = performance.memory; if (m && m.usedJSHeapSize) o.heap_mb = Math.round(m.usedJSHeapSize / 1048576); } catch (e) {}
     try { H.pagePerf(seq, JSON.stringify(o)); } catch (e) {}

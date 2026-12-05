@@ -2,6 +2,12 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.2
+
+- **Fix: Top Rated got slower in 3.6.1.** It looked up about 2,800 StarScope cards one at a time (3–5 s, sometimes past the 4.8 s limit). The cards of every date it will look up are now fetched in one go, 500 per call (`window.__tvScopeWarm`, the app's `scopeCards`).
+- **Fix: the event category page still read the whole list.** The one-card check of 3.6.1 gave up when the page held an older stand-in for the list; it now recognises those, and the app's header names one card (`_id`) to look at.
+- **Usage stats:** `page_ready` adds `scope_wait_ms` and `scope_build_ms`, to see why the first page after the app starts waits for its cards (docs/USAGE_METRICS.md).
+
 ## 3.6.1
 
 - **Fix: every page still read the whole StarScope list.** A check in `starcards.js` that runs on every page (does the kept list have the wrestler data?) listed every card just to look at the first one, which made the one-card-at-a-time reading of 3.4.0 fall back to the whole list (about 4.6 MB, about 0.8 s on Google TV) on every page. It now looks at one card without the rest (`assets/scopestore.js` `__tvScopeSample`); found with 3.6.0's `scope_why` (`@1587.42`).

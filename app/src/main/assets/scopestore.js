@@ -16,7 +16,7 @@
   var D0 = { sr: '', she: '', bl: '', ed: '', ss: null, vt: '', vtj: '', tn: null, tnj: null };
   var XD0 = { sg: '', sgj: '', c: '', r: 0, rc: 0, dk: false, cv: '', bk: '' };
   var TP0 = 'https://www.stardom-world.com/storage/generated/images/thumbnail/960x540/content-';
-  var HEAD = { z: 1, D: 1, XD: 1, TP: 1, A: 1, map: 1 };
+  var HEAD = { z: 1, D: 1, XD: 1, TP: 1, A: 1, map: 1, _w: 1, _b: 1, _id: 1 };   // 3.6.2: _w, _b, _id are the app's notes (scopeHead)
 
   // One card back to its full form (the header's D, XD, A and TP; see above).
   function fixer(c) {
@@ -142,9 +142,11 @@
     return out.join('<') || 'unknown';
   }
   var NUM = /^[0-9]+$/;
+  // 3.6.2: every stand-in made on this page (an older one can still be held by a script after the list was read again)
+  var PROXIES = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
   function lazyMap() {
     var target = {};
-    return new Proxy(target, {
+    var px = new Proxy(target, {
       get: function(t, k) {
         if (REAL) return REAL[k];
         if (typeof k === 'string' && NUM.test(k)) return fetchCard(k);
@@ -165,6 +167,8 @@
       deleteProperty: function(t, k) { var m = wholeMap(); if (m) delete m[k]; return true; },
       defineProperty: function(t, k, d) { var m = wholeMap(); if (m) Object.defineProperty(m, k, d); return true; }
     });
+    if (PROXIES) PROXIES.add(px);
+    return px;
   }
   // The list ({ t, s, f, map, ... }) or null. force: read it again (a newer list was just saved).
   window.__tvScopeLoad = function(force) {
@@ -178,6 +182,8 @@
     if (raw) {
       try { HEADC = JSON.parse(raw); } catch (e) { HEADC = null; }
       if (HEADC && HEADC.z) {
+        // 3.6.2: how long the app's card index kept this page waiting (the lock, and building it), for the usage stats
+        perf.wait = Number(HEADC._w) || 0; perf.build = Number(HEADC._b) || 0;
         FIX = fixer(HEADC);
         L = headOnly(HEADC);
         LAZY = L.map = lazyMap();
@@ -279,14 +285,36 @@
   window.__tvScopeSample = function(L) {
     try {
       if (!L || !L.map) return undefined;
-      if (L.map === REAL || (REAL && L.map !== LAZY)) { for (var k in L.map) return L.map[k]; return null; }
-      if (L.map !== LAZY || !HEADC) return undefined;
+      var px = PROXIES ? PROXIES.has(L.map) : L.map === LAZY;
+      if (!px) { for (var k in L.map) return L.map[k]; return null; }   // a plain list: its first card costs nothing
+      if (REAL) { for (var k2 in REAL) return REAL[k2]; return null; }
+      if (!HEADC) return undefined;
+      // 3.6.2: any one card, named by the app's header (_id), else the kept summaries' first date
+      if (HEADC._id) return fetchCard(String(HEADC._id)) || null;
       var e = XC || readExtras(headKey(HEADC));
       if (!e || !e.dates) return undefined;
       for (var d in e.dates) { var ids = e.dates[d]; if (ids && ids.length) return fetchCard(String(ids[0])) || null; }
       return null;
     } catch (x) { return undefined; }
   };
+  // 3.6.2: many cards in one call (AndroidHost.scopeCards), for a page about to look up hundreds (Top Rated: about
+  // 2,800 one at a time took 3–5 s). Cards already fetched are skipped. Nothing to do once the whole list is read.
+  window.__tvScopeWarm = function(ids) {
+    try {
+      if (REAL || !HEADC || !FIX || !H || !H.scopeCards || !ids || !ids.length) return 0;
+      var need = [], seen = {}, i;
+      for (i = 0; i < ids.length; i++) { var id = String(ids[i]); if (!seen[id] && !CACHE.hasOwnProperty(id)) { seen[id] = 1; need.push(id); } }
+      for (i = 0; i < need.length; i += 500) {
+        var part = need.slice(i, i + 500), t0 = Date.now(), raw = '', o = null;
+        try { raw = H.scopeCards(part.join(',')) || ''; o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; }
+        if (!o) return i;
+        part.forEach(function(k) { var v = o[k]; CACHE[k] = v && typeof v === 'object' ? FIX(v) : MISSING; });
+        perf.ms += Date.now() - t0; perf.kb += raw.length / 1024; perf.cards += part.length;
+      }
+      return need.length;
+    } catch (e) { return 0; }
+  };
+
   // Your build saves each updated list: the full list (scopeListSave), then this compact copy for the pages.
   window.__tvScopeSaveCompact = function(c) {
     try { return !!(H && H.scopeListSaveC && H.scopeListSaveC(compact(c))); } catch (e) { return false; }

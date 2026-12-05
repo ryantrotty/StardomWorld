@@ -78,6 +78,8 @@ Each event carries:
   first two function names, newest first, such as `homeList<draw`; `nohead` when the app had no cards by id).
   3.6.0: methods of an object are no longer skipped (3.5.0 sent `unknown` for them), and a caller with no name is
   sent as `@line.column` of its script.
+  3.6.2: `scope_wait_ms` (how long the page waited for the app's card index: another thread building or saving the
+  list) and `scope_build_ms` (how long the page's own call spent building it; 0 when it was ready).
   `inj_ms`: milliseconds from the first to the last script the app put into the page.
 
 ## Error tracking
