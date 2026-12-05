@@ -272,6 +272,21 @@
     return XC;
   };
 
+  // 3.6.1: one card of the list, without reading the whole list (starcards.js checks that the kept list has the
+  // wrestler data, once per page; it took the first of Object.keys(map), which made every page read every card).
+  // Lazy list: the first card of the kept summaries' first date. undefined when that can't be told this way (the
+  // caller then does what it did before).
+  window.__tvScopeSample = function(L) {
+    try {
+      if (!L || !L.map) return undefined;
+      if (L.map === REAL || (REAL && L.map !== LAZY)) { for (var k in L.map) return L.map[k]; return null; }
+      if (L.map !== LAZY || !HEADC) return undefined;
+      var e = XC || readExtras(headKey(HEADC));
+      if (!e || !e.dates) return undefined;
+      for (var d in e.dates) { var ids = e.dates[d]; if (ids && ids.length) return fetchCard(String(ids[0])) || null; }
+      return null;
+    } catch (x) { return undefined; }
+  };
   // Your build saves each updated list: the full list (scopeListSave), then this compact copy for the pages.
   window.__tvScopeSaveCompact = function(c) {
     try { return !!(H && H.scopeListSaveC && H.scopeListSaveC(compact(c))); } catch (e) { return false; }

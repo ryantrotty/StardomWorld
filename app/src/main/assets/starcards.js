@@ -1584,7 +1584,13 @@
 
   if (map) setTimeout(fillThumbs, 5000);
   var fresh = 0;
-  try { var saved = kept(), ids = Object.keys((saved && saved.map) || {}); if (ids.length && saved.map[ids[0]].x) fresh = saved.t || 0; } catch (e) {}   // a list without the wrestler data is never kept
+  // a list without the wrestler data is never kept. 3.6.1: one card looked at without going through the whole list
+  // (assets/scopestore.js __tvScopeSample); Object.keys(map) made every page read every card.
+  try {
+    var saved = kept(), smp = window.__tvScopeSample ? window.__tvScopeSample(saved) : undefined;
+    if (smp !== undefined) { if (smp && smp.x) fresh = saved.t || 0; }
+    else { var ids = Object.keys((saved && saved.map) || {}); if (ids.length && saved.map[ids[0]].x) fresh = saved.t || 0; }
+  } catch (e) {}
   // 2.97.0: once, the whole list, so the copy gets the complete-years fields (tournament, block and title ids, the
   // site's title) from the updated sheet script. An older script simply doesn't send them; the pages fall back.
   // 2.118.0: shape 4, each wrestler's faction (fa) and the match's moments (mo) for complete-career wrestler pages.

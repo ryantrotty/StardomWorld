@@ -2,6 +2,10 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.1
+
+- **Fix: every page still read the whole StarScope list.** A check in `starcards.js` that runs on every page (does the kept list have the wrestler data?) listed every card just to look at the first one, which made the one-card-at-a-time reading of 3.4.0 fall back to the whole list (about 4.6 MB, about 0.8 s on Google TV) on every page. It now looks at one card without the rest (`assets/scopestore.js` `__tvScopeSample`); found with 3.6.0's `scope_why` (`@1587.42`).
+
 ## 3.6.0
 
 Fewer scripts per page, and Top Rated fast again.
