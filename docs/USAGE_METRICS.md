@@ -87,6 +87,15 @@ Each event carries:
   `favorites:5200,starcards:310,teams:90`); names are the asset file without `.js`, or the app's script without `Js`.
   Sent only while usage numbers are on, which is also when the app marks the laps.
 
+## scope_index (3.6.4)
+
+One event each time the app builds its StarScope card index (at start, and after each new list):
+- `kind`: `fast` (from the positions kept by the last build, `scope_list_c.idx`) or `full` (a pass through the whole
+  compact list, which also writes a new positions file).
+- `build_ms`: how long the build took. `cards`: how many cards it holds.
+- `since_start_ms`: how long after the app's process started the build finished (the first page waits at most 0.7 s
+  for it; later than that, the page reads the whole list itself: `scope_why` `nohead`).
+
 ## Error tracking
 
 Errors go to PostHog's **Error tracking** as `$exception` events, with the same anonymous id, page name, build type,

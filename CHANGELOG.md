@@ -2,6 +2,12 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.4
+
+- **Fix: My Favorites took about 4.2 s to draw its cards.** The app's own pictures (wrestler photos and cut-outs, faction logos, show posters, the star background) went to the page as text inside its HTML. A cut-out is about 440 KB, and each wrestler card has a photo and a cut-out, all passed and decoded while the page waited. The app now gives the page a short address (`/__tvpic/…`) and serves the picture from the app when the page asks, like any other picture. Same pictures; they can appear a moment after their card. This also helps Tag Teams, the wrestler pages, the Eras page, the menu (faction logos and the Wrestlers spotlight) and the schedule's posters.
+- **The card index no longer needs the list read at start:** it now keeps only where each card sits in the compact list (from the positions file, now in bytes) and reads a card from the file when a page asks for it. At start the index is ready without reading the 4.6 MB list, and it takes far less memory (about 9 MB less). The first start after the update does one full build to write the new positions file.
+- **Usage stats:** a `scope_index` event for each index build: `kind` (`fast` from the positions file, `full` through the whole list), `build_ms`, `cards` and `since_start_ms` (docs/USAGE_METRICS.md).
+
 ## 3.6.3
 
 - **Fix: the first page after the app starts waited 3.5–5 s for its StarScope cards.** The page waited for the app to finish building its card index (a walk through the whole 4.6 MB list, slow just after start). Now the page waits at most 0.7 s, then reads the list itself, and that read no longer waits for the build.

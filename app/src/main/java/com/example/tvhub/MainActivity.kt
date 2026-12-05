@@ -2488,7 +2488,8 @@ class MainActivity : Activity() {
                     return try {
                         val host = (request.url.host ?: "").lowercase()
                         val path = request.url.path ?: ""
-                        if (interceptPagePath.startsWith("ppv:")) null   // not a Stardom World page (PPV, payment, outside links): untouched
+                        if (path.startsWith("/__tvpic/") && hostIs(host, "stardom-world.com")) picResponse(path)   // 3.6.4: the app's own pictures
+                        else if (interceptPagePath.startsWith("ppv:")) null   // not a Stardom World page (PPV, payment, outside links): untouched
                         else if (blockedRequest(host, path)) emptyResponse()
                         else if (request.method == "GET" && isBannerImage(host, path)) bannerResponse(request.url.toString(), request.requestHeaders["User-Agent"])
                         else null
@@ -2774,6 +2775,57 @@ class MainActivity : Activity() {
             }
         }
     }
+    // 3.6.4: the app's own pictures (wrestler photos and cut-outs, faction logos, show posters, the star sky) by address.
+    // They used to go to the page as text (a data address): a cut-out is about 440 KB, sent through the bridge, copied
+    // into the page's HTML and decoded while the page's script waited (My Favorites: about 4.2 s for its cards). Now the
+    // bridge answers a short address at once and the picture loads like any other. Only these files are served:
+    //   /__tvpic/r/<res name>  (wspot_, wrestler_, wcut_, faction_logo_), /__tvpic/f/poster_<m>.jpg (downloaded),
+    //   /__tvpic/a/posters/<m>.jpg and /__tvpic/a/spot_stars.jpg (in the app).
+    private fun picRes(resId: Int): String = "/__tvpic/r/" + resources.getResourceEntryName(resId) + "?v=" + BuildConfig.VERSION_CODE
+    private val assetSeen = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    private fun assetExists(name: String): Boolean = assetSeen.getOrPut(name) {
+        try { assets.open(name).close(); true } catch (_: Exception) { false }
+    }
+    private val PIC_RES = Regex("^(wspot|wrestler|wcut|faction_logo)_[a-z0-9_]+$")
+    private val PIC_FILE = Regex("^poster_[A-Za-z0-9_-]+\\.jpg$")
+    private val PIC_ASSET = Regex("^(posters/[A-Za-z0-9_-]+\\.jpg|spot_stars\\.jpg)$")
+    private fun picResponse(path: String): android.webkit.WebResourceResponse {
+        val none = android.webkit.WebResourceResponse("image/png", null, 404, "Not Found", mapOf("Cache-Control" to "no-store"), java.io.ByteArrayInputStream(ByteArray(0)))
+        return try {
+            val rest = path.removePrefix("/__tvpic/")
+            val raw: java.io.InputStream = when {
+                rest.startsWith("r/") -> {
+                    val n = rest.substring(2)
+                    if (!PIC_RES.matches(n)) return none
+                    val id = resources.getIdentifier(n, "drawable", packageName)
+                    if (id == 0) return none
+                    resources.openRawResource(id)
+                }
+                rest.startsWith("f/") -> {
+                    val n = rest.substring(2)
+                    if (!PIC_FILE.matches(n)) return none
+                    val f = java.io.File(filesDir, n)
+                    if (!f.exists()) return none
+                    java.io.FileInputStream(f)
+                }
+                rest.startsWith("a/") -> {
+                    val n = rest.substring(2)
+                    if (!PIC_ASSET.matches(n)) return none
+                    assets.open(n)
+                }
+                else -> return none
+            }
+            // PNG or JPEG, from the first byte
+            val inp = java.io.BufferedInputStream(raw, 16384)
+            inp.mark(4)
+            val b0 = inp.read()
+            inp.reset()
+            android.webkit.WebResourceResponse(
+                if (b0 == 0x89) "image/png" else "image/jpeg", null, 200, "OK",
+                mapOf("Cache-Control" to "max-age=86400"), inp
+            )
+        } catch (_: Throwable) { none }
+    }
     private fun serveFile(f: java.io.File, mime: String): android.webkit.WebResourceResponse =
         android.webkit.WebResourceResponse(
             mime, null, 200, "OK",
@@ -2966,8 +3018,11 @@ class MainActivity : Activity() {
     }
     // 3.4.0: the StarScope cards by video id, from the compact list, kept by the app between pages. A page asks for the
     // cards it needs one at a time (assets/scopestore.js), so most pages never receive or unpack the whole list. Built
-    // once per list (on a background thread at start and after each update); about the size of the compact file.
-    private var scopeIdx: HashMap<String, String>? = null
+    // once per list (on a background thread at start and after each update).
+    // 3.6.4: the index keeps only where each card sits in the compact file (byte position and length, packed in a Long:
+    // start shl 32 or length), and a card is read from the file when it is asked for. With the positions file kept from
+    // the last full build (scope_list_c.idx), the index is ready at app start without reading the 4.6 MB list at all.
+    private var scopeIdx: HashMap<String, Long>? = null
     private var scopeIdxHead: String = ""
     private var scopeIdxStamp = 0L
     // 3.6.2: how long the last build took and how many builds so far (page_ready scope_build_ms, through scopeHead)
@@ -2981,69 +3036,90 @@ class MainActivity : Activity() {
         if (scopeIdx != null && scopeIdxStamp == stamp) return true
         scopeIdx = null; scopeIdxHead = ""
         val tb = SystemClock.uptimeMillis()
-        val s = c.readText()
-        // 3.6.3: where each card sits in this file, kept from the last build (scope_list_c.idx), so building the index
-        // at app start is a few thousand cuts instead of a walk through 4.6 million characters (4–5 s at start, when the
-        // app's code isn't compiled yet).
-        if (scopeIndexFromOffsets(s, stamp)) {
-            scopeIdxBuildMs = SystemClock.uptimeMillis() - tb; scopeIdxBuilds++
-            return true
+        var kind = "fast"
+        val ok = scopeIndexFromOffsets(c, stamp) || run { kind = "full"; scopeIndexFull(c, stamp) }
+        if (!ok) return false
+        scopeIdxBuildMs = SystemClock.uptimeMillis() - tb; scopeIdxBuilds++
+        // 3.6.4: one scope_index event per build (fast: from the positions file; full: through the whole list)
+        try {
+            if (::metrics.isInitialized) metrics.scopeIndex(kind, scopeIdxBuildMs, scopeIdx?.size ?: 0,
+                SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis())
+        } catch (_: Throwable) {}
+        return true
+    }
+    private fun isWsByte(b: Byte): Boolean = b == ' '.code.toByte() || b == '\n'.code.toByte() || b == '\r'.code.toByte() || b == '\t'.code.toByte()
+    // The full build: one pass through the compact file's bytes (JSON's braces and quotes are single bytes in UTF-8, and
+    // no byte of a longer character can be mistaken for one). Writes the positions file for the next start.
+    private fun scopeIndexFull(c: java.io.File, stamp: Long): Boolean {
+        val s = c.readBytes()
+        val n = s.size
+        val pat = "\"map\":{".toByteArray(Charsets.UTF_8)
+        var mi = -1
+        var j = 0
+        while (j <= n - pat.size) {
+            var k = 0
+            while (k < pat.size && s[j + k] == pat[k]) k++
+            if (k == pat.size) { mi = j; break }
+            j++
         }
-        val mi = s.indexOf("\"map\":{")
         if (mi < 0) return false
-        var head = s.substring(0, mi).trimEnd()
-        if (head.endsWith(",")) head = head.substring(0, head.length - 1)
-        val idx = HashMap<String, String>(8192)
-        val offs = StringBuilder(160000)
-        var i = mi + 7
-        val n = s.length
-        fun skipWs() { while (i < n && s[i].isWhitespace()) i++ }
+        var he = mi
+        while (he > 0 && isWsByte(s[he - 1])) he--
+        if (he > 0 && s[he - 1] == ','.code.toByte()) he--
+        val Q = '"'.code.toByte(); val BS = '\\'.code.toByte(); val OB = '{'.code.toByte(); val CB = '}'.code.toByte()
+        val idx = HashMap<String, Long>(8192)
+        val offs = StringBuilder(200000)
+        var i = mi + pat.size
+        fun skipWs() { while (i < n && isWsByte(s[i])) i++ }
         while (true) {
             skipWs()
-            if (i >= n || s[i] == '}') break
-            if (s[i] == ',') { i++; continue }
-            if (s[i] != '"') return false
-            val ke = s.indexOf('"', i + 1)
-            if (ke < 0) return false
-            val key = s.substring(i + 1, ke)
+            if (i >= n || s[i] == CB) break
+            if (s[i] == ','.code.toByte()) { i++; continue }
+            if (s[i] != Q) return false
+            var ke = i + 1
+            while (ke < n && s[ke] != Q) ke++
+            if (ke >= n) return false
+            val key = String(s, i + 1, ke - i - 1, Charsets.UTF_8)
             i = ke + 1
             skipWs()
-            if (i >= n || s[i] != ':') return false
+            if (i >= n || s[i] != ':'.code.toByte()) return false
             i++
             skipWs()
-            if (i >= n || s[i] != '{') return false
+            if (i >= n || s[i] != OB) return false
             // one card: to its matching brace, minding text in quotes
             val st = i
             var depth = 0; var inStr = false
             while (i < n) {
                 val ch = s[i]
-                if (inStr) { if (ch == '\\') i++ else if (ch == '"') inStr = false }
-                else if (ch == '"') inStr = true
-                else if (ch == '{') depth++
-                else if (ch == '}') { depth--; if (depth == 0) { i++; break } }
+                if (inStr) { if (ch == BS) i++ else if (ch == Q) inStr = false }
+                else if (ch == Q) inStr = true
+                else if (ch == OB) depth++
+                else if (ch == CB) { depth--; if (depth == 0) { i++; break } }
                 i++
             }
             if (depth != 0) return false
-            idx[key] = s.substring(st, i)
-            offs.append(key).append('\t').append(st).append('\t').append(i).append('\n')
+            idx[key] = (st.toLong() shl 32) or (i - st).toLong()
+            offs.append(key).append('\t').append(st).append('\t').append(i - st).append('\n')
         }
-        scopeIdx = idx; scopeIdxHead = "$head}"; scopeIdxStamp = stamp
-        writeScopeOffsets(stamp, head.length, offs)
-        scopeIdxBuildMs = SystemClock.uptimeMillis() - tb; scopeIdxBuilds++
+        if (idx.isEmpty()) return false
+        scopeIdx = idx; scopeIdxHead = String(s, 0, he, Charsets.UTF_8) + "}"; scopeIdxStamp = stamp
+        writeScopeOffsets(stamp, he, offs)
         return true
     }
-    // 3.6.3: the offsets file. Line 1: "v1 <stamp> <header length>"; then "<id>\t<start>\t<end>" per card, positions in
-    // the compact file's text. Only used when its stamp is the compact file's own (written with each slow build).
+    // 3.6.3: the positions file. 3.6.4: version 2, byte positions. Line 1: "v2 <stamp> <header bytes>"; then
+    // "<id>\t<start>\t<length>" per card. Only used when its stamp is the compact file's own.
     private val SCOPE_OFFSETS = "scope_list_c.idx"
     private fun writeScopeOffsets(stamp: Long, headLen: Int, offs: StringBuilder) {
         try {
             val tmp = java.io.File(filesDir, "$SCOPE_OFFSETS.tmp"); val f = java.io.File(filesDir, SCOPE_OFFSETS)
-            tmp.writeText("v1 $stamp $headLen\n$offs")
-            if (!tmp.renameTo(f)) { f.writeText("v1 $stamp $headLen\n$offs"); tmp.delete() }
+            val txt = "v2 " + stamp + " " + headLen + "\n" + offs
+            tmp.writeText(txt)
+            if (!tmp.renameTo(f)) { f.writeText(txt); tmp.delete() }
         } catch (_: Throwable) {}
     }
-    // Call with scopeListLock held. True when the index was built from the offsets file.
-    private fun scopeIndexFromOffsets(s: String, stamp: Long): Boolean {
+    // Call with scopeListLock held. True when the index was built from the positions file (checked against a few
+    // cards in the list itself: each must start with { and end with }).
+    private fun scopeIndexFromOffsets(c: java.io.File, stamp: Long): Boolean {
         return try {
             val f = java.io.File(filesDir, SCOPE_OFFSETS)
             if (!f.exists()) return false
@@ -3051,25 +3127,61 @@ class MainActivity : Activity() {
             val nl = t.indexOf('\n')
             if (nl < 0) return false
             val h = t.substring(0, nl).split(' ')
-            if (h.size != 3 || h[0] != "v1" || h[1].toLongOrNull() != stamp) return false
+            if (h.size != 3 || h[0] != "v2" || h[1].toLongOrNull() != stamp) return false
             val headLen = h[2].toIntOrNull() ?: return false
-            if (headLen <= 0 || headLen > s.length) return false
-            val idx = HashMap<String, String>(8192)
+            val size = c.length()
+            if (headLen <= 0 || headLen > size) return false
+            val idx = HashMap<String, Long>(8192)
+            val order = ArrayList<Long>(8192)
             var p = nl + 1
             val n = t.length
             while (p < n) {
                 val e = t.indexOf('\n', p).let { if (it < 0) n else it }
                 val a = t.indexOf('\t', p); val b = if (a in p until e) t.indexOf('\t', a + 1) else -1
                 if (a < 0 || b < 0 || b >= e) return false
-                val st = t.substring(a + 1, b).toInt(); val en = t.substring(b + 1, e).toInt()
-                if (st < headLen || en > s.length || st >= en || s[st] != '{' || s[en - 1] != '}') return false
-                idx[t.substring(p, a)] = s.substring(st, en)
+                val st = t.substring(a + 1, b).toLong(); val len = t.substring(b + 1, e).toLong()
+                if (st < headLen || len < 2 || st + len > size) return false
+                val v = (st shl 32) or len
+                idx[t.substring(p, a)] = v; order.add(v)
                 p = e + 1
             }
             if (idx.isEmpty()) return false
-            scopeIdx = idx; scopeIdxHead = s.substring(0, headLen) + "}"; scopeIdxStamp = stamp
+            java.io.RandomAccessFile(c, "r").use { raf ->
+                for (v in listOf(order[0], order[order.size / 2], order[order.size - 1])) if (scopeReadAt(raf, v) == null) return false
+                val hb = ByteArray(headLen)
+                raf.seek(0); raf.readFully(hb)
+                scopeIdxHead = String(hb, Charsets.UTF_8) + "}"
+            }
+            scopeIdx = idx; scopeIdxStamp = stamp
             true
         } catch (_: Throwable) { false }
+    }
+    // One card's text from the compact file, or null when what is there isn't a card (then the index is dropped, so the
+    // next call does the full build).
+    private fun scopeReadAt(raf: java.io.RandomAccessFile, v: Long): String? {
+        val st = v ushr 32; val len = (v and 0xffffffffL).toInt()
+        val b = ByteArray(len)
+        raf.seek(st); raf.readFully(b)
+        if (b[0] != '{'.code.toByte() || b[len - 1] != '}'.code.toByte()) return null
+        return String(b, Charsets.UTF_8)
+    }
+    // Call with scopeListLock held, after scopeIndexReady(). The cards asked for that exist, by id.
+    private fun scopeCardsRead(ids: List<String>): Map<String, String> {
+        val idx = scopeIdx ?: return emptyMap()
+        val out = LinkedHashMap<String, String>()
+        java.io.RandomAccessFile(java.io.File(filesDir, SCOPE_COMPACT), "r").use { raf ->
+            for (id in ids) {
+                val v = idx[id] ?: continue
+                val card = scopeReadAt(raf, v)
+                if (card == null) {
+                    scopeIdx = null; scopeIdxHead = ""; scopeIdxStamp = 0L
+                    java.io.File(filesDir, SCOPE_OFFSETS).delete()
+                    return out
+                }
+                out[id] = card
+            }
+        }
+        return out
     }
     // 3.6.3: how many index builds are under way (scopeHead waits a little for one, then lets the page read the list
     // itself instead of holding it until the build is done).
@@ -4570,7 +4682,7 @@ class MainActivity : Activity() {
 
         @android.webkit.JavascriptInterface
         fun scopeCardJson(id: String): String = try {
-            synchronized(scopeListLock) { if (this@MainActivity.scopeIndexReady()) this@MainActivity.scopeIdx?.get(id) ?: "" else "" }
+            synchronized(scopeListLock) { if (this@MainActivity.scopeIndexReady()) this@MainActivity.scopeCardsRead(listOf(id))[id] ?: "" else "" }
         } catch (_: Throwable) { "" }
 
         @android.webkit.JavascriptInterface
@@ -4579,9 +4691,8 @@ class MainActivity : Activity() {
                 val ok = this@MainActivity.scopeIndexReady()
                 if (!ok || this@MainActivity.scopeIdx == null) "" else {
                     val sb = StringBuilder("{"); var first = true
-                    for (id in ids.split(',')) {
-                        val k = id.trim(); if (k.isEmpty()) continue
-                        val v = this@MainActivity.scopeIdx?.get(k) ?: continue
+                    val got = this@MainActivity.scopeCardsRead(ids.split(',').map { it.trim() }.filter { it.isNotEmpty() })
+                    for ((k, v) in got) {
                         if (!first) sb.append(',')
                         first = false
                         sb.append(org.json.JSONObject.quote(k)).append(':').append(v)
@@ -4816,12 +4927,14 @@ class MainActivity : Activity() {
         fun posterDataUrl(month: String): String {
             if (!BuildConfig.SHOW_POSTERS) return ""
             return try {
-                val f = java.io.File(this@MainActivity.filesDir, "poster_" + month.filter { it.isLetterOrDigit() || it == '-' || it == '_' } + ".jpg")
-                val bytes = if (f.exists()) f.readBytes() else try {
-                    // A poster that ships inside the app (PPV shows, whose pages aren't on the schedule site).
-                    this@MainActivity.assets.open("posters/" + month.filter { it.isLetterOrDigit() || it == '-' || it == '_' } + ".jpg").use { it.readBytes() }
-                } catch (_: Exception) { null }
-                if (bytes == null) "" else "data:image/jpeg;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                // 3.6.4: an address the app answers (picResponse) instead of the whole picture as text
+                val m = month.filter { it.isLetterOrDigit() || it == '-' || it == '_' }
+                val f = java.io.File(this@MainActivity.filesDir, "poster_$m.jpg")
+                if (m.isEmpty()) ""
+                else if (f.exists()) "/__tvpic/f/poster_$m.jpg?v=" + f.lastModified()
+                else if (this@MainActivity.assetExists("posters/$m.jpg")) "/__tvpic/a/posters/$m.jpg?v=" + BuildConfig.VERSION_CODE
+                // A poster that ships inside the app (PPV shows, whose pages aren't on the schedule site).
+                else ""
             } catch (_: Exception) { "" }
         }
 
@@ -4854,7 +4967,7 @@ class MainActivity : Activity() {
         fun factionsJson(): String = this@MainActivity.rosterFactions()
 
         // A faction's logo from the private branding folder (res/drawable-nodpi/faction_logo_<id>.png, with
-        // "-" written as "_"), as a data address. Empty when the build doesn't have it: the page shows text.
+        // "-" written as "_"), as an address the app serves (3.6.4; a data address before). Empty when the build doesn't have it: the page shows text.
         @android.webkit.JavascriptInterface
         fun factionLogo(id: String): String {
             return try {
@@ -4862,12 +4975,11 @@ class MainActivity : Activity() {
                     "faction_logo_" + id.replace('-', '_'), "drawable", this@MainActivity.packageName
                 )
                 if (resId == 0) return ""
-                val bytes = this@MainActivity.resources.openRawResource(resId).use { it.readBytes() }
-                "data:image/png;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                this@MainActivity.picRes(resId)
             } catch (_: Exception) { "" }
         }
 
-        // A wrestler's photo from the private branding folder, as a data address: the copy made by
+        // A wrestler's photo from the private branding folder, as an address the app serves (3.6.4): the copy made by
         // scripts/make_wrestler_spots.py (res/drawable-nodpi/wspot_<name>.jpg, 480 x 720), else an original
         // (wrestler_<name>.jpg or .png) still in that folder. <name> is lower case, anything that is not a letter or
         // digit written as "_". Private builds only; empty when there is none: the page shows initials.
@@ -4888,9 +5000,7 @@ class MainActivity : Activity() {
                     if (resId != 0) break
                 }
                 if (resId == 0) return ""
-                val bytes = res.openRawResource(resId).use { it.readBytes() }
-                val mime = if (bytes.size > 3 && bytes[0] == 0x89.toByte()) "image/png" else "image/jpeg"
-                "data:" + mime + ";base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                this@MainActivity.picRes(resId)
             } catch (_: Exception) { "" }
         }
 
@@ -4908,8 +5018,7 @@ class MainActivity : Activity() {
                     if (resId != 0) break
                 }
                 if (resId == 0) return ""
-                val bytes = res.openRawResource(resId).use { it.readBytes() }
-                "data:image/png;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                this@MainActivity.picRes(resId)
             } catch (_: Exception) { "" }
         }
 
@@ -4918,8 +5027,7 @@ class MainActivity : Activity() {
         fun spotStars(): String {
             if (!BuildConfig.SHOW_POSTERS) return ""
             return try {
-                val bytes = this@MainActivity.assets.open("spot_stars.jpg").use { it.readBytes() }
-                "data:image/jpeg;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                if (this@MainActivity.assetExists("spot_stars.jpg")) "/__tvpic/a/spot_stars.jpg?v=" + BuildConfig.VERSION_CODE else ""
             } catch (_: Exception) { "" }
         }
 

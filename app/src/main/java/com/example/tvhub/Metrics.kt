@@ -272,6 +272,20 @@ class Metrics(context: Context) {
         enqueue("page_ready", props, System.currentTimeMillis())
     }
 
+    /**
+     * 3.6.4: the app built its StarScope card index. kind "fast" (from the positions kept by the last build) or "full"
+     * (through the whole list), how long it took, how many cards, and how long after the app started it finished.
+     */
+    fun scopeIndex(kind: String, buildMs: Long, cards: Int, sinceStartMs: Long) {
+        if (!enabled) return
+        val props = baseProps(curUrl ?: "", curHost ?: "", curPath ?: "")
+        props.put("kind", if (kind == "fast") "fast" else "full")
+        props.put("build_ms", buildMs)
+        props.put("cards", cards)
+        if (sinceStartMs in 0..86_400_000L) props.put("since_start_ms", sinceStartMs)
+        enqueue("scope_index", props, System.currentTimeMillis())
+    }
+
     /** A remote key was pressed: keeps the session alive while someone is using the app on one page. */
     fun touch() {
         if (!enabled) return
