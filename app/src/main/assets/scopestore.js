@@ -315,6 +315,32 @@
     } catch (e) { return 0; }
   };
 
+  // 3.6.5: the ids of the cards that may pass a page's test, from the app (scopeIdsWith), already fetched, or null when
+  // the page should go through the whole list as before. h.groups: lists of name keys (as the cards key their people),
+  // a card needing one of each list; h.tv: title ids, a card needing one of them. m: the card map the page holds (only
+  // this page's own stand-in qualifies). A page still runs its own test on each card: these are only the candidates.
+  window.__tvScopeIdsWith = function(h, m) {
+    try {
+      if (REAL || !HEADC || !FIX || !H || !H.scopeIdsWith || !h || m !== LAZY) return null;
+      var D = HEADC.D || {}, XD = HEADC.XD || {}, A = HEADC.A || [];
+      // a card that leaves a field out takes the header's default: only safe while those defaults are empty
+      if ((Array.isArray(D.p) && D.p.length) || (h.tv && h.tv.length && Array.isArray(XD.tv) && XD.tv.length)) return null;
+      var groups = [];
+      (h.groups || []).forEach(function(g) {
+        var want = {}, ns = [];
+        g.forEach(function(k) { if (k) want[k] = 1; });
+        for (var n = 0; n < A.length; n++) { var a = A[n]; if (Array.isArray(a) && a.some(function(k) { return want[k] === 1; })) ns.push(n); }
+        groups.push(ns);
+      });
+      if (!groups.length && !(h.tv && h.tv.length)) return null;
+      var t0 = Date.now(), raw = H.scopeIdsWith(JSON.stringify({ g: groups, tv: h.tv || [] })) || '', ids = raw ? JSON.parse(raw) : null;
+      perf.ms += Date.now() - t0;
+      if (!Array.isArray(ids)) return null;
+      window.__tvScopeWarm(ids);
+      return ids;
+    } catch (e) { return null; }
+  };
+
   // Your build saves each updated list: the full list (scopeListSave), then this compact copy for the pages.
   window.__tvScopeSaveCompact = function(c) {
     try { return !!(H && H.scopeListSaveC && H.scopeListSaveC(compact(c))); } catch (e) { return false; }

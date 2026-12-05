@@ -148,9 +148,11 @@
     years: completeYears, through: through, from: coverFrom, thru: coverThru, covered: covered, unlogged: unlogged,
     hasName: hasName, together: together, twoOnTwo: twoOnTwo, inComp: inComp, isTitle: isTitle,
     // Every covered match passing test(v), newest first. withSegments (2.118.0): segments too (a complete career's intro).
-    find: function(test, withSegments) {
-      var out = [];
-      Object.keys(map || {}).forEach(function(id) { var v = map[id]; if (v && v.x && (withSegments || v.x.k !== 'segment') && covered(v.d) && test(v)) out.push({ id: id, v: v }); });
+    // 3.6.5: hint ({ groups: [[name keys], …] } or { tv: [title ids] }): every card the test can pass has those, so only
+    // the app's candidates are looked at (window.__tvScopeIdsWith), not the whole list.
+    find: function(test, withSegments, hint) {
+      var out = [], ids = hint && window.__tvScopeIdsWith ? window.__tvScopeIdsWith(hint, map) : null;
+      (ids || Object.keys(map || {})).forEach(function(id) { var v = map[id]; if (v && v.x && (withSegments || v.x.k !== 'segment') && covered(v.d) && test(v)) out.push({ id: id, v: v }); });
       return out.sort(function(a, b) { return String(b.v.d).localeCompare(String(a.v.d)) || ((+a.v.n || 0) - (+b.v.n || 0)); });
     },
     // A match as the site's search would list it: the shape the team, wrestler and title pages already draw.

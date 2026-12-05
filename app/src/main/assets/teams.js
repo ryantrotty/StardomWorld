@@ -1049,7 +1049,8 @@
     ds.sort();
     var P = S.plan(ds[0]);
     if (!P.only) return null;
-    var all = S.find(function(v) { return S.twoOnTwo(v) && scWith(S, v, t.members); });
+    // 3.6.5: only cards with both partners (every spelling), not the whole list
+    var all = S.find(function(v) { return S.twoOnTwo(v) && scWith(S, v, t.members); }, false, { groups: t.members.map(function(m) { return scNames(m).map(ccNorm); }) });
     if (!all.length) return null;
     var once = S.oneEach ? S.oneEach(all) : all;
     var ch = once.filter(function(x) { return S.isTitle(x.v); }).length, tl = once.filter(function(x) { return S.inComp(x.v, 'tagleague'); }).length;
@@ -1378,7 +1379,7 @@
     var S = SC(), names = [api.W.name, api.W.search].concat(ALIAS[String(api.W.name).toLowerCase()] || [], api.W.aka || []), want = names.map(ccNorm);
     function mine(p) { return p[0].some(function(k) { return want.indexOf(k) >= 0; }); }
     function where(v) { var at = null; (v.p || []).forEach(function(sd, i) { sd.forEach(function(p, j) { if (!at && mine(p)) at = [i, j]; }); }); return at; }
-    var vids = S.find(function(v) { return !!where(v); }, true), seen = {}, matches = [], segs = [];
+    var vids = S.find(function(v) { return !!where(v); }, true, { groups: [want] }), seen = {}, matches = [], segs = [];   // 3.6.5: only cards with her
     vids.forEach(function(x) {
       var v = x.v;
       x.at = where(v);

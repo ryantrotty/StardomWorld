@@ -3183,6 +3183,75 @@ class MainActivity : Activity() {
         }
         return out
     }
+    // 3.6.5: which cards have which wrestlers and titles, so a wrestler, tag team or title page asks for just its own
+    // cards instead of the whole list (assets/scopestore.js __tvScopeIdsWith). Built from the compact file the first
+    // time a page asks, once per list. person: participant number (the header's A list) -> cards; tv: title id -> cards;
+    // always: cards whose participants aren't in the compact numbered form (every such card is handed back).
+    private class ScopeWho(val stamp: Long, val ids: Array<String>, val person: HashMap<Int, IntArray>,
+                           val tv: HashMap<String, IntArray>, val always: IntArray)
+    private var scopeWho: ScopeWho? = null
+    private fun bytesAt(s: ByteArray, at: Int, end: Int, pat: ByteArray): Boolean {
+        if (at + pat.size > end) return false
+        for (k in pat.indices) if (s[at + k] != pat[k]) return false
+        return true
+    }
+    // Call with scopeListLock held, after scopeIndexReady().
+    private fun scopeWhoReady(): ScopeWho? {
+        val idx = scopeIdx ?: return null
+        scopeWho?.let { if (it.stamp == scopeIdxStamp) return it }
+        val s = java.io.File(filesDir, SCOPE_COMPACT).readBytes()
+        val P = "\"p\":[".toByteArray(Charsets.UTF_8); val TV = "\"tv\":[".toByteArray(Charsets.UTF_8)
+        val Q = '"'.code.toByte(); val BS = '\\'.code.toByte(); val OS = '['.code.toByte(); val CS = ']'.code.toByte()
+        val MINUS = '-'.code.toByte(); val D0 = '0'.code.toByte(); val D9 = '9'.code.toByte()
+        val ids = ArrayList<String>(idx.size)
+        val person = HashMap<Int, ArrayList<Int>>(4096); val tv = HashMap<String, ArrayList<Int>>(64); val always = ArrayList<Int>()
+        for ((id, v) in idx) {
+            val ord = ids.size; ids.add(id)
+            val st = (v ushr 32).toInt(); val end = st + (v and 0xffffffffL).toInt()
+            if (end > s.size) return null
+            var i = st
+            var odd = false
+            val seen = HashSet<Int>()
+            while (i < end) {
+                if (s[i] == Q && bytesAt(s, i, end, P)) {
+                    i += P.size
+                    var depth = 1
+                    while (i < end && depth > 0) {
+                        val b = s[i]
+                        if (b == OS) { depth++; i++ }
+                        else if (b == CS) { depth--; i++ }
+                        else if (b == Q) { odd = true; i++; while (i < end && s[i] != Q) { if (s[i] == BS) i++; i++ }; i++ }
+                        else if (b == MINUS || b in D0..D9) {
+                            var neg = false; if (b == MINUS) { neg = true; i++ }
+                            var n = 0; while (i < end && s[i] in D0..D9) { n = n * 10 + (s[i] - D0); i++ }
+                            seen.add(if (neg) n - 1 else n)   // -1-n stands for n (the winning side's mark)
+                        } else i++
+                    }
+                } else if (s[i] == Q && bytesAt(s, i, end, TV)) {
+                    i += TV.size
+                    while (i < end && s[i] != CS) {
+                        if (s[i] == Q) {
+                            val a = i + 1; i = a
+                            while (i < end && s[i] != Q) { if (s[i] == BS) i++; i++ }
+                            tv.getOrPut(String(s, a, i - a, Charsets.UTF_8)) { ArrayList() }.add(ord)
+                        }
+                        i++
+                    }
+                } else if (s[i] == Q) {
+                    // any other text: skip it whole, so nothing inside it is mistaken for a key
+                    i++; while (i < end && s[i] != Q) { if (s[i] == BS) i++; i++ }; i++
+                } else i++
+            }
+            for (n in seen) person.getOrPut(n) { ArrayList() }.add(ord)
+            if (odd) always.add(ord)
+        }
+        val w = ScopeWho(scopeIdxStamp, ids.toTypedArray(),
+            HashMap<Int, IntArray>(person.size).also { m -> person.forEach { (k, l) -> m[k] = l.toIntArray() } },
+            HashMap<String, IntArray>(tv.size).also { m -> tv.forEach { (k, l) -> m[k] = l.toIntArray() } },
+            always.toIntArray())
+        scopeWho = w
+        return w
+    }
     // 3.6.3: how many index builds are under way (scopeHead waits a little for one, then lets the page read the list
     // itself instead of holding it until the build is done).
     private val scopeIdxWarming = java.util.concurrent.atomic.AtomicInteger(0)
@@ -4698,6 +4767,37 @@ class MainActivity : Activity() {
                         sb.append(org.json.JSONObject.quote(k)).append(':').append(v)
                     }
                     sb.append('}').toString()
+                }
+            }
+        } catch (_: Throwable) { "" }
+
+        // 3.6.5: the ids of the cards that may have these wrestlers or titles (a page then checks each card itself):
+        // {"g":[[n,…],…],"tv":[id,…]}: every group (any of its participant numbers) and, when given, any of the titles.
+        // A JSON list of ids, or "" when the app can't tell (the page then reads the whole list, as before).
+        @android.webkit.JavascriptInterface
+        fun scopeIdsWith(q: String): String = try {
+            synchronized(scopeListLock) {
+                val o = org.json.JSONObject(q)
+                val ga = o.optJSONArray("g") ?: org.json.JSONArray(); val ta = o.optJSONArray("tv") ?: org.json.JSONArray()
+                val w = if (this@MainActivity.scopeIndexReady()) this@MainActivity.scopeWhoReady() else null
+                if (w == null || (ga.length() == 0 && ta.length() == 0)) "" else {
+                    val sets = ArrayList<HashSet<Int>>()
+                    for (gi in 0 until ga.length()) {
+                        val g = ga.getJSONArray(gi); val one = HashSet<Int>()
+                        for (k in 0 until g.length()) { val l = w.person[g.getInt(k)]; if (l != null) for (x in l) one.add(x) }
+                        for (x in w.always) one.add(x)
+                        sets.add(one)
+                    }
+                    if (ta.length() > 0) {
+                        val one = HashSet<Int>()
+                        for (k in 0 until ta.length()) { val l = w.tv[ta.getString(k)]; if (l != null) for (x in l) one.add(x) }
+                        sets.add(one)
+                    }
+                    val got = sets[0]
+                    for (si in 1 until sets.size) got.retainAll(sets[si])
+                    val arr = org.json.JSONArray()
+                    for (ord in got) arr.put(w.ids[ord])
+                    arr.toString()
                 }
             }
         } catch (_: Throwable) { "" }

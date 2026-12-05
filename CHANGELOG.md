@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.5
+
+- **Fix: the home page redrew about a hundred cards nobody sees.** `sitecards.js` turned every site video card into a StarScope card, including the site's own home rows, which the app hides and replaces with its own (0.56 s per home page, 1.3–2.5 s just after start). Those are now left as they are. The cards it does draw are fetched from the app in one call, instead of one call per card.
+- **Wrestler, tag team and championship pages no longer read the whole StarScope list** (about 0.8 s each, and the memory for 4.6 MB). The app now keeps which cards have which wrestlers and titles (built once per list, the first time a page asks: `scopeIdsWith`), and these pages look only at those cards (`__tvScopeIdx.find` with a hint). Each page still checks every card with its own test, so it finds the same matches. The faction, era and StarScope list pages still read the whole list for now.
+
 ## 3.6.4
 
 - **Fix: My Favorites took about 4.2 s to draw its cards.** The app's own pictures (wrestler photos and cut-outs, faction logos, show posters, the star background) went to the page as text inside its HTML. A cut-out is about 440 KB, and each wrestler card has a photo and a cut-out, all passed and decoded while the page waited. The app now gives the page a short address (`/__tvpic/…`) and serves the picture from the app when the page asks, like any other picture. Same pictures; they can appear a moment after their card. This also helps Tag Teams, the wrestler pages, the Eras page, the menu (faction logos and the Wrestlers spotlight) and the schedule's posters.

@@ -453,7 +453,7 @@
   function scTitleCount() {
     var S = window.__tvScopeIdx;
     if (!S || !S.find) return 0;
-    var L = S.find(function(v) { return S.isTitle(v, P); });
+    var L = S.find(function(v) { return S.isTitle(v, P); }, false, { tv: [P] });   // 3.6.5: only this title's cards
     return (S.oneEach ? S.oneEach(L) : L).length;
   }
   function recordsHtml() {
