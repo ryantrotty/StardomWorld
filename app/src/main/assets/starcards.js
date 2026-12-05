@@ -96,6 +96,9 @@
   }
   function through(y) {
     if (!THRU) {
+      // 3.4.0: from the kept summaries (assets/scopestore.js) when they belong to this list, without the whole list
+      var SX = null; try { SX = window.__tvScopeX ? window.__tvScopeX() : null; } catch (e) { SX = null; }
+      if (SX && SX.thru) { THRU = SX.thru; return THRU[String(y)] || ''; }
       THRU = {};
       Object.keys(map || {}).forEach(function(id) { var d = String((map[id] || {}).d || ''); if (d.length === 10) { var k = d.slice(0, 4); if (!THRU[k] || d > THRU[k]) THRU[k] = d; } });
     }

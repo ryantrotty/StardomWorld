@@ -18,21 +18,31 @@
   var TP0 = 'https://www.stardom-world.com/storage/generated/images/thumbnail/960x540/content-';
   var HEAD = { z: 1, D: 1, XD: 1, TP: 1, A: 1, map: 1 };
 
-  function expand(c) {
-    if (!c || !c.z || !c.map) return c;
-    var D = c.D || {}, XD = c.XD || {}, A = c.A || [], TP = c.TP || '', dk = Object.keys(D), xk = Object.keys(XD), m = c.map, i, k;
+  // One card back to its full form (the header's D, XD, A and TP; see above).
+  function fixer(c) {
+    var D = c.D || {}, XD = c.XD || {}, A = c.A || [], TP = c.TP || '', dk = Object.keys(D), xk = Object.keys(XD);
     function one(e) { return typeof e === 'number' ? (e < 0 ? [A[-1 - e], true] : [A[e], false]) : e; }
     function side(sd) { return Array.isArray(sd) ? sd.map(one) : sd; }
-    for (var id in m) {
-      var v = m[id];
-      if (!v || typeof v !== 'object') continue;
+    return function(v) {
+      if (!v || typeof v !== 'object') return v;
+      var i, k;
       for (i = 0; i < dk.length; i++) { k = dk[i]; if (!(k in v)) v[k] = D[k]; }
       if (v.x && typeof v.x === 'object') for (i = 0; i < xk.length; i++) { k = xk[i]; if (!(k in v.x)) v.x[k] = XD[k]; }
       if (Array.isArray(v.p)) v.p = v.p.map(side);
       if (typeof v.th === 'string' && v.th.charAt(0) === '~') v.th = TP + v.th.slice(1);
-    }
+      return v;
+    };
+  }
+  function headOnly(c) {
     var out = {};
-    Object.keys(c).forEach(function(h) { if (!HEAD[h]) out[h] = c[h]; });
+    Object.keys(c).forEach(function(h) { if (!HEAD[h] && h !== 'n') out[h] = c[h]; });
+    return out;
+  }
+  function expand(c) {
+    if (!c || !c.z || !c.map) return c;
+    var fix = fixer(c), m = c.map;
+    for (var id in m) fix(m[id]);
+    var out = headOnly(c);
     out.map = m;
     return out;
   }
@@ -70,25 +80,170 @@
     return JSON.stringify(out);
   }
 
-  var tried = false;
+  // ---- 3.4.0: cards one at a time ----
+  // The app keeps the cards by video id (MainActivity.kt scopeIndexReady), so a page that only looks cards up (the video
+  // page, home, Recently Watched, a show's row) asks for just those, and never receives or unpacks the whole list. The
+  // list's map is a stand-in that fetches a card the first time it is asked for. Anything that goes through every card
+  // (Object.keys, for…in, saving, a change) gets the whole list first, once, and from then on the stand-in is that list.
+  var perf = { ms: 0, kb: 0, how: 'none', cards: 0 };
+  window.__tvScopePerf = perf;
+  var tried = false, HEADC = null, FIX = null, CACHE = {}, REAL = null, LAZY = null, MISSING = {};
+  function headKey(h) { return h ? String(h.t) + '|' + String(h.s) + '|' + String(h.n) : ''; }
+  function fetchCard(id) {
+    if (CACHE.hasOwnProperty(id)) return CACHE[id] === MISSING ? undefined : CACHE[id];
+    var t0 = Date.now(), raw = '';
+    try { raw = H.scopeCard(id) || ''; } catch (e) { raw = ''; }
+    var v;
+    try { v = raw ? FIX(JSON.parse(raw)) : undefined; } catch (e) { v = undefined; }
+    CACHE[id] = v === undefined ? MISSING : v;
+    perf.ms += Date.now() - t0; perf.kb += raw.length / 1024; perf.cards++;
+    return v;
+  }
+  // The whole list (map), read once. null when it can't be read.
+  function wholeMap() {
+    if (REAL) return REAL;
+    var t0 = Date.now(), raw = '', L = null;
+    try { raw = H.scopeListLoadC() || ''; if (raw) L = expand(JSON.parse(raw)); } catch (e) { L = null; }
+    perf.ms += Date.now() - t0; perf.kb += raw.length / 1024; perf.how = 'compact';
+    raw = '';
+    if (!L || !L.map) return null;
+    REAL = L.map;
+    // cards already handed out stay the same objects
+    Object.keys(CACHE).forEach(function(id) { if (CACHE[id] !== MISSING && REAL[id]) REAL[id] = CACHE[id]; });
+    CACHE = {};
+    setTimeout(function() { keepExtras(REAL, HEADC); }, 1500);
+    return REAL;
+  }
+  var NUM = /^[0-9]+$/;
+  function lazyMap() {
+    var target = {};
+    return new Proxy(target, {
+      get: function(t, k) {
+        if (REAL) return REAL[k];
+        if (typeof k === 'string' && NUM.test(k)) return fetchCard(k);
+        return Reflect.get(t, k);
+      },
+      has: function(t, k) {
+        if (REAL) return k in REAL;
+        if (typeof k === 'string' && NUM.test(k)) return fetchCard(k) !== undefined;
+        return Reflect.has(t, k);
+      },
+      ownKeys: function() { var m = wholeMap(); return m ? Reflect.ownKeys(m) : []; },
+      getOwnPropertyDescriptor: function(t, k) {
+        if (REAL) { var d = Object.getOwnPropertyDescriptor(REAL, k); if (d) d.configurable = true; return d; }
+        if (typeof k === 'string' && NUM.test(k)) { var v = fetchCard(k); return v === undefined ? undefined : { value: v, writable: true, enumerable: true, configurable: true }; }
+        return undefined;
+      },
+      set: function(t, k, v) { var m = wholeMap(); if (m) m[k] = v; return true; },
+      deleteProperty: function(t, k) { var m = wholeMap(); if (m) delete m[k]; return true; },
+      defineProperty: function(t, k, d) { var m = wholeMap(); if (m) Object.defineProperty(m, k, d); return true; }
+    });
+  }
   // The list ({ t, s, f, map, ... }) or null. force: read it again (a newer list was just saved).
   window.__tvScopeLoad = function(force) {
     if (!force && window.__tvScopeList && window.__tvScopeList.map) return window.__tvScopeList;
     if (!force && tried) return null;
     tried = true;
-    var t0 = Date.now(), raw = '', L = null, how = '';
-    try { if (H && H.scopeListLoadC) { raw = H.scopeListLoadC() || ''; if (raw) { L = expand(JSON.parse(raw)); how = 'compact'; } } } catch (e) { L = null; }
+    HEADC = null; FIX = null; CACHE = {}; REAL = null; LAZY = null; XC = undefined;
+    var t0 = Date.now(), raw = '', L = null;
+    // the cards one at a time, when the app has them by id
+    try { raw = (H && H.scopeHead && H.scopeCard) ? (H.scopeHead() || '') : ''; } catch (e) { raw = ''; }
+    if (raw) {
+      try { HEADC = JSON.parse(raw); } catch (e) { HEADC = null; }
+      if (HEADC && HEADC.z) {
+        FIX = fixer(HEADC);
+        L = headOnly(HEADC);
+        LAZY = L.map = lazyMap();
+        perf.ms += Date.now() - t0; perf.kb += raw.length / 1024; perf.how = 'lazy';
+        window.__tvScopeList = L;
+        return L;
+      }
+      HEADC = null;
+    }
+    // otherwise the whole list, as before
+    raw = '';
+    try { if (H && H.scopeListLoadC) { raw = H.scopeListLoadC() || ''; if (raw) { L = expand(JSON.parse(raw)); perf.how = 'compact'; } } } catch (e) { L = null; }
     if (!L || !L.map) {
       L = null;
-      try { if (H && H.scopeListLoad) { raw = H.scopeListLoad() || ''; if (raw) { L = JSON.parse(raw); how = 'full'; } } } catch (e) { L = null; }
+      try { if (H && H.scopeListLoad) { raw = H.scopeListLoad() || ''; if (raw) { L = JSON.parse(raw); perf.how = 'full'; } } } catch (e) { L = null; }
       // no compact copy yet: write one, so the next page reads that
       if (L && L.map && H && H.scopeListSaveC) { try { H.scopeListSaveC(compact(L)); } catch (e) {} }
     }
-    window.__tvScopePerf = { ms: Date.now() - t0, kb: Math.round(raw.length / 1024), how: how || 'none' };
+    perf.ms += Date.now() - t0; perf.kb += raw.length / 1024;
     raw = '';
-    if (L && L.map) { window.__tvScopeList = L; return L; }
+    if (L && L.map) { REAL = L.map; window.__tvScopeList = L; return L; }
     return null;
   };
+
+  // ---- 3.4.0: summaries, so pages that only need these skip the whole list ----
+  // Worked out once from the whole list by whichever page has it, kept by the app (scope_extra.json) with the list's
+  // stamp (t | s | number of cards), and used by every page until the list changes:
+  //  thru: each year's last logged date (starcards.js through()), over: show names in English (shownames.js),
+  //  sets / dates: each show's cards by set and by date (scopeplayer.js), stats: the home page's numbers (homestats.js).
+  function makeExtras(map) {
+    var thru = {}, over = {}, sets = {}, dates = {}, sh = {}, m = {}, ti = {}, ppl = {}, n = 0;
+    Object.keys(map).forEach(function(id) {
+      var v = map[id];
+      n++;
+      if (!v || typeof v !== 'object') return;
+      var d = String(v.d || '');
+      if (d.length === 10) { var y = d.slice(0, 4); if (!thru[y] || d > thru[y]) thru[y] = d; }
+      if (v.she && v.sh) over[v.sh] = v.she;
+      if (v.ss && v.ss.ne && v.ss.n) over[v.ss.n] = v.ss.ne;
+      var sk = String(v.vs || v.sid || '');
+      if (sk) (sets[sk] || (sets[sk] = [])).push(id);
+      if (v.d) (dates[d] || (dates[d] = [])).push(id);
+      var X = v.x;
+      if (!X || X.k === 'segment') return;
+      var k = X.m || id;
+      m[k] = 1;
+      if ((X.tv && X.tv.length) || (X.ti && X.ti.length)) ti[k] = 1;
+      var sid = String(v.ss && v.vs ? v.vs : (v.sid || ''));
+      if (sid && !/^(collection|extra)$/.test(String(v.sr || ''))) sh[sid] = 1;
+      (v.p || []).forEach(function(sd) { (sd || []).forEach(function(pp) { if (pp && pp[0] && pp[0][0]) ppl[pp[0][0]] = 1; }); });
+    });
+    return { v: 1, n: n, thru: thru, over: over, sets: sets, dates: dates,
+      stats: { sh: Object.keys(sh).length, m: Object.keys(m).length, ti: Object.keys(ti).length, ppl: Object.keys(ppl).length } };
+  }
+  function listKey(map, h) {
+    if (h) return headKey(h);
+    var L = window.__tvScopeList;
+    return L ? String(L.t) + '|' + String(L.s) + '|' + Object.keys(map).length : '';
+  }
+  var XC;   // this page's summaries (undefined: not read yet)
+  function readExtras(key) {
+    try { var e = JSON.parse((H && H.scopeExtraLoad && H.scopeExtraLoad()) || 'null'); if (e && e.v === 1 && e.k === key) return e; } catch (e) {}
+    return null;
+  }
+  function keepExtras(map, h) {
+    try {
+      if (!map || !H || !H.scopeExtraSave) return null;
+      var key = listKey(map, h);
+      if (!key) return null;
+      var have = readExtras(key);
+      if (have) return have;
+      var e = makeExtras(map);
+      e.k = key;
+      H.scopeExtraSave(JSON.stringify(e));
+      return e;
+    } catch (e) { return null; }
+  }
+  // The summaries for the current list, or null. Read from the app; worked out from the whole list (and kept) only when
+  // the kept ones belong to an older list.
+  window.__tvScopeX = function() {
+    if (XC !== undefined) return XC;
+    var L = window.__tvScopeLoad();
+    if (!L || !L.map) return (XC = null);
+    // your build changes the page's list in place as new matches come in; then the page works them out itself
+    if (L.map !== LAZY && L.map !== REAL) return (XC = null);
+    var key = HEADC && !REAL ? headKey(HEADC) : '';
+    if (key) { XC = readExtras(key); if (XC) return XC; }
+    var m = wholeMap() || REAL;
+    if (!m) return (XC = null);
+    XC = keepExtras(m, HEADC);
+    return XC;
+  };
+
   // Your build saves each updated list: the full list (scopeListSave), then this compact copy for the pages.
   window.__tvScopeSaveCompact = function(c) {
     try { return !!(H && H.scopeListSaveC && H.scopeListSaveC(compact(c))); } catch (e) { return false; }

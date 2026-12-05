@@ -2,6 +2,14 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.4.0
+
+Leaner pages, from the 3.1.1 usage stats: every page still spent about 0.9 s reading the whole StarScope list, Fire TV pages took about 7 s to settle and the home page was the slowest of all.
+- **StarScope cards one at a time:** the app now keeps the StarScope cards by video id between pages (built once per list, in the background at start and after each update). A page gets the list's header and asks for just the cards it looks up, so the video page, home and Recently Watched no longer receive or unpack the whole list. Anything that goes through every card (wrestler, team, title, match type and Shows pages, saving a list) still gets the whole list, once, as before (assets/scopestore.js).
+- **Kept summaries:** each year's last logged date, show names in English, each show's cards (by set and by date) and the home page's StarScope numbers are worked out once from the whole list and kept with the list's stamp. The video page's Up next / card order (scopeplayer.js), show names (shownames.js), the complete-years checks (starcards.js) and the home page's numbers (homestats.js) use them, so they no longer need the whole list. When the list changes, the next page that has the whole list works them out again.
+- **Home page, Recently Watched:** public builds read the site's My page for Recently Watched on every home visit (sometimes loading it in a hidden frame). Now the saved row is used when no video page was opened since it was read and it is under 30 minutes old, and when it is read, it waits 2.5 s so the first screenful draws first. Your build (from the sheet) is unchanged.
+- **Usage stats:** `page_ready`'s `scope_read` is `lazy` when the page only needed some cards (`scope_cards`: how many); `compact` now means the page needed the whole list (docs/USAGE_METRICS.md).
+
 ## 3.3.0
 
 Top Rated Matches: 625 matches, a filter bar, and no dead ends.

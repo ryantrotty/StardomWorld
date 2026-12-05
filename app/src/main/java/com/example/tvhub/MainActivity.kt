@@ -2225,6 +2225,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         // The screen is kept on only while a video plays (assets/keepawake.js); otherwise Google TV's ambient mode can start.
         metrics = Metrics(this)
+        scopeIndexWarm()   // 3.4.0: the StarScope cards by id, ready before the first page asks
         density = resources.displayMetrics.density
         // The schedule refresh runs from onResume, which always follows onCreate.
 
@@ -2845,6 +2846,63 @@ class MainActivity : Activity() {
         tmp.writeText(json)
         if (!tmp.renameTo(f)) { f.writeText(json); tmp.delete() }
     }
+    // 3.4.0: the StarScope cards by video id, from the compact list, kept by the app between pages. A page asks for the
+    // cards it needs one at a time (assets/scopestore.js), so most pages never receive or unpack the whole list. Built
+    // once per list (on a background thread at start and after each update); about the size of the compact file.
+    private var scopeIdx: HashMap<String, String>? = null
+    private var scopeIdxHead: String = ""
+    private var scopeIdxStamp = 0L
+    // Call with scopeListLock held. False when there is no compact list (or it is older than the full one).
+    private fun scopeIndexReady(): Boolean {
+        val c = java.io.File(filesDir, SCOPE_COMPACT); val f = java.io.File(filesDir, "scope_list.json")
+        if (!c.exists() || (f.exists() && c.lastModified() < f.lastModified())) { scopeIdx = null; scopeIdxHead = ""; return false }
+        val stamp = c.lastModified() * 31 + c.length()
+        if (scopeIdx != null && scopeIdxStamp == stamp) return true
+        scopeIdx = null; scopeIdxHead = ""
+        val s = c.readText()
+        val mi = s.indexOf("\"map\":{")
+        if (mi < 0) return false
+        var head = s.substring(0, mi).trimEnd()
+        if (head.endsWith(",")) head = head.substring(0, head.length - 1)
+        val idx = HashMap<String, String>(8192)
+        var i = mi + 7
+        val n = s.length
+        fun skipWs() { while (i < n && s[i].isWhitespace()) i++ }
+        while (true) {
+            skipWs()
+            if (i >= n || s[i] == '}') break
+            if (s[i] == ',') { i++; continue }
+            if (s[i] != '"') return false
+            val ke = s.indexOf('"', i + 1)
+            if (ke < 0) return false
+            val key = s.substring(i + 1, ke)
+            i = ke + 1
+            skipWs()
+            if (i >= n || s[i] != ':') return false
+            i++
+            skipWs()
+            if (i >= n || s[i] != '{') return false
+            // one card: to its matching brace, minding text in quotes
+            val st = i
+            var depth = 0; var inStr = false
+            while (i < n) {
+                val ch = s[i]
+                if (inStr) { if (ch == '\\') i++ else if (ch == '"') inStr = false }
+                else if (ch == '"') inStr = true
+                else if (ch == '{') depth++
+                else if (ch == '}') { depth--; if (depth == 0) { i++; break } }
+                i++
+            }
+            if (depth != 0) return false
+            idx[key] = s.substring(st, i)
+        }
+        scopeIdx = idx; scopeIdxHead = "$head}"; scopeIdxStamp = stamp
+        return true
+    }
+    private fun scopeIndexWarm() {
+        Thread { try { synchronized(scopeListLock) { scopeIndexReady() } } catch (_: Throwable) {} }.start()
+    }
+
     private val scopeSplitLock = Any()
     private fun scopePrefs() = getSharedPreferences("starscope", MODE_PRIVATE)
     private fun scopeSplit(): Boolean = synchronized(scopeSplitLock) {
@@ -2868,6 +2926,7 @@ class MainActivity : Activity() {
                     java.io.File(filesDir, SCOPE_COMPACT).delete()
                     // 3.1.0: the compact copy pages read (assets/scopestore.js), made here once per download
                     try { writeScopeCompact(scopeCompact(cards!!, now, at)) } catch (_: Throwable) {}
+                    scopeIndexWarm()
                 }
                 val ro = d.optJSONObject("roster") ?: org.json.JSONObject()
                 java.io.File(filesDir, "scope_roster.json").writeText(ro.toString())
@@ -4290,8 +4349,60 @@ class MainActivity : Activity() {
         @android.webkit.JavascriptInterface
         fun scopeListSaveC(json: String): Boolean = try {
             synchronized(scopeListLock) { this@MainActivity.writeScopeCompact(json) }
+            this@MainActivity.scopeIndexWarm()
             true
         } catch (_: Throwable) { false }
+
+        // 3.4.0 (assets/scopestore.js): the compact list's header (t, s, f, pub, D, XD, TP, A, plus n: how many cards),
+        // or "" when the app has no compact list. Then one card ("" when there is none) or several (a JSON object).
+        @android.webkit.JavascriptInterface
+        fun scopeHead(): String = try {
+            synchronized(scopeListLock) {
+                if (!this@MainActivity.scopeIndexReady()) "" else {
+                    val h = this@MainActivity.scopeIdxHead
+                    h.substring(0, h.length - 1) + ",\"n\":" + (this@MainActivity.scopeIdx?.size ?: 0) + "}"
+                }
+            }
+        } catch (_: Throwable) { "" }
+
+        @android.webkit.JavascriptInterface
+        fun scopeCard(id: String): String = try {
+            synchronized(scopeListLock) { if (this@MainActivity.scopeIndexReady()) this@MainActivity.scopeIdx?.get(id) ?: "" else "" }
+        } catch (_: Throwable) { "" }
+
+        @android.webkit.JavascriptInterface
+        fun scopeCards(ids: String): String = try {
+            synchronized(scopeListLock) {
+                val ok = this@MainActivity.scopeIndexReady()
+                if (!ok || this@MainActivity.scopeIdx == null) "" else {
+                    val sb = StringBuilder("{"); var first = true
+                    for (id in ids.split(',')) {
+                        val k = id.trim(); if (k.isEmpty()) continue
+                        val v = this@MainActivity.scopeIdx?.get(k) ?: continue
+                        if (!first) sb.append(',')
+                        first = false
+                        sb.append(org.json.JSONObject.quote(k)).append(':').append(v)
+                    }
+                    sb.append('}').toString()
+                }
+            }
+        } catch (_: Throwable) { "" }
+
+        // 3.4.0: small summaries of the list worked out by a page that had the whole list (assets/scopestore.js): each
+        // year's last logged date, show-name overrides, the cards of each show and the home page's numbers. Pages that
+        // only need these then skip the whole list. The page checks they belong to the current list.
+        @android.webkit.JavascriptInterface
+        fun scopeExtraLoad(): String = try {
+            val f = java.io.File(filesDir, "scope_extra.json"); if (f.exists()) f.readText() else ""
+        } catch (_: Exception) { "" }
+
+        @android.webkit.JavascriptInterface
+        fun scopeExtraSave(json: String): Boolean = try {
+            val tmp = java.io.File(filesDir, "scope_extra.json.tmp"); val f = java.io.File(filesDir, "scope_extra.json")
+            tmp.writeText(json)
+            if (!tmp.renameTo(f)) { f.writeText(json); tmp.delete() }
+            true
+        } catch (_: Exception) { false }
 
         // StarScope is readable in this build (2.76.0): yours, from the sheet; any other, once the published file is
         // switched on for public builds.
@@ -11055,6 +11166,9 @@ class MainActivity : Activity() {
         (function(){
           if (window.__tvListNav) return;
           window.__tvListNav = true;
+          // 3.4.0: a video page was opened, so the site's viewing history may have changed: the home page asks My page
+          // again next time (loadRecentlyWatched). Otherwise the home page uses its saved Recently Watched row for 30 min.
+          if (/^\/(set\/[0-9]+\/)?contents\/[0-9]+/.test(location.pathname)) { try { localStorage.setItem('tvRecentDirty', '1'); } catch (e) {} }
           if (/[?&]tvcomm=/.test(location.search)) return;   // the Community page does its own key handling
 
           function isHome() {
@@ -11779,6 +11893,15 @@ class MainActivity : Activity() {
             loadRecentlyWatched(css);
           }
 
+          // 3.4.0: the saved row is still right when no video page was opened since it was read and it is under 30 min old.
+          // Then the home page skips My page (a full site page read, sometimes loaded in a hidden frame) on that visit.
+          function recentStillFresh() {
+            try {
+              var c = readCache(), at = Number(localStorage.getItem('tvRecentAt') || 0);
+              return !!(c.recent && c.recent.length) && localStorage.getItem('tvRecentDirty') !== '1' && Date.now() - at < 30 * 60000;
+            } catch (e) { return false; }
+          }
+          function recentRead() { try { localStorage.setItem('tvRecentAt', String(Date.now())); localStorage.removeItem('tvRecentDirty'); } catch (e) {} }
           function loadRecentlyWatched(css) {
             if (window.__tvRecentLoading) return;
             window.__tvRecentLoading = true;
@@ -11794,7 +11917,9 @@ class MainActivity : Activity() {
               });
               return;
             }
-            loadRecentFromSite(css);
+            if (recentStillFresh()) return;
+            // 3.4.0: asked once the page has settled, so it doesn't compete with drawing the first screenful
+            setTimeout(function() { loadRecentFromSite(css); }, 2500);
           }
           function loadRecentFromSite(css) {
 
@@ -11813,7 +11938,7 @@ class MainActivity : Activity() {
                   return;
                 }
                 var items = extractList(doc, HISTORY_RE, 12);
-                var finish = function(list) { writeCache('recent', list.length ? list : null); showRecent(list, css); };
+                var finish = function(list) { writeCache('recent', list.length ? list : null); recentRead(); showRecent(list, css); };
                 if (items.length) finish(items);
                 else if (!/viewing history|視聴履歴|閲覧履歴/i.test(html)) {
                   // The heading is missing from the plain page: it may be drawn by script.

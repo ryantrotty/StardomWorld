@@ -69,7 +69,8 @@ Each event carries:
   page never settled and the 4.8 s limit was used); `drawn_ms`: to the app's own page being on screen (app pages).
 - `app_drawn`: whether the page is one the app draws itself.
 - `scope_ms`, `scope_kb`, `scope_read`: reading the StarScope list on that page (time, size, `compact` or `full`;
-  missing when the page didn't need it).
+  missing when the page didn't need it). 3.4.0: `lazy` when the page only asked for the cards it needed, one at a
+  time (`scope_cards`: how many); `compact` then means the page needed the whole list.
 - `heap_mb`: memory the page's scripts use.
 
 ## Error tracking

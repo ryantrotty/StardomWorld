@@ -66,7 +66,7 @@
     var o = { ready_ms: Math.round(performance.now()) }, P = window.__tvScopePerf;
     if (timedOut) o.timed_out = true;
     if (drawnAt) o.drawn_ms = drawnAt;
-    if (P) { o.scope_ms = P.ms; o.scope_kb = P.kb; o.scope_read = P.how; }
+    if (P && P.how !== 'none') { o.scope_ms = P.ms; o.scope_kb = Math.round(P.kb); o.scope_read = P.how; if (P.cards) o.scope_cards = P.cards; }
     try { var m = performance.memory; if (m && m.usedJSHeapSize) o.heap_mb = Math.round(m.usedJSHeapSize / 1048576); } catch (e) {}
     try { H.pagePerf(seq, JSON.stringify(o)); } catch (e) {}
   }
