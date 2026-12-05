@@ -28,6 +28,9 @@
   var FOLD_SEL = 'a.tv-card, a.tv-thumbnail-link, .content-list-item, article, iframe, [id^="tv"]';
   // 3.6.8: the element behind each part of the signature, so a page that never settles can say what kept changing
   var sigEls = [], lastEls = [], lastChange = '', lastChangeMs = 0, waitOn = '';
+  // 3.6.10: how often the check below ran, when it first ran, its longest gap and when it first got to the first screen
+  // (a busy page runs it far less than every 120 ms), sent with a timed-out page
+  var checks = 0, check1 = 0, lastCheck = 0, gapMax = 0, foldAt = 0;
   function label(el) {
     if (!el || !el.tagName) return '?';
     if (el.id) return '#' + el.id;
@@ -94,6 +97,8 @@
       // 3.6.8: what it was still waiting for, and what in the first screen changed last (and when, from the load start)
       if (waitOn) o.wait_on = waitOn;
       if (lastChange) { o.last_change = lastChange.slice(0, 60); o.last_change_ms = lastChangeMs; }
+      o.checks = checks; o.check1_ms = check1; o.check_gap_ms = gapMax;
+      if (foldAt) o.fold_at_ms = foldAt;
     }
     if (drawnAt) o.drawn_ms = drawnAt;
     if (P && P.how !== 'none') { o.scope_ms = P.ms; o.scope_kb = Math.round(P.kb); o.scope_read = P.how; if (P.cards) o.scope_cards = P.cards; if (P.why) o.scope_why = P.why; if (P.wait != null) o.scope_wait_ms = P.wait; if (P.build != null) o.scope_build_ms = P.build; }
@@ -139,12 +144,17 @@
     try { H.pageReady(seq); } catch (e) {}
   }
   function check() {
-    var now = Date.now();
+    var now = Date.now(), pn = Math.round(performance.now());
+    checks++;
+    if (!check1) check1 = pn;
+    if (lastCheck && pn - lastCheck > gapMax) gapMax = pn - lastCheck;
+    lastCheck = pn;
     if (now - t0 > 4800) { finish(true); return; }
     if (document.readyState === 'loading' || !document.body) { waitOn = 'loading'; stableAt = 0; return; }
     if (!document.getElementById('tv-app-style')) { waitOn = 'style'; stableAt = 0; return; }
     if (jumping()) { waitOn = 'jump'; stableAt = 0; return; }
     if (!translated()) { waitOn = 'translate'; stableAt = 0; return; }
+    if (!foldAt) foldAt = pn;
     var s = sig();
     if (s !== lastSig || !stableAt) {
       if (lastSig && s !== lastSig) noteChange(lastSig, s);

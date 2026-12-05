@@ -568,9 +568,9 @@
     return each.join(' vs ');
   }
   function eventLine(v) { return [(ja ? v.ej : v.e)].concat((ja ? v.fj : v.f) || []).filter(Boolean).join(' · '); }
-  function showsList() {
+  function showsList(only) {
     var by = {};
-    homeList().forEach(function(x) {
+    (only || homeList()).forEach(function(x) {
       // 2.105.0: a video from another set than its match's show (English commentary linked to the Japanese match) is
       // listed under its own set's show, so each set stays its own show here while the match is kept once.
       var sid = String(x.v.ss && x.v.vs ? x.v.vs : (x.v.sid || ''));
@@ -1333,7 +1333,20 @@
     X.faction = facMembers;
     X.unitSide = unitSide;   // 2.121.0: (v, side index, faction id)
     X.oneLine = oneLine;
-    X.show = function(sid) { return map ? showsBy()[String(sid)] || null : null; };
+    // 3.6.10: one show from its own cards (kept summaries' sets), not the whole list, when the app has the cards by id
+    var ONE = {}, ONE_AT = null;
+    X.show = function(sid) {
+      if (!map) return null;
+      sid = String(sid);
+      if (SHOWS && SHOWS_AT === map) return SHOWS[sid] || null;
+      if (ONE_AT !== map) { ONE = {}; ONE_AT = map; }
+      if (ONE.hasOwnProperty(sid)) return ONE[sid];
+      var ids = window.__tvScopeShowIds ? window.__tvScopeShowIds(sid, map) : null;
+      if (!ids) return showsBy()[sid] || null;
+      var L = [];
+      ids.forEach(function(id) { var v = map[id]; if (v && v.x) L.push({ id: id, v: v }); });
+      return (ONE[sid] = L.length ? showsList(L).filter(function(s) { return s.sid === sid; })[0] || null : null);
+    };
     X.shows = function(from, to) { var o = []; if (!map) return o; var by = showsBy(); Object.keys(by).forEach(function(k) { var d = String(by[k].date || ''); if (d && d >= (from || '') && (!to || d <= to)) o.push(by[k]); }); return o; };
     X.showCard = function(sid) { var s = X.show(sid); return s ? showCard(s) : ''; };
     X.showCss = scopedCss;

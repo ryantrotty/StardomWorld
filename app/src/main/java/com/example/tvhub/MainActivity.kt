@@ -3258,8 +3258,14 @@ class MainActivity : Activity() {
     }
     // 3.6.9: built by the index's own thread right after the index (scopeIndexWarm), without holding the list's lock, so
     // the first wrestler, team, title or faction page after a start no longer waits for it (3.7 s in 3.6.8).
+    // 3.6.10: and it waits until the first page says it is ready, or 10 s after the start, so it no longer competes
+    // with the first home page (whose menu and styles got slower in 3.6.9). A page that needs it sooner starts it at once.
     @Volatile private var scopeWhoBuilding = false
+    private val scopeWhoGo = java.util.concurrent.CountDownLatch(1)
+    @Volatile private var scopeWhoAsked = false
+    private val scopeStartedAt = SystemClock.uptimeMillis()
     private fun scopeWhoWait() {
+        if (scopeWhoBuilding) { scopeWhoAsked = true; scopeWhoGo.countDown() }
         val t0 = SystemClock.uptimeMillis()
         while (scopeWhoBuilding && SystemClock.uptimeMillis() - t0 < 5000) Thread.sleep(20)
     }
@@ -3331,10 +3337,19 @@ class MainActivity : Activity() {
             finally { scopeIdxWarming.decrementAndGet() }
             // 3.6.9: then the wrestler/title/faction lookup, at background priority, outside the lock
             try {
+                scopeWhoBuilding = true
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+                // 3.6.10: not before the first page is ready (plus a second for what it does next), or 10 s after the start
+                if (scopeWhoGo.count > 0L) {
+                    val left = 10_000L - (SystemClock.uptimeMillis() - scopeStartedAt)
+                    if (scopeWhoGo.await(left.coerceIn(0L, 10_000L), java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                        val r0 = SystemClock.uptimeMillis()
+                        while (!scopeWhoAsked && SystemClock.uptimeMillis() - r0 < 1000) Thread.sleep(50)
+                    }
+                    scopeWhoGo.countDown()
+                }
                 val (idx, st) = synchronized(scopeListLock) { Pair(scopeIdx, scopeIdxStamp) }
                 if (idx != null && scopeWho?.stamp != st) {
-                    scopeWhoBuilding = true
-                    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
                     val w = scopeWhoBuild(idx, st)
                     synchronized(scopeListLock) { if (w != null && scopeIdxStamp == st) scopeWho = w }
                 }
@@ -5336,6 +5351,7 @@ class MainActivity : Activity() {
 
         @android.webkit.JavascriptInterface
         fun pageReady(seq: Int) {
+            this@MainActivity.scopeWhoGo.countDown()   // 3.6.10: the lookup may be built now
             handler.post { onTransitionReady(seq) }
         }
 

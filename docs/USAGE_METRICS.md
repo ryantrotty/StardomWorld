@@ -90,6 +90,9 @@ Each event carries:
   (`loading`, `style`, `jump`, `translate`, `fold`: the first screen kept changing, `pictures`), and the first-screen
   element that changed last as `element:kind:index` (element: `#id` or `tag.class`; kind: `count`, `size`, `move`, or
   `height` for a page with no cards), with when it changed (ms from the start of the load).
+  `checks`, `check1_ms`, `check_gap_ms`, `fold_at_ms` (3.6.10, only with `timed_out`): how many times the readiness
+  check ran (it is meant to run every 120 ms), when it first ran, its longest gap between two runs, and when it first got
+  as far as the first screen (all ms from the start of the load). Few checks or a long gap: the page was too busy to look.
   `inj_top` (3.6.3): the three slowest of those scripts, `name:ms` separated by commas (for example
   `favorites:5200,starcards:310,teams:90`); names are the asset file without `.js`, or the app's script without `Js`.
   Sent only while usage numbers are on, which is also when the app marks the laps.

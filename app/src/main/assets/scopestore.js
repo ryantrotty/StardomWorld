@@ -215,7 +215,7 @@
   //  thru: each year's last logged date (starcards.js through()), over: show names in English (shownames.js),
   //  sets / dates: each show's cards by set and by date (scopeplayer.js), stats: the home page's numbers (homestats.js).
   function makeExtras(map) {
-    var thru = {}, over = {}, sets = {}, dates = {}, sh = {}, m = {}, ti = {}, ppl = {}, n = 0;
+    var thru = {}, over = {}, sets = {}, dates = {}, sh = {}, m = {}, ti = {}, ppl = {}, n = 0, sx = {};
     Object.keys(map).forEach(function(id) {
       var v = map[id];
       n++;
@@ -227,6 +227,9 @@
       var sk = String(v.vs || v.sid || '');
       if (sk) (sets[sk] || (sets[sk] = [])).push(id);
       if (v.d) (dates[d] || (dates[d] = [])).push(id);
+      // 3.6.10: a card whose show (starcards.js showsList) is not its set: listed under its show too
+      var shw = String(v.ss && v.vs ? v.vs : (v.sid || ''));
+      if (shw && shw !== sk) (sx[shw] || (sx[shw] = [])).push(id);
       var X = v.x;
       if (!X || X.k === 'segment') return;
       var k = X.m || id;
@@ -236,7 +239,7 @@
       if (sid && !/^(collection|extra)$/.test(String(v.sr || ''))) sh[sid] = 1;
       (v.p || []).forEach(function(sd) { (sd || []).forEach(function(pp) { if (pp && pp[0] && pp[0][0]) ppl[pp[0][0]] = 1; }); });
     });
-    return { v: 1, n: n, thru: thru, over: over, sets: sets, dates: dates,
+    return { v: 1, n: n, thru: thru, over: over, sets: sets, dates: dates, sx: sx,
       stats: { sh: Object.keys(sh).length, m: Object.keys(m).length, ti: Object.keys(ti).length, ppl: Object.keys(ppl).length } };
   }
   function listKey(map, h) {
@@ -255,7 +258,7 @@
       var key = listKey(map, h);
       if (!key) return null;
       var have = readExtras(key);
-      if (have) return have;
+      if (have && have.sx) return have;   // 3.6.10: kept before sx: worked out again once
       var e = makeExtras(map);
       e.k = key;
       H.scopeExtraSave(JSON.stringify(e));
@@ -374,6 +377,22 @@
       CARRIERS[id] = o;
       return o;
     } catch (e) { return null; }
+  };
+  // 3.6.10: the ids of the cards that may be on show sid (its set's cards and those listed under it from another set,
+  // from the kept summaries), already fetched and in the list's own order; null when the page should go through the
+  // whole list as before. The page still groups them itself (starcards.js showsList).
+  window.__tvScopeShowIds = function(sid, m) {
+    try {
+      if (REAL || !HEADC || !FIX || m !== LAZY) return null;
+      var e = window.__tvScopeX();
+      if (REAL || !e || !e.sets || !e.sx) return null;
+      var seen = {}, ids = [];
+      (e.sets[sid] || []).concat(e.sx[sid] || []).forEach(function(id) { id = String(id); if (!seen[id]) { seen[id] = 1; ids.push(id); } });
+      if (ids.some(function(id) { return !/^\d{1,9}$/.test(id); })) return null;
+      ids.sort(function(a, b) { return Number(a) - Number(b); });   // as Object.keys lists the whole list's ids
+      window.__tvScopeWarm(ids);
+      return ids;
+    } catch (x) { return null; }
   };
   // 3.6.6: how many cards the list has, from the app's header, without listing them (null: count them as before)
   window.__tvScopeSize = function(m) { return m === LAZY && HEADC && HEADC.n != null ? Number(HEADC.n) : null; };

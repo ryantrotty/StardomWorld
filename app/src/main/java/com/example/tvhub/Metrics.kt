@@ -255,7 +255,7 @@ class Metrics(context: Context) {
         val path = curPath ?: return
         val o = try { JSONObject(json) } catch (_: Exception) { return }
         val props = baseProps(curUrl ?: "", curHost ?: "", path)
-        for (k in listOf("ready_ms", "drawn_ms", "scope_ms", "scope_kb", "scope_cards", "heap_mb", "inj_ms", "scope_wait_ms", "scope_build_ms", "inj_at", "html_ms", "dcl_ms", "last_change_ms")) {
+        for (k in listOf("ready_ms", "drawn_ms", "scope_ms", "scope_kb", "scope_cards", "heap_mb", "inj_ms", "scope_wait_ms", "scope_build_ms", "inj_at", "html_ms", "dcl_ms", "last_change_ms", "checks", "check1_ms", "check_gap_ms", "fold_at_ms")) {
             val v = o.optDouble(k, Double.NaN)
             if (!v.isNaN() && v >= 0 && v < 1e7) props.put(k, v.toLong())
         }

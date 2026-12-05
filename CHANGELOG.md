@@ -2,6 +2,12 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.10
+
+- **Faster first home page after a start:** the app's wrestler, title and faction lookup is now built only after the first page says it is ready (or 10 s after the start), so it no longer competes with that page. In 3.6.9 it ran during the first home page, whose menu and styles took 1.0–1.7 s, slower than in 3.6.8. A wrestler, team, title or faction page opened before then starts the build at once.
+- **The era page's must-see shows no longer read the whole StarScope list** (about 1.3–1.5 s). Each show is drawn from its own cards, found through the kept summaries (cards by set, plus a new list of cards whose show is another set's), in the same order and grouped the same way as before. If the summaries on the TV were kept before 3.6.10, the first era page reads the whole list once and keeps them again.
+- **Usage stats:** a page that times out also sends how often its readiness check ran (`checks`), when it first ran (`check1_ms`), its longest gap (`check_gap_ms`) and when it first reached the first screen (`fold_at_ms`) (docs/USAGE_METRICS.md).
+
 ## 3.6.9
 
 - **Fix: faction matches were badly undercounted** (era rivalries, faction pages, opponent factions). The sheet lists each wrestler's faction by its name ("Donna Del Mondo (DDM)"), and the faction rule compared it with the faction's id ("donna-del-mondo"), so a side with factions listed never counted. Both now count. Expected era rivalry counts, from today's published list: Queen's Quest v Oedo Tai 18 (was 1), STARS v Oedo Tai 44 (0), Donna Del Mondo v Cosmic Angels 86 (3), NEO GENESIS v HATE 96 (3), Mi Vida Loca v EXV 17 (1). A faction page's rival factions are kept by id again.
