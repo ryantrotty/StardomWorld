@@ -26,8 +26,17 @@
   // screen sits (a tall block counts only down to the bottom of the screen). A page with none of those (sign-in, a
   // plain site page) still goes by its height.
   var FOLD_SEL = 'a.tv-card, a.tv-thumbnail-link, .content-list-item, article, iframe, [id^="tv"]';
+  // 3.6.8: the element behind each part of the signature, so a page that never settles can say what kept changing
+  var sigEls = [], lastEls = [], lastChange = '', lastChangeMs = 0, waitOn = '';
+  function label(el) {
+    if (!el || !el.tagName) return '?';
+    if (el.id) return '#' + el.id;
+    var c = typeof el.className === 'string' ? el.className.trim().split(/\s+/)[0] : '';
+    return el.tagName.toLowerCase() + (c ? '.' + c : '');
+  }
   function sig() {
     var vh = window.innerHeight, list = document.querySelectorAll(FOLD_SEL), out = [], below = 0, i, r;
+    sigEls = [];
     for (i = 0; i < list.length && out.length < 80; i++) {
       r = list[i].getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) continue;
@@ -35,6 +44,7 @@
       below = 0;
       if (r.bottom <= 0) continue;
       out.push(Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.width) + ',' + Math.round(Math.min(r.bottom, vh)));
+      sigEls.push(list[i]);
     }
     if (!out.length) return 'h' + document.documentElement.scrollHeight;
     return out.length + ':' + out.join(';');
@@ -79,7 +89,12 @@
   function perf(timedOut) {
     if (!H.pagePerf) return;
     var o = { ready_ms: Math.round(performance.now()) }, P = window.__tvScopePerf;
-    if (timedOut) o.timed_out = true;
+    if (timedOut) {
+      o.timed_out = true;
+      // 3.6.8: what it was still waiting for, and what in the first screen changed last (and when, from the load start)
+      if (waitOn) o.wait_on = waitOn;
+      if (lastChange) { o.last_change = lastChange.slice(0, 60); o.last_change_ms = lastChangeMs; }
+    }
     if (drawnAt) o.drawn_ms = drawnAt;
     if (P && P.how !== 'none') { o.scope_ms = P.ms; o.scope_kb = Math.round(P.kb); o.scope_read = P.how; if (P.cards) o.scope_cards = P.cards; if (P.why) o.scope_why = P.why; if (P.wait != null) o.scope_wait_ms = P.wait; if (P.build != null) o.scope_build_ms = P.build; }
     if (window.__tvInjMs != null) o.inj_ms = Math.round(window.__tvInjMs);   // 3.5.0: first to last script the app put in
@@ -101,6 +116,21 @@
     try { var m = performance.memory; if (m && m.usedJSHeapSize) o.heap_mb = Math.round(m.usedJSHeapSize / 1048576); } catch (e) {}
     try { H.pagePerf(seq, JSON.stringify(o)); } catch (e) {}
   }
+  // 3.6.8: which part of the first screen changed: the first element whose place or size differs, or the count
+  function noteChange(a, b) {
+    var pa = a.split(':'), pb = b.split(':'), kind = 'move';
+    if (pa[0].charAt(0) === 'h' || pb[0].charAt(0) === 'h') { lastChange = 'height'; lastChangeMs = Math.round(performance.now()); return; }
+    if (pa[0] !== pb[0]) kind = 'count';
+    var xa = (pa[1] || '').split(';'), xb = (pb[1] || '').split(';'), i = 0;
+    while (i < xa.length && i < xb.length && xa[i] === xb[i]) i++;
+    var el = sigEls[i] || lastEls[i];
+    if (kind === 'move' && xa[i] && xb[i]) {
+      var qa = xa[i].split(','), qb = xb[i].split(',');
+      kind = (qa[2] !== qb[2] || qa[3] - qa[1] !== qb[3] - qb[1]) ? 'size' : 'move';
+    }
+    lastChange = label(el) + ':' + kind + ':' + i;
+    lastChangeMs = Math.round(performance.now());
+  }
   function finish(timedOut) {
     if (done) return;
     done = true;
@@ -111,11 +141,17 @@
   function check() {
     var now = Date.now();
     if (now - t0 > 4800) { finish(true); return; }
-    if (document.readyState === 'loading' || !document.body || !document.getElementById('tv-app-style') || jumping() || !translated()) { stableAt = 0; return; }
+    if (document.readyState === 'loading' || !document.body) { waitOn = 'loading'; stableAt = 0; return; }
+    if (!document.getElementById('tv-app-style')) { waitOn = 'style'; stableAt = 0; return; }
+    if (jumping()) { waitOn = 'jump'; stableAt = 0; return; }
+    if (!translated()) { waitOn = 'translate'; stableAt = 0; return; }
     var s = sig();
-    if (s !== lastSig || !stableAt) { lastSig = s; stableAt = now; return; }
-    if (now - stableAt < 350) return;
-    if (!foldPictures() && now - t0 < 2500) return;
+    if (s !== lastSig || !stableAt) {
+      if (lastSig && s !== lastSig) noteChange(lastSig, s);
+      lastSig = s; lastEls = sigEls; stableAt = now; waitOn = 'fold'; return;
+    }
+    if (now - stableAt < 350) { waitOn = 'fold'; return; }
+    if (!foldPictures() && now - t0 < 2500) { waitOn = 'pictures'; return; }
     finish();
   }
   var tm = setInterval(check, 120);

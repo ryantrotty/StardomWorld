@@ -86,6 +86,10 @@ Each event carries:
   `inj_at`, `html_ms`, `dcl_ms` (3.6.7): ms from the start of the page's load to the app's first script, to the site's
   page having arrived (navigation responseEnd) and to DOMContentLoaded finishing. With `ready_ms` they split a slow
   page into the site's own loading and the app's work.
+  `wait_on`, `last_change`, `last_change_ms` (3.6.8, only with `timed_out`): what the page was still waiting for
+  (`loading`, `style`, `jump`, `translate`, `fold`: the first screen kept changing, `pictures`), and the first-screen
+  element that changed last as `element:kind:index` (element: `#id` or `tag.class`; kind: `count`, `size`, `move`, or
+  `height` for a page with no cards), with when it changed (ms from the start of the load).
   `inj_top` (3.6.3): the three slowest of those scripts, `name:ms` separated by commas (for example
   `favorites:5200,starcards:310,teams:90`); names are the asset file without `.js`, or the app's script without `Js`.
   Sent only while usage numbers are on, which is also when the app marks the laps.

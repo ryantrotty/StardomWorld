@@ -146,7 +146,7 @@
   // window.__tvScopeIdx, not __tvScope: that one (further down) belongs to the menus and card check.
   window.__tvScopeIdx = {
     years: completeYears, through: through, from: coverFrom, thru: coverThru, covered: covered, unlogged: unlogged,
-    hasName: hasName, together: together, twoOnTwo: twoOnTwo, inComp: inComp, isTitle: isTitle,
+    hasName: hasName, together: together, twoOnTwo: twoOnTwo, inComp: inComp, isTitle: isTitle, unitHint: function(id) { return unitHint(id); },
     // Every covered match passing test(v), newest first. withSegments (2.118.0): segments too (a complete career's intro).
     // 3.6.5: hint ({ groups: [[name keys], …] } or { tv: [title ids] }): every card the test can pass has those, so only
     // the app's candidates are looked at (window.__tvScopeIdsWith), not the whole list.
@@ -197,8 +197,20 @@
   // the faction when she has no faction on that match but carries it on some other logged match, or is on factions.json's
   // list. The side is the faction's when nobody on it carries another faction, two or more count, and they are more than
   // half of the side.
-  var KNOWN = null, KNOWN_AT = null;
+  var KNOWN = null, KNOWN_AT = null, KNOWNL = {}, KNOWNL_AT = null;
   function knownKeys(id) {
+    // 3.6.8: from the app (who is listed with each faction), so this doesn't go through the whole list
+    var ck = window.__tvScopeCarrierKeys ? window.__tvScopeCarrierKeys(id, map) : null;
+    if (ck) {
+      if (KNOWNL_AT !== map) { KNOWNL = {}; KNOWNL_AT = map; }
+      var o2 = KNOWNL[id];
+      if (!o2) {
+        o2 = {}; Object.keys(ck).forEach(function(k) { o2[k] = 1; });
+        var F2 = facMembers(id); if (F2) F2.keys.forEach(function(k) { o2[k] = 1; });
+        o2.__fj = 1; KNOWNL[id] = o2;
+      }
+      return o2;
+    }
     if (!KNOWN || KNOWN_AT !== map) {
       KNOWN = {}; KNOWN_AT = map;
       Object.keys(map || {}).forEach(function(k) {
@@ -223,6 +235,8 @@
     });
     return !other && n >= 2 && n * 2 > sd.length;
   }
+  // 3.6.8: a faction for window.__tvScopeIdsWith: its id and its listed members' keys
+  function unitHint(id) { var F = facMembers(id); return { fa: id, keys: F ? F.keys : [] }; }
   function facVersus(v, fa, fb) {
     var A = facMembers(fa), B = facMembers(fb), sides = v.p || [], ia = -1, ib = -1;
     if (!A || !B) return false;
@@ -232,7 +246,9 @@
   function pairList(kind, a, b, from, to) {
     var out = [];
     // 3.6.6: wrestler a against wrestler b: only the cards with both (the app's candidates), not the whole list
-    var ids = kind === 'v' && window.__tvScopeIdsWith ? window.__tvScopeIdsWith({ groups: [[norm(a)], [norm(b)]] }, map) : null;
+    // 3.6.8: faction a against faction b: only the cards where each could have a side (see unitHint)
+    var ids = !window.__tvScopeIdsWith ? null : kind === 'v' ? window.__tvScopeIdsWith({ groups: [[norm(a)], [norm(b)]] }, map)
+      : (facMembers(a) && facMembers(b) ? window.__tvScopeIdsWith({ units: [unitHint(a), unitHint(b)] }, map) : null);
     (ids || Object.keys(map || {})).forEach(function(id) {
       var v = map[id];
       if (!v || (v.x && v.x.k === 'segment') || (from && String(v.d || '') < from) || (to && String(v.d || '') > to)) return;

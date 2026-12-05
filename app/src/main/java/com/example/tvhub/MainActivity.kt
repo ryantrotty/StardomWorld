@@ -3187,9 +3187,62 @@ class MainActivity : Activity() {
     // cards instead of the whole list (assets/scopestore.js __tvScopeIdsWith). Built from the compact file the first
     // time a page asks, once per list. person: participant number (the header's A list) -> cards; tv: title id -> cards;
     // always: cards whose participants aren't in the compact numbered form (every such card is handed back).
+    // 3.6.8: also fa: faction id -> cards whose wrestlers' factions (x.fa) name it; carriers: faction id -> participant
+    // numbers of the wrestlers listed with it on some card (the faction page counts them for it on other matches too).
     private class ScopeWho(val stamp: Long, val ids: Array<String>, val person: HashMap<Int, IntArray>,
-                           val tv: HashMap<String, IntArray>, val always: IntArray)
+                           val tv: HashMap<String, IntArray>, val always: IntArray,
+                           val fa: HashMap<String, IntArray>, val carriers: HashMap<String, IntArray>)
     private var scopeWho: ScopeWho? = null
+    // A small JSON reader for the arrays in a card (p, fa): lists, whole numbers, text, null, true, false.
+    private class JsonCur(val s: ByteArray, var i: Int, val end: Int)
+    private fun jsonVal(c: JsonCur): Any? {
+        val s = c.s
+        while (c.i < c.end && (s[c.i] == ' '.code.toByte() || s[c.i] == '\n'.code.toByte() || s[c.i] == '\r'.code.toByte() || s[c.i] == '\t'.code.toByte())) c.i++
+        if (c.i >= c.end) throw IllegalStateException("end")
+        val b = s[c.i].toInt().toChar()
+        when {
+            b == '[' -> {
+                c.i++
+                val out = ArrayList<Any?>()
+                while (true) {
+                    while (c.i < c.end && (s[c.i] == ' '.code.toByte() || s[c.i] == ','.code.toByte() || s[c.i] == '\n'.code.toByte())) c.i++
+                    if (c.i >= c.end) throw IllegalStateException("end")
+                    if (s[c.i] == ']'.code.toByte()) { c.i++; return out }
+                    out.add(jsonVal(c))
+                }
+            }
+            b == '"' -> {
+                val a = c.i + 1; c.i = a
+                var esc = false
+                while (c.i < c.end && s[c.i] != '"'.code.toByte()) { if (s[c.i] == '\\'.code.toByte()) { esc = true; c.i++ }; c.i++ }
+                val raw = String(s, a, c.i - a, Charsets.UTF_8)
+                c.i++
+                return if (esc) (try { org.json.JSONArray("[\"" + raw + "\"]").getString(0) } catch (_: Exception) { raw }) else raw
+            }
+            b == 'n' -> { c.i += 4; return null }
+            b == 't' -> { c.i += 4; return true }
+            b == 'f' -> { c.i += 5; return false }
+            b == '-' || b in '0'..'9' -> {
+                val a = c.i; c.i++
+                while (c.i < c.end && (s[c.i].toInt().toChar().let { it in '0'..'9' || it == '.' || it == 'e' || it == 'E' || it == '+' || it == '-' })) c.i++
+                val t = String(s, a, c.i - a, Charsets.US_ASCII)
+                return t.toIntOrNull() ?: t.toDoubleOrNull()
+            }
+            b == '{' -> {   // not expected inside p or fa: skip it whole
+                var depth = 0; var inStr = false
+                while (c.i < c.end) {
+                    val ch = s[c.i]
+                    if (inStr) { if (ch == '\\'.code.toByte()) c.i++ else if (ch == '"'.code.toByte()) inStr = false }
+                    else if (ch == '"'.code.toByte()) inStr = true
+                    else if (ch == '{'.code.toByte()) depth++
+                    else if (ch == '}'.code.toByte()) { depth--; if (depth == 0) { c.i++; return emptyMap<String, Any?>() } }
+                    c.i++
+                }
+                throw IllegalStateException("end")
+            }
+            else -> throw IllegalStateException("bad")
+        }
+    }
     private fun bytesAt(s: ByteArray, at: Int, end: Int, pat: ByteArray): Boolean {
         if (at + pat.size > end) return false
         for (k in pat.indices) if (s[at + k] != pat[k]) return false
@@ -3200,55 +3253,58 @@ class MainActivity : Activity() {
         val idx = scopeIdx ?: return null
         scopeWho?.let { if (it.stamp == scopeIdxStamp) return it }
         val s = java.io.File(filesDir, SCOPE_COMPACT).readBytes()
-        val P = "\"p\":[".toByteArray(Charsets.UTF_8); val TV = "\"tv\":[".toByteArray(Charsets.UTF_8)
-        val Q = '"'.code.toByte(); val BS = '\\'.code.toByte(); val OS = '['.code.toByte(); val CS = ']'.code.toByte()
-        val MINUS = '-'.code.toByte(); val D0 = '0'.code.toByte(); val D9 = '9'.code.toByte()
+        val P = "\"p\":[".toByteArray(Charsets.UTF_8); val TV = "\"tv\":[".toByteArray(Charsets.UTF_8); val FA = "\"fa\":[".toByteArray(Charsets.UTF_8)
+        val Q = '"'.code.toByte(); val BS = '\\'.code.toByte()
         val ids = ArrayList<String>(idx.size)
         val person = HashMap<Int, ArrayList<Int>>(4096); val tv = HashMap<String, ArrayList<Int>>(64); val always = ArrayList<Int>()
+        val fa = HashMap<String, ArrayList<Int>>(64); val carriers = HashMap<String, HashSet<Int>>(64)
+        fun dec(x: Any?): Int? = (x as? Int)?.let { if (it < 0) -1 - it else it }   // -1-n stands for n (the winning side's mark)
         for ((id, v) in idx) {
             val ord = ids.size; ids.add(id)
             val st = (v ushr 32).toInt(); val end = st + (v and 0xffffffffL).toInt()
             if (end > s.size) return null
             var i = st
             var odd = false
+            var sides: List<*>? = null; var fas: List<*>? = null
+            val cardTv = ArrayList<String>()
+            try {
+                while (i < end) {
+                    if (s[i] == Q && bytesAt(s, i, end, P)) {
+                        val c = JsonCur(s, i + P.size - 1, end); val got = jsonVal(c) as? List<*>; i = c.i
+                        if (got == null) odd = true else if (sides == null) sides = got
+                    } else if (s[i] == Q && bytesAt(s, i, end, FA)) {
+                        val c = JsonCur(s, i + FA.size - 1, end); val got = jsonVal(c) as? List<*>; i = c.i
+                        if (got != null && fas == null) fas = got
+                    } else if (s[i] == Q && bytesAt(s, i, end, TV)) {
+                        val c = JsonCur(s, i + TV.size - 1, end); val got = jsonVal(c) as? List<*>; i = c.i
+                        got?.forEach { if (it is String) cardTv.add(it) }
+                    } else if (s[i] == Q) {
+                        // any other text: skip it whole, so nothing inside it is mistaken for a key
+                        i++; while (i < end && s[i] != Q) { if (s[i] == BS) i++; i++ }; i++
+                    } else i++
+                }
+            } catch (_: Exception) { odd = true }
             val seen = HashSet<Int>()
-            while (i < end) {
-                if (s[i] == Q && bytesAt(s, i, end, P)) {
-                    i += P.size
-                    var depth = 1
-                    while (i < end && depth > 0) {
-                        val b = s[i]
-                        if (b == OS) { depth++; i++ }
-                        else if (b == CS) { depth--; i++ }
-                        else if (b == Q) { odd = true; i++; while (i < end && s[i] != Q) { if (s[i] == BS) i++; i++ }; i++ }
-                        else if (b == MINUS || b in D0..D9) {
-                            var neg = false; if (b == MINUS) { neg = true; i++ }
-                            var n = 0; while (i < end && s[i] in D0..D9) { n = n * 10 + (s[i] - D0); i++ }
-                            seen.add(if (neg) n - 1 else n)   // -1-n stands for n (the winning side's mark)
-                        } else i++
-                    }
-                } else if (s[i] == Q && bytesAt(s, i, end, TV)) {
-                    i += TV.size
-                    while (i < end && s[i] != CS) {
-                        if (s[i] == Q) {
-                            val a = i + 1; i = a
-                            while (i < end && s[i] != Q) { if (s[i] == BS) i++; i++ }
-                            tv.getOrPut(String(s, a, i - a, Charsets.UTF_8)) { ArrayList() }.add(ord)
-                        }
-                        i++
-                    }
-                } else if (s[i] == Q) {
-                    // any other text: skip it whole, so nothing inside it is mistaken for a key
-                    i++; while (i < end && s[i] != Q) { if (s[i] == BS) i++; i++ }; i++
-                } else i++
-            }
+            sides?.forEach { sd -> (sd as? List<*>)?.forEach { e -> val n = dec(e); if (n != null) seen.add(n) else odd = true } ?: run { odd = true } }
             for (n in seen) person.getOrPut(n) { ArrayList() }.add(ord)
+            for (t in cardTv) tv.getOrPut(t) { ArrayList() }.add(ord)
             if (odd) always.add(ord)
+            fas?.forEachIndexed { si, fsd ->
+                val sd = sides?.getOrNull(si) as? List<*>
+                (fsd as? List<*>)?.forEachIndexed { j, f ->
+                    if (f is String && f.isNotEmpty()) {
+                        val l = fa.getOrPut(f) { ArrayList() }; if (l.isEmpty() || l[l.size - 1] != ord) l.add(ord)
+                        dec(sd?.getOrNull(j))?.let { carriers.getOrPut(f) { HashSet() }.add(it) }
+                    }
+                }
+            }
         }
         val w = ScopeWho(scopeIdxStamp, ids.toTypedArray(),
             HashMap<Int, IntArray>(person.size).also { m -> person.forEach { (k, l) -> m[k] = l.toIntArray() } },
             HashMap<String, IntArray>(tv.size).also { m -> tv.forEach { (k, l) -> m[k] = l.toIntArray() } },
-            always.toIntArray())
+            always.toIntArray(),
+            HashMap<String, IntArray>(fa.size).also { m -> fa.forEach { (k, l) -> m[k] = l.toIntArray() } },
+            HashMap<String, IntArray>(carriers.size).also { m -> carriers.forEach { (k, l) -> m[k] = l.toIntArray() } })
         scopeWho = w
         return w
     }
@@ -4812,9 +4868,12 @@ class MainActivity : Activity() {
                 val w = if (this@MainActivity.scopeIndexReady()) this@MainActivity.scopeWhoReady() else null
                 if (w == null || (ga.length() == 0 && ta.length() == 0)) "" else {
                     val sets = ArrayList<HashSet<Int>>()
+                    val gf = o.optJSONArray("gf")   // 3.6.8: per group, a faction id whose listed cards also count for it
                     for (gi in 0 until ga.length()) {
                         val g = ga.getJSONArray(gi); val one = HashSet<Int>()
                         for (k in 0 until g.length()) { val l = w.person[g.getInt(k)]; if (l != null) for (x in l) one.add(x) }
+                        val f = gf?.optString(gi, "") ?: ""
+                        if (f.isNotEmpty()) { val l = w.fa[f]; if (l != null) for (x in l) one.add(x) }
                         for (x in w.always) one.add(x)
                         sets.add(one)
                     }
@@ -4829,6 +4888,15 @@ class MainActivity : Activity() {
                     for (ord in got) arr.put(w.ids[ord])
                     arr.toString()
                 }
+            }
+        } catch (_: Throwable) { "" }
+
+        // 3.6.8: the participant numbers of every wrestler listed with this faction on some card (JSON list), or "".
+        @android.webkit.JavascriptInterface
+        fun scopeFaCarriers(id: String): String = try {
+            synchronized(scopeListLock) {
+                val w = if (this@MainActivity.scopeIndexReady()) this@MainActivity.scopeWhoReady() else null
+                if (w == null) "" else org.json.JSONArray().also { a -> w.carriers[id]?.forEach { a.put(it) } }.toString()
             }
         } catch (_: Throwable) { "" }
 
@@ -9925,7 +9993,8 @@ class MainActivity : Activity() {
     var from = X.from ? X.from() : '';
     if (!from || !X.unitSide) { SCOPE_WHY = 'no complete years on this TV (from: ' + (from || 'none') + ')'; return null; }
     if (fac.founded && String(fac.founded) < from.slice(0, 4)) { SCOPE_WHY = 'founded ' + fac.founded + ', before the complete years (' + from + ')'; return null; }
-    var U = X.find(function(v) { return (v.p || []).some(function(sd, i) { return X.unitSide(v, i, fac.id); }); });
+    // 3.6.8: only the cards where this faction could have a side (X.unitHint), not the whole list
+    var U = X.find(function(v) { return (v.p || []).some(function(sd, i) { return X.unitSide(v, i, fac.id); }); }, false, X.unitHint ? { units: [X.unitHint(fac.id)] } : null);
     if (!U.length) { SCOPE_WHY = 'no unit matches found in StarScope (complete from ' + from + ')'; return null; }
     var once = X.oneEach ? X.oneEach(U) : U, first = '';
     once.forEach(function(x) { var d = String(x.v.d || ''); if (d && (!first || d < first)) first = d; });

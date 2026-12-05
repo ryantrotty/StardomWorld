@@ -325,15 +325,32 @@
       var D = HEADC.D || {}, XD = HEADC.XD || {}, A = HEADC.A || [];
       // a card that leaves a field out takes the header's default: only safe while those defaults are empty
       if ((Array.isArray(D.p) && D.p.length) || (h.tv && h.tv.length && Array.isArray(XD.tv) && XD.tv.length)) return null;
-      var groups = [];
-      (h.groups || []).forEach(function(g) {
-        var want = {}, ns = [];
-        g.forEach(function(k) { if (k) want[k] = 1; });
+      var groups = [], gf = [];
+      function nsFor(want) {
+        var ns = [];
         for (var n = 0; n < A.length; n++) { var a = A[n]; if (Array.isArray(a) && a.some(function(k) { return want[k] === 1; })) ns.push(n); }
-        groups.push(ns);
+        return ns;
+      }
+      (h.groups || []).forEach(function(g) {
+        var want = {};
+        g.forEach(function(k) { if (k) want[k] = 1; });
+        groups.push(nsFor(want)); gf.push('');
       });
+      // 3.6.8: h.units: [{ fa: faction id, keys: its listed members' keys }]. A card needs, for each, a wrestler listed
+      // with that faction on it, or one who counts for it (listed with it on some card, or on its member list).
+      if (h.units && h.units.length) {
+        if (!H.scopeFaCarriers || (XD.fa != null && !(Array.isArray(XD.fa) && !XD.fa.length))) return null;
+        for (var u = 0; u < h.units.length; u++) {
+          var K = window.__tvScopeCarrierKeys(h.units[u].fa, m);
+          if (!K) return null;
+          var want2 = {};
+          Object.keys(K).forEach(function(k) { want2[k] = 1; });
+          (h.units[u].keys || []).forEach(function(k) { if (k) want2[k] = 1; });
+          groups.push(nsFor(want2)); gf.push(String(h.units[u].fa || ''));
+        }
+      }
       if (!groups.length && !(h.tv && h.tv.length)) return null;
-      var t0 = Date.now(), raw = H.scopeIdsWith(JSON.stringify({ g: groups, tv: h.tv || [] })) || '', ids = raw ? JSON.parse(raw) : null;
+      var t0 = Date.now(), raw = H.scopeIdsWith(JSON.stringify({ g: groups, gf: gf, tv: h.tv || [] })) || '', ids = raw ? JSON.parse(raw) : null;
       perf.ms += Date.now() - t0;
       if (!Array.isArray(ids)) return null;
       window.__tvScopeWarm(ids);
@@ -341,6 +358,20 @@
     } catch (e) { return null; }
   };
 
+  // 3.6.8: the name keys of every wrestler listed with faction id on some card ({ key: 1 }, each wrestler's first key, as
+  // the faction rule keeps them), from the app; null when the page should work them out from the whole list.
+  var CARRIERS = {};
+  window.__tvScopeCarrierKeys = function(id, m) {
+    try {
+      if (REAL || !HEADC || !H || !H.scopeFaCarriers || m !== LAZY) return null;
+      if (CARRIERS.hasOwnProperty(id)) return CARRIERS[id];
+      var raw = H.scopeFaCarriers(String(id)) || '', ns = raw ? JSON.parse(raw) : null, A = HEADC.A || [], o = {};
+      if (!Array.isArray(ns)) return null;
+      ns.forEach(function(n) { var a = A[n]; if (Array.isArray(a) && a[0]) o[a[0]] = 1; });
+      CARRIERS[id] = o;
+      return o;
+    } catch (e) { return null; }
+  };
   // 3.6.6: how many cards the list has, from the app's header, without listing them (null: count them as before)
   window.__tvScopeSize = function(m) { return m === LAZY && HEADC && HEADC.n != null ? Number(HEADC.n) : null; };
 

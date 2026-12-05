@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.8
+
+- **Faction pages and the era page's faction-against-faction lists no longer read the whole StarScope list** (about 0.8 s each). The faction rule counts a wrestler for a faction when the match lists her with it, or when she is listed with it on some other card or on its member list. The app now also keeps which cards list each faction and who has been listed with it (`scopeFaCarriers`), so these pages look only at the cards where the faction could have a side. Each page still applies the same rule to every one of those cards.
+- **Usage stats:** a page that times out now says what it was still waiting for (`wait_on`: loading, style, jump, translate, fold or pictures) and what in the first screen changed last (`last_change`, e.g. `#tvsh:size:3`, with `last_change_ms`), to find what keeps the home and wrestler pages from settling (docs/USAGE_METRICS.md).
+
 ## 3.6.7
 
 - **Fix: the StarScope list was saved again on every start, even with nothing new.** When the background update check found no changes ("StarScope up to date"), the page still saved the whole list. That rewrote both list files, made the app rebuild its card index, and made the next page that needs the kept summaries read the whole list. Now nothing is saved in that case; the check's time is kept (`tvVixCardsChecked`), so the next check still waits its 30 minutes.
