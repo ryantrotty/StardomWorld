@@ -83,6 +83,13 @@
     if (drawnAt) o.drawn_ms = drawnAt;
     if (P && P.how !== 'none') { o.scope_ms = P.ms; o.scope_kb = Math.round(P.kb); o.scope_read = P.how; if (P.cards) o.scope_cards = P.cards; if (P.why) o.scope_why = P.why; if (P.wait != null) o.scope_wait_ms = P.wait; if (P.build != null) o.scope_build_ms = P.build; }
     if (window.__tvInjMs != null) o.inj_ms = Math.round(window.__tvInjMs);   // 3.5.0: first to last script the app put in
+    // 3.6.7: where the time before that went, in ms from the start of this page's load: inj_at (the app's first script
+    // ran), html_ms (the site's page had arrived), dcl_ms (the page was read through: DOMContentLoaded finished)
+    if (window.__tvInjT0 != null) o.inj_at = Math.round(window.__tvInjT0);
+    try {
+      var nv = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (nv) { if (nv.responseEnd > 0) o.html_ms = Math.round(nv.responseEnd); if (nv.domContentLoadedEventEnd > 0) o.dcl_ms = Math.round(nv.domContentLoadedEventEnd); }
+    } catch (e) {}
     // 3.6.3: the three slowest of those scripts, "name:ms" (laps the app marks after each script when usage numbers are on)
     try {
       var L = window.__tvLaps;

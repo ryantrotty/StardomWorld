@@ -2,6 +2,12 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.7
+
+- **Fix: the StarScope list was saved again on every start, even with nothing new.** When the background update check found no changes ("StarScope up to date"), the page still saved the whole list. That rewrote both list files, made the app rebuild its card index, and made the next page that needs the kept summaries read the whole list. Now nothing is saved in that case; the check's time is kept (`tvVixCardsChecked`), so the next check still waits its 30 minutes.
+- **The wrestler page's career tabs read only her cards** (`scWrestler`, the last whole-list read on that page: about 1 s).
+- **Usage stats:** `page_ready` adds `inj_at` (when the app's first script ran), `html_ms` (when the site's page had arrived) and `dcl_ms` (when the page had been read through), all in ms from the start of the page's load, to see where a slow first page's time goes (docs/USAGE_METRICS.md).
+
 ## 3.6.6
 
 - **More pages read only their own StarScope cards:** each reign's title matches on a championship page, the Title Matches and Tag League tabs of a tag team page, the era page's wrestler-against-wrestler lists, and the wrestler page's debug line (it counted every card just to write "list on this TV: N videos"; the count now comes from the app). 3.6.5 had left these going through the whole list (0.8–1.4 s).

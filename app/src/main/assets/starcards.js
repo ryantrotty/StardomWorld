@@ -1185,7 +1185,7 @@
   //    on the error screen skips the pause.
   //  - Only what changed: the TV keeps the sheet's time of its last copy (s) and asks for what changed after it; the
   //    answer is merged in. The whole list once a day, or when there's no copy.
-  var ASK_KEY = 'tvVixCardsAsk', FAIL_KEY = 'tvVixCardsFail', FULL_AGE = 86400000, asking = false, again = false;
+  var CHECKED_KEY = 'tvVixCardsChecked', ASK_KEY = 'tvVixCardsAsk', FAIL_KEY = 'tvVixCardsFail', FULL_AGE = 86400000, asking = false, again = false;
   function lsJ(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function lsPut(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function kept() { return KEPT && KEPT.map ? KEPT : null; }
@@ -1263,7 +1263,10 @@
       map = r.map; got = 1;
       c = { t: Date.now(), s: r.now || '', f: Date.now(), map: map };
     }
-    saveList(c);
+    // 3.6.7: an update that brought nothing new isn't saved again (it rewrote both list files, so the app rebuilt its
+    // card index and the next page worked out the summaries from the whole list). The check's time is kept instead, so
+    // the next check still waits its 30 minutes.
+    if (got || !r.since) saveList(c); else lsPut(CHECKED_KEY, { t: Date.now() });
     THRU = null;
     // 2.124.0: the status pill (assets/bgstatus.js): what this update brought, once it is saved on the TV.
     try {
@@ -1588,12 +1591,14 @@
 
   if (map) setTimeout(fillThumbs, 5000);
   var fresh = 0;
+  // 3.6.7: the last check that found nothing new counts as fresh too (that list wasn't saved again)
+  var checkedAt = 0; try { checkedAt = Number((JSON.parse(localStorage.getItem('tvVixCardsChecked') || 'null') || {}).t) || 0; } catch (e) {}
   // a list without the wrestler data is never kept. 3.6.1: one card looked at without going through the whole list
   // (assets/scopestore.js __tvScopeSample); Object.keys(map) made every page read every card.
   try {
     var saved = kept(), smp = window.__tvScopeSample ? window.__tvScopeSample(saved) : undefined;
-    if (smp !== undefined) { if (smp && smp.x) fresh = saved.t || 0; }
-    else { var ids = Object.keys((saved && saved.map) || {}); if (ids.length && saved.map[ids[0]].x) fresh = saved.t || 0; }
+    if (smp !== undefined) { if (smp && smp.x) fresh = Math.max(saved.t || 0, checkedAt); }
+    else { var ids = Object.keys((saved && saved.map) || {}); if (ids.length && saved.map[ids[0]].x) fresh = Math.max(saved.t || 0, checkedAt); }
   } catch (e) {}
   // 2.97.0: once, the whole list, so the copy gets the complete-years fields (tournament, block and title ids, the
   // site's title) from the updated sheet script. An older script simply doesn't send them; the pages fall back.

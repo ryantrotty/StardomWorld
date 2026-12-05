@@ -1337,7 +1337,7 @@
     WP.cut = null;
     if (!S || !(SC_TABS[tab] || (WP.cc && (tab === 'all' || tab === 'singles')))) return;
     var names = [api.W.name, api.W.search].concat(ALIAS[String(api.W.name).toLowerCase()] || [], api.W.aka || []);
-    var found = S.find(function(v) { return (tab === 'all' ? true : tab === 'singles' ? ccKind(v) === 'singles' : tab === 'champ' ? S.isTitle(v) : S.inComp(v, tab)) && names.some(function(n) { return S.hasName(v, n); }); });
+    var found = S.find(function(v) { return (tab === 'all' ? true : tab === 'singles' ? ccKind(v) === 'singles' : tab === 'champ' ? S.isTitle(v) : S.inComp(v, tab)) && names.some(function(n) { return S.hasName(v, n); }); }, false, { groups: [names.map(ccNorm)] });   // 3.6.7: only cards with her
     var n = scAdd(WP.kept, found, WP.seen), P = S.plan(api.debut), ys = S.years();
     WP.cut = P.only ? (P.recent ? { after: P.thru } : null) : { skip: 1 };
     WP.log.push('StarScope: ' + n + ' match' + (n === 1 ? '' : 'es') + ' from the index (complete ' + ys.join(', ') + ', logged through ' + P.thru + (api.debut ? ', debut ' + api.debut : '') + ')' +
