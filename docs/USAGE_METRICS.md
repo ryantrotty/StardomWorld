@@ -103,6 +103,8 @@ Each event carries:
   `menu_top` (3.6.12, with usage numbers on): the menu script's three slowest start-up parts, `name:ms` separated by
   commas. Each part is the time since the mark before it, in the order the script runs: `mSetup`, `mSched`, `mLive`,
   `mNames`, `mCss` (the menu's style sheet), `mBuild`, `mRoster`, `mCues` (the marks sit in sideMenuJs, MainActivity.kt).
+  3.6.13: the styles step adds `sCss` (the app's style sheet going in), `sRest` (the rest of that script) and `sDom`
+  (its first header pass, now run once all the scripts are in), and `menu_top` lists the three slowest of all marks.
   `slow_res`, `slow_res_ms` (3.6.12): the site's slowest script or style sheet that started loading before the page was
   read through (DOMContentLoaded), as `host/file` without its query, and how long it took to load.
   `era_memo` (3.6.12, era pages): of the StarScope sections the page drew, how many came from the kept copy, `kept/all`

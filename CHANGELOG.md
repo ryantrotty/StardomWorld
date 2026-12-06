@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.13
+
+- **Faster cold start of the home page:** two steps that read sizes from the page now wait until all the app's scripts are in: the live tiles' first check (added in 3.6.9) and the header's first pass in the styles step. Each made the browser lay out the whole page in the middle of the scripts, with more styles still to come (a cold start: 2.0 s in the menu script, most of 1.6 s in styles). The page is now laid out once, after the scripts. The app's style sheet still goes in at the same moment; the header logo and the live tiles settle a moment later, behind the loading cover on a cold start.
+- **Usage stats:** time marks inside the styles step (`sCss`, `sRest`, `sDom`, in `menu_top`) (docs/USAGE_METRICS.md).
+
 ## 3.6.12
 
 - **Era pages are kept between visits.** The StarScope sections (top rated, rivalries, must-see shows, wrestlers, tag teams, factions, the era in numbers) are kept on the TV and drawn from there until the card list, the day, the language or the data they come from changes. A revisit reads none of the era's cards (era 5: 4,240 cards, about 1.1 s) and works nothing out; the first visit after a change draws them as before. Same sections, same markup.

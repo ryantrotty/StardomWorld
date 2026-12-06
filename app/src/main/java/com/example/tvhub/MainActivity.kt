@@ -1677,12 +1677,14 @@ class MainActivity : Activity() {
             (function(){
               try {
                 // Inject CSS
+                if (window.__tvSub) window.__tvSubT = performance.now();   // 3.6.13: marks sCss, sRest and sDom (page_ready menu_top)
                 if (!document.getElementById('tv-app-style')) {
                   var s = document.createElement('style');
                   s.id = 'tv-app-style';
                   s.textContent = decodeURIComponent('$encodedCss');
                   (document.head || document.documentElement).appendChild(s);
                 }
+                if (window.__tvSub) window.__tvSub('sCss');
                 if (!document.getElementById('tv-top-btn-style')) {
                   var topStyle = document.createElement('style');
                   topStyle.id = 'tv-top-btn-style';
@@ -2160,7 +2162,15 @@ class MainActivity : Activity() {
                       }, true);
                     }
 
+                    // 3.6.13: the first pass (and its timer) once the app's scripts are all in, not here: it reads the
+                    // logo's place, which made the browser lay the whole page out with every script still to come
+                    // (most of a cold start's 1.6 s "styles" lap). The style sheet above still goes in now.
+                    var domGo = function() {
+                    if (domGo.done) return;
+                    domGo.done = true;
+                    if (window.__tvSub) window.__tvSubT = performance.now();
                     applyDomCustomizations();
+                    if (window.__tvSub) window.__tvSub('sDom');
                     if (!window.__tvDomTimer) {
                       // 2.74.0: every 300 ms for the first 8 s of a page, while it settles; then whenever the page
                       // changes (at most once a frame) plus every 1 s as a safety net. Nothing while the page can't be
@@ -2183,6 +2193,10 @@ class MainActivity : Activity() {
                         domTick();
                       }, 300);
                     }
+                    };
+                    if (window.__tvInjectedAll === true) setTimeout(domGo, 0); else (window.__tvAfterInject = window.__tvAfterInject || []).push(domGo);
+                    setTimeout(domGo, 8000);   // in case the last script never comes
+                    if (window.__tvSub) window.__tvSub('sRest');
               } catch(e) {}
             })();
         """.trimIndent()
@@ -7123,10 +7137,17 @@ class MainActivity : Activity() {
             return true;
           }
           function liveTick() { if (!ensureLiveCard()) ensureHomeTile(); ensurePpvTile(); ensureSecondTile(); }
-          setInterval(function() { if (!(window.__tvRest && window.__tvRest())) liveTick(); }, 1500);
-          // 3.6.9: the home grid calls this as soon as it is drawn; and once now, for a grid already there
-          window.__tvLiveTick = function() { liveTick(); };
-          if (document.getElementById('tv-test-grid')) { try { liveTick(); } catch (e) {} }
+          // 3.6.13: not while the app's scripts are still going in: the tiles read sizes from the page, which made the
+          // browser lay out the whole home page there and then (2.0 s of a cold start, page_ready menu_top mLive)
+          function liveReady() { return window.__tvInjectedAll === true; }
+          setInterval(function() { if (liveReady() && !(window.__tvRest && window.__tvRest())) liveTick(); }, 1500);
+          // 3.6.9: the home grid calls this as soon as it is drawn; and once the scripts are all in, for a grid already there
+          window.__tvLiveTick = function() { if (liveReady()) liveTick(); };
+          (function() {
+            var go = function() { if (go.done) return; go.done = true; if (document.getElementById('tv-test-grid')) { try { liveTick(); } catch (e) {} } };
+            if (liveReady()) setTimeout(go, 0); else (window.__tvAfterInject = window.__tvAfterInject || []).push(go);
+            setTimeout(go, 8000);   // in case the last script never comes
+          })();
           function absUrl(p) { return /^https?:/.test(p) ? p : (BASE + p); }
           // Match types: the same grouped list as the filter bar (assets/match_types.json). Choosing one opens a keyword
           // search with the type remembered ("tvmt"), and the filter bar's script tells similar titles apart.
@@ -12990,7 +13011,9 @@ class MainActivity : Activity() {
         ev("fireTvLite", fireTvLiteJs)   // 3.1.0: the gold focus without its glow (every TV since 3.1.1)
         if (!cursorMode) ev("focus", focusJs)
         // Every script above is in this page now (2.73.0): onPageFinished then skips the second round.
-        view.evaluateJavascript("window.__tvInjectedAll = true;if(window.__tvInjMs==null&&window.__tvInjT0!=null)window.__tvInjMs=performance.now()-window.__tvInjT0;", null)
+        // 3.6.13: then what was kept for this moment (the header's first pass, the live tiles), each in its own turn
+        view.evaluateJavascript("window.__tvInjectedAll = true;if(window.__tvInjMs==null&&window.__tvInjT0!=null)window.__tvInjMs=performance.now()-window.__tvInjT0;" +
+            "(function(){var q=window.__tvAfterInject;window.__tvAfterInject=null;(q||[]).forEach(function(f){setTimeout(function(){try{f();}catch(e){}},0);});})();", null)
     }
 
     // ------------------------------------------------------- player controls auto-hide
