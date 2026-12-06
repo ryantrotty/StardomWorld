@@ -122,6 +122,27 @@
         o.inj_top = top.map(function (x) { return x[0] + ':' + Math.round(x[1]); }).join(',');
       }
     } catch (e) {}
+    // 3.6.12: the menu script's three slowest start-up parts (marks inside it, with usage numbers on), "name:ms"
+    try {
+      var S = window.__tvSubs;
+      if (S && S.length) o.menu_top = S.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3).map(function (x) { return x[0] + ':' + Math.round(x[1]); }).join(',');
+    } catch (e) {}
+    // 3.6.12: the era page's StarScope sections drawn from the kept copy, of all it drew: "kept/all"
+    try { var EM = window.__tvEraMemoN; if (EM && EM[0] + EM[1] > 0) o.era_memo = EM[0] + '/' + (EM[0] + EM[1]); } catch (e) {}
+    // 3.6.12: the site's slowest script or style sheet that started loading before the page was read through, as
+    // "host/file" (no query) and its ms: a page whose HTML arrived early but was read late waited on one of these
+    try {
+      var dclAt = o.dcl_ms || Infinity, worst = null;
+      (performance.getEntriesByType('resource') || []).forEach(function (r) {
+        if (r.startTime >= dclAt || !/^(script|link|css)$/.test(r.initiatorType)) return;
+        if (!worst || r.duration > worst.duration) worst = r;
+      });
+      if (worst) {
+        var u = String(worst.name).split('?')[0].split('#')[0].replace(/^https?:\/\//, ''), parts = u.split('/');
+        o.slow_res = (parts[0] + '/' + (parts.length > 1 ? parts[parts.length - 1] : '')).replace(/[^A-Za-z0-9._\/-]/g, '').slice(0, 60);
+        o.slow_res_ms = Math.round(worst.duration);
+      }
+    } catch (e) {}
     try { var m = performance.memory; if (m && m.usedJSHeapSize) o.heap_mb = Math.round(m.usedJSHeapSize / 1048576); } catch (e) {}
     try { H.pagePerf(seq, JSON.stringify(o)); } catch (e) {}
   }

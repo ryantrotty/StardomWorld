@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.12
+
+- **Era pages are kept between visits.** The StarScope sections (top rated, rivalries, must-see shows, wrestlers, tag teams, factions, the era in numbers) are kept on the TV and drawn from there until the card list, the day, the language or the data they come from changes. A revisit reads none of the era's cards (era 5: 4,240 cards, about 1.1 s) and works nothing out; the first visit after a change draws them as before. Same sections, same markup.
+- **Usage stats, to find what still slows a cold start:** the styles lap now times only its own work. The menu script marks its start-up parts (`menu_top`). Each page names the site's slowest file that loaded before the page was read through (`slow_res`, `slow_res_ms`): one home's HTML had arrived at 1.4 s but was read only at 8.2 s. Era pages say how many sections came from the kept copy (`era_memo`) (docs/USAGE_METRICS.md).
+
 ## 3.6.11
 
 - **The era page no longer reads the whole StarScope list** (about 1.3–1.7 s). Its match list (every card in the era's dates) now comes from the kept summaries' cards by date, and each card is still checked against the era's dates. With this, 3.6.10's must-see shows also use only their own cards.

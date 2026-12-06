@@ -6372,6 +6372,8 @@ class MainActivity : Activity() {
           var path0 = location.pathname;
           if (path0.indexOf('/login') === 0) return;
           window.__tvSideMenu = true;
+          // 3.6.12: time marks for its start-up parts (page_ready menu_top), with usage numbers on
+          if (window.__tvSub) window.__tvSubT = performance.now();
 
           var BASE = 'https://www.stardom-world.com';
           // Each entry: [English label, path, Japanese label]
@@ -6801,6 +6803,7 @@ class MainActivity : Activity() {
             evStatus();
           }
           function evHalt(e) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+          if (window.__tvSub) window.__tvSub('mSetup');
           window.addEventListener('keydown', function(e) {
             if (!evEl || isOpen) return;   // while the menu is open on top, the menu handles the keys
             var k = e.keyCode, bs = Array.prototype.slice.call(evEl.querySelectorAll('.tv-ev-b')).filter(function(b) { return b.offsetParent !== null; }), cur = document.activeElement, i = bs.indexOf(cur);
@@ -6997,6 +7000,7 @@ class MainActivity : Activity() {
           // "LIVE" is shown once the player reports play (or 15 minutes after the start), otherwise "STARTING".
           var LIVE_DEBUG = false, LIVE_SOON_MS = 60 * 60000, LIVE_END_MS = 3 * 3600000, LIVE_ASSUME_MS = 15 * 60000;
           var MON_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+          if (window.__tvSub) window.__tvSub('mSched');
           (function() {
             var st = document.createElement('style');
             st.textContent = '@keyframes tvLivePulse{0%,100%{opacity:1}50%{opacity:.3}} #tv-live-card:focus, #tv-next-live:focus, #tv-next-live-2:focus, #tv-ppv-home:focus{transform:none !important; border-color:transparent !important;}';
@@ -7176,6 +7180,7 @@ class MainActivity : Activity() {
             ['Other title matches', '/contents/search?q%5Bkeyword%5D=Title%20Match&activetab=contents&page=1&tvb=&tvch=other', 'その他のタイトルマッチ']
           ];
           var CHAMPS = [];
+          if (window.__tvSub) window.__tvSub('mLive');
           champGroups().forEach(function(g) { (g.items || []).forEach(function(x) { CHAMPS.push([x.name, champPath(x), x.ja || x.name]); }); });
           if (!CHAMPS.length) CHAMPS = CHAMPS_OLD;
           var FAVS = [
@@ -7289,6 +7294,7 @@ class MainActivity : Activity() {
           function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
           function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+          if (window.__tvSub) window.__tvSub('mNames');
           var st = document.createElement('style');
           st.id = 'tv-sm-style';
           st.textContent = [
@@ -7526,6 +7532,7 @@ class MainActivity : Activity() {
             '#tv-page-title .tv-pt-txt{min-width:0;line-height:1.2;}'
           ].join('\n');
           (document.head || document.documentElement).appendChild(st);
+          if (window.__tvSub) window.__tvSub('mCss');
 
           var isOpen = false;
           var prevFocus = null;
@@ -7835,6 +7842,7 @@ class MainActivity : Activity() {
             rosterAsk = Date.now();
             try { AndroidHost.starRoster('r1', JSON.stringify({ action: 'vi_roster' })); } catch (e) {}
           }
+          if (window.__tvSub) window.__tvSub('mBuild');
           window.__tvRosterReply = function(id, text) {
             var r; try { r = JSON.parse(text); } catch (e) { return; }
             if (!r || !r.ok || !r.talent || !r.talent.length) return;
@@ -8402,6 +8410,7 @@ class MainActivity : Activity() {
             return false;
           }
 
+          if (window.__tvSub) window.__tvSub('mRoster');
           window.addEventListener('keydown', function(e) {
             var k = e.keyCode;
             if (isOpen && shelfEl) {
@@ -8589,6 +8598,7 @@ class MainActivity : Activity() {
             addPageTitle();
             if (ptTries > 25) clearInterval(ptTimer);
           }, 800);
+          if (window.__tvSub) window.__tvSub('mCues');
         })();
     """.trimIndent()
 
@@ -12841,7 +12851,7 @@ class MainActivity : Activity() {
         val laps = metrics.enabled
         view.evaluateJavascript(
             "if(window.__tvInjT0==null){window.__tvInjT0=performance.now();" +
-                (if (laps) "window.__tvLaps=[];window.__tvLapT=window.__tvInjT0;window.__tvLapGap=0;window.__tvLap=function(n){if(window.__tvInjMs!=null)return;var t=performance.now(),s=window.__tvLapS;if(s==null||s<window.__tvLapT)s=window.__tvLapT;window.__tvLapGap+=s-window.__tvLapT;window.__tvLaps.push([n,t-s]);window.__tvLapT=t;window.__tvLapS=null;};" else "") +
+                (if (laps) "window.__tvLaps=[];window.__tvLapT=window.__tvInjT0;window.__tvLapGap=0;window.__tvLap=function(n){if(window.__tvInjMs!=null)return;var t=performance.now(),s=window.__tvLapS;if(s==null||s<window.__tvLapT)s=window.__tvLapT;window.__tvLapGap+=s-window.__tvLapT;window.__tvLaps.push([n,t-s]);window.__tvLapT=t;window.__tvLapS=null;};window.__tvSubs=[];window.__tvSub=function(n){var t=performance.now();window.__tvSubs.push([n,t-(window.__tvSubT||t)]);window.__tvSubT=t;};" else "") +
                 "}",
             null
         )
@@ -12974,6 +12984,7 @@ class MainActivity : Activity() {
         ev("playerNav", playerNavJs)
         ev("autoNext", autoNextJs)
         ev("playerControls", playerControlsJs)
+        if (laps) view.evaluateJavascript("window.__tvLapS=performance.now()", null)   // 3.6.12: its own start, as ev() gives the others
         injectCustomTvStyles(view)
         if (laps) view.evaluateJavascript("window.__tvLap&&window.__tvLap('styles')", null)
         ev("fireTvLite", fireTvLiteJs)   // 3.1.0: the gold focus without its glow (every TV since 3.1.1)

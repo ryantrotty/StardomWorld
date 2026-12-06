@@ -255,7 +255,7 @@ class Metrics(context: Context) {
         val path = curPath ?: return
         val o = try { JSONObject(json) } catch (_: Exception) { return }
         val props = baseProps(curUrl ?: "", curHost ?: "", path)
-        for (k in listOf("ready_ms", "drawn_ms", "scope_ms", "scope_kb", "scope_cards", "heap_mb", "inj_ms", "scope_wait_ms", "scope_build_ms", "inj_at", "html_ms", "dcl_ms", "last_change_ms", "checks", "check1_ms", "check_gap_ms", "fold_at_ms", "inj_gap")) {
+        for (k in listOf("ready_ms", "drawn_ms", "scope_ms", "scope_kb", "scope_cards", "heap_mb", "inj_ms", "scope_wait_ms", "scope_build_ms", "inj_at", "html_ms", "dcl_ms", "last_change_ms", "checks", "check1_ms", "check_gap_ms", "fold_at_ms", "inj_gap", "slow_res_ms")) {
             val v = o.optDouble(k, Double.NaN)
             if (!v.isNaN() && v >= 0 && v < 1e7) props.put(k, v.toLong())
         }
@@ -273,6 +273,13 @@ class Metrics(context: Context) {
         if (wo in listOf("loading", "style", "jump", "translate", "fold", "pictures", "none")) props.put("wait_on", wo)
         // 3.6.11: how the app's scripts went in: when the page first showed (left out), once it was read ("read") or at
         // the end of the load ("load")
+        // 3.6.12: the menu script's slowest parts ("mCss:400,..."), and the site's slowest file before the page was read
+        val mt = o.optString("menu_top", "")
+        if (mt.isNotEmpty() && mt.length <= 80 && mt.all { it.isLetterOrDigit() || it == ':' || it == ',' }) props.put("menu_top", mt)
+        val em = o.optString("era_memo", "")
+        if (em.isNotEmpty() && em.length <= 12 && em.all { it.isDigit() || it == '/' }) props.put("era_memo", em)
+        val sr = o.optString("slow_res", "")
+        if (sr.isNotEmpty() && sr.length <= 60 && sr.all { it.isLetterOrDigit() || it == '.' || it == '_' || it == '/' || it == '-' }) props.put("slow_res", sr)
         val by = o.optString("inj_by", "")
         if (by == "read" || by == "load") props.put("inj_by", by)
         val lc = o.optString("last_change", "")

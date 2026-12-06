@@ -99,6 +99,14 @@ Each event carries:
   each `inj_top` lap is that script's own time; before, that work was counted in the lap of the script before it.
   `inj_by` (3.6.11): how the app's scripts went in when not at the page's first showing: `read` (the page had been read
   through, the app looks every 200 ms) or `load` (the end of the load). Left out for the usual first showing.
+  3.6.12: the `styles` lap also carries its own start mark (before, it still included the site's work before it).
+  `menu_top` (3.6.12, with usage numbers on): the menu script's three slowest start-up parts, `name:ms` separated by
+  commas. Each part is the time since the mark before it, in the order the script runs: `mSetup`, `mSched`, `mLive`,
+  `mNames`, `mCss` (the menu's style sheet), `mBuild`, `mRoster`, `mCues` (the marks sit in sideMenuJs, MainActivity.kt).
+  `slow_res`, `slow_res_ms` (3.6.12): the site's slowest script or style sheet that started loading before the page was
+  read through (DOMContentLoaded), as `host/file` without its query, and how long it took to load.
+  `era_memo` (3.6.12, era pages): of the StarScope sections the page drew, how many came from the kept copy, `kept/all`
+  (for example `8/8`: none of the era's cards were read).
   `inj_top` (3.6.3): the three slowest of those scripts, `name:ms` separated by commas (for example
   `favorites:5200,starcards:310,teams:90`); names are the asset file without `.js`, or the app's script without `Js`.
   Sent only while usage numbers are on, which is also when the app marks the laps.

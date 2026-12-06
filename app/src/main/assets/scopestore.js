@@ -410,6 +410,15 @@
       return ids;
     } catch (x) { return null; }
   };
+  // 3.6.12: which list this page has ("t|s|n" from the app's header), for pages that keep what they drew from it
+  // (eranew.js); "" when that can't be told or the page's list changes in place (your build)
+  window.__tvScopeKey = function() {
+    try {
+      var L = window.__tvScopeList;
+      if (!HEADC || !L || !L.map || (L.map !== LAZY && L.map !== REAL)) return '';
+      return headKey(HEADC);
+    } catch (e) { return ''; }
+  };
   // 3.6.6: how many cards the list has, from the app's header, without listing them (null: count them as before)
   window.__tvScopeSize = function(m) { return m === LAZY && HEADC && HEADC.n != null ? Number(HEADC.n) : null; };
 
