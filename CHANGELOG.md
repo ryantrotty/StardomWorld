@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.15
+
+- **Usage stats: what keeps a page busy.** Each page now records its long frames (or, on an older WebView, long tasks) before it was ready: how many, how long they blocked, the longest, and which scripts they came from, the site's files told apart from the app's own (`lt_kind`, `lt_n`, `lt_block_ms`, `lt_max_ms`, `lt_top`). On home pages most of the time is now the site's own work (a cold start: 2.7 s between the app's scripts, which took 0.9 s of their own).
+- **Correction to 3.6.13:** outside a live show's window the live tiles read no sizes from the page, so their 2 s in a 3.6.12 cold start was not a forced layout. Their first run is now timed in parts (the schedule read, the first date and time formatting, the tiles: `lSched`, `lIntl`, `lTiles` in `menu_top`) before anything about them is changed again. They stay where 3.6.13 put them, after the app's scripts (docs/USAGE_METRICS.md).
+
 ## 3.6.14
 
 - **Faction pages read fewer cards on later visits.** Its filters need every one of the faction's matches, so the page can't keep its drawn sections the way the era page does. Instead it keeps which cards are its unit matches, with the list's stamp and the factions file, and on the next visit reads only those, not every candidate (Cosmic Angels: 3,462 cards in 0.8 s each visit). Each card is still checked; the first visit after a list or factions change reads the candidates as before.

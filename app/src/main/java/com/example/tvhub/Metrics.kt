@@ -255,7 +255,7 @@ class Metrics(context: Context) {
         val path = curPath ?: return
         val o = try { JSONObject(json) } catch (_: Exception) { return }
         val props = baseProps(curUrl ?: "", curHost ?: "", path)
-        for (k in listOf("ready_ms", "drawn_ms", "scope_ms", "scope_kb", "scope_cards", "heap_mb", "inj_ms", "scope_wait_ms", "scope_build_ms", "inj_at", "html_ms", "dcl_ms", "last_change_ms", "checks", "check1_ms", "check_gap_ms", "fold_at_ms", "inj_gap", "slow_res_ms")) {
+        for (k in listOf("ready_ms", "drawn_ms", "scope_ms", "scope_kb", "scope_cards", "heap_mb", "inj_ms", "scope_wait_ms", "scope_build_ms", "inj_at", "html_ms", "dcl_ms", "last_change_ms", "checks", "check1_ms", "check_gap_ms", "fold_at_ms", "inj_gap", "slow_res_ms", "lt_n", "lt_block_ms", "lt_max_ms")) {
             val v = o.optDouble(k, Double.NaN)
             if (!v.isNaN() && v >= 0 && v < 1e7) props.put(k, v.toLong())
         }
@@ -277,6 +277,11 @@ class Metrics(context: Context) {
         val mt = o.optString("menu_top", "")
         if (mt.isNotEmpty() && mt.length <= 80 && mt.all { it.isLetterOrDigit() || it == ':' || it == ',' }) props.put("menu_top", mt)
         // 3.6.14: the early-script checks before the scripts went in, "sent/answered:first:last" (e.g. "8/8:l01:i01")
+        // 3.6.15: what kept the page busy (pageready.js): which kind of record, and the two longest sources
+        val lk = o.optString("lt_kind", "")
+        if (lk == "loaf" || lk == "lt" || lk == "none") props.put("lt_kind", lk)
+        val lt = o.optString("lt_top", "")
+        if (lt.isNotEmpty() && lt.length <= 80 && lt.all { it.isLetterOrDigit() || it == '.' || it == '_' || it == '-' || it == ':' || it == ',' }) props.put("lt_top", lt)
         val ip = o.optString("inj_probe", "")
         if (ip.isNotEmpty() && ip.length <= 20 && ip.all { it.isLetterOrDigit() || it == '/' || it == ':' }) props.put("inj_probe", ip)
         val em = o.optString("era_memo", "")

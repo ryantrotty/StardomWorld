@@ -111,6 +111,13 @@ Each event carries:
   `sent/answered:first:last`. Each answer is three characters: readyState (`l` loading, `i` interactive, `c` complete),
   scripts already in (`1`/`0`), and whether the page's address matched the one the load started with (`1`/`0`). For
   example `9/2:l01:i01`: 9 checks sent, 2 answered (the page was too busy for the rest).
+  `lt_kind`, `lt_n`, `lt_block_ms`, `lt_max_ms`, `lt_top` (3.6.15): what kept the page's main thread busy before it was
+  ready. `lt_kind`: `loaf` (long animation frames, with the scripts in them), `lt` (long tasks, an older WebView) or
+  `none` (neither recorded). Then how many there were, their time beyond 50 ms each added up, the longest, and the two
+  sources that took longest as `file:ms`: a script's file name, `app` for the app's own scripts (they have no address),
+  `layout` for long frames with no script (style, layout, painting); with `lt`, the task's container or `task`.
+  3.6.15: `menu_top` can also list the home live tiles' first run in parts: `lSched` (the schedule read), `lIntl` (the
+  first date and time formatting) and `lTiles` (the tiles).
   `slow_res`, `slow_res_ms` (3.6.12): the site's slowest script or style sheet that started loading before the page was
   read through (DOMContentLoaded), as `host/file` without its query, and how long it took to load.
   `era_memo` (3.6.12, era pages): of the StarScope sections the page drew, how many came from the kept copy, `kept/all`

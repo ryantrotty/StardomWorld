@@ -7144,7 +7144,18 @@ class MainActivity : Activity() {
           // 3.6.9: the home grid calls this as soon as it is drawn; and once the scripts are all in, for a grid already there
           window.__tvLiveTick = function() { if (liveReady()) liveTick(); };
           (function() {
-            var go = function() { if (go.done) return; go.done = true; if (document.getElementById('tv-test-grid')) { try { liveTick(); } catch (e) {} } };
+            // 3.6.15: its first run timed in parts (page_ready menu_top): the schedule read (lSched), the first date and
+            // time formatting (lIntl), the tiles themselves (lTiles). 3.6.12's 2 s for this part read no sizes from the page.
+            var go = function() {
+              if (go.done) return;
+              go.done = true;
+              if (!document.getElementById('tv-test-grid')) return;
+              try {
+                if (window.__tvSub) { window.__tvSubT = performance.now(); schedEvents(); window.__tvSub('lSched'); fmtDay(Date.now()); fmtTimeZ(Date.now()); window.__tvSub('lIntl'); }
+                liveTick();
+                if (window.__tvSub) window.__tvSub('lTiles');
+              } catch (e) {}
+            };
             if (liveReady()) setTimeout(go, 0); else (window.__tvAfterInject = window.__tvAfterInject || []).push(go);
             setTimeout(go, 8000);   // in case the last script never comes
           })();

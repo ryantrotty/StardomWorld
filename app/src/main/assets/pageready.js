@@ -31,6 +31,33 @@
   // 3.6.10: how often the check below ran, when it first ran, its longest gap and when it first got to the first screen
   // (a busy page runs it far less than every 120 ms), sent with a timed-out page
   var checks = 0, check1 = 0, lastCheck = 0, gapMax = 0, foldAt = 0;
+  // 3.6.15: what kept the page's main thread busy before it was ready: long frames (long-animation-frame, with the
+  // scripts behind them) or, on an older WebView, long tasks. Earlier ones too where the WebView keeps them (buffered).
+  var LT = { kind: 'none', n: 0, block: 0, max: 0, src: {} };
+  function ltSrc(u) {
+    u = String(u || '');
+    if (!u) return 'app';   // the app's own scripts (evaluateJavascript) have no address
+    u = u.split('?')[0].split('#')[0];
+    return u.slice(u.lastIndexOf('/') + 1).replace(/[^A-Za-z0-9._-]/g, '').slice(0, 30) || 'page';
+  }
+  function ltAdd(e, scripts) {
+    if (done) return;
+    var d = e.duration || 0;
+    LT.n++; LT.block += Math.max(0, d - 50); if (d > LT.max) LT.max = d;
+    if (scripts && scripts.length) scripts.forEach(function(s) { var k = ltSrc(s.sourceURL); LT.src[k] = (LT.src[k] || 0) + (s.duration || 0); });
+    else if (!scripts) { var a = e.attribution && e.attribution[0], k2 = a && a.containerSrc ? ltSrc(a.containerSrc) : (a && a.name) || 'task'; LT.src[k2] = (LT.src[k2] || 0) + d; }
+    else LT.src.layout = (LT.src.layout || 0) + d;   // a long frame with no script in it: style, layout and painting
+  }
+  try {
+    var types = (window.PerformanceObserver && PerformanceObserver.supportedEntryTypes) || [];
+    if (types.indexOf('long-animation-frame') >= 0) {
+      LT.kind = 'loaf';
+      new PerformanceObserver(function(l) { l.getEntries().forEach(function(e) { ltAdd(e, e.scripts || []); }); }).observe({ type: 'long-animation-frame', buffered: true });
+    } else if (types.indexOf('longtask') >= 0) {
+      LT.kind = 'lt';
+      new PerformanceObserver(function(l) { l.getEntries().forEach(function(e) { ltAdd(e, null); }); }).observe({ type: 'longtask', buffered: true });
+    }
+  } catch (e) {}
   function label(el) {
     if (!el || !el.tagName) return '?';
     if (el.id) return '#' + el.id;
@@ -109,6 +136,15 @@
     // 3.6.11: the site's own work between the app's scripts (each lap in inj_top is now the script's own time), and how
     // the scripts went in when it wasn't at the page's first showing ("read": once read through, "load": at the end)
     if (window.__tvLapGap != null) o.inj_gap = Math.round(window.__tvLapGap);
+    // 3.6.15: long frames or tasks before ready: kind, count, ms beyond 50 ms each, the longest, and the two sources
+    // that took longest, "file:ms" ("app": the app's scripts; "layout": frames with no script)
+    try {
+      o.lt_kind = LT.kind;
+      if (LT.n) {
+        o.lt_n = LT.n; o.lt_block_ms = Math.round(LT.block); o.lt_max_ms = Math.round(LT.max);
+        o.lt_top = Object.keys(LT.src).sort(function(a, b) { return LT.src[b] - LT.src[a]; }).slice(0, 2).map(function(k) { return k + ':' + Math.round(LT.src[k]); }).join(',');
+      }
+    } catch (e) {}
     if (typeof window.__tvProbe === 'string') o.inj_probe = window.__tvProbe.slice(0, 20);   // 3.6.14
     if (window.__tvInjBy === 'read' || window.__tvInjBy === 'load') o.inj_by = window.__tvInjBy;
     try {
