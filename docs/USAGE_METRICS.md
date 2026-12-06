@@ -121,6 +121,9 @@ Each event carries:
   `early_ms` (3.6.16, home page): ms from the start of the load to the style that hides the site's own home rows. A few
   ms: it went in before the site's page was read (the WebView's document-start scripts); about `inj_at`: with the app's
   scripts, as before 3.6.16 (a WebView without that feature).
+  `app_view` (3.6.17): which of the app's own views the page is, since the address in the stats keeps no query: the
+  StarScope view (`tvscope`'s value, such as `v`, `f`, `t`, `mt`, `ti`, `shows`) or the name of the app's page parameter
+  (`tvtop`, `tvch`, `tvteams`, `tvteam`, `tvwr`, `tvask`, `tvcomm`, `tvfaction`). Only the kind, never its values.
   `slow_res`, `slow_res_ms` (3.6.12): the site's slowest script or style sheet that started loading before the page was
   read through (DOMContentLoaded), as `host/file` without its query, and how long it took to load.
   `era_memo` (3.6.12, era pages): of the StarScope sections the page drew, how many came from the kept copy, `kept/all`

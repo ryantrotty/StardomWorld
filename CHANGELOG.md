@@ -2,6 +2,10 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.17
+
+- **Usage stats:** each page says which of the app's own views it is (`app_view`: the StarScope view such as `v`, `t` or `mt`, or the app's page parameter), only the kind and never its values. My page still reads the whole StarScope list (0.8 s) for some views; this says which ones, so only those that don't need every card can be changed (docs/USAGE_METRICS.md).
+
 ## 3.6.16
 
 - **The schedule is kept ready in the app.** Every ask for it used to read and merge the downloaded and bundled schedules, the daily file and the roster file again; the first one after a start also read the whole daily file (a cold home's live tiles waited 0.99 s, a warm one 0.16 s, and the show-names script asks on every page). It is now worked out once, kept until one of those files or the PPV shows bought here change, and worked out in the background at start.

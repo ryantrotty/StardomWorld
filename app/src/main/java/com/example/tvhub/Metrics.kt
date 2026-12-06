@@ -278,6 +278,9 @@ class Metrics(context: Context) {
         if (mt.isNotEmpty() && mt.length <= 80 && mt.all { it.isLetterOrDigit() || it == ':' || it == ',' }) props.put("menu_top", mt)
         // 3.6.14: the early-script checks before the scripts went in, "sent/answered:first:last" (e.g. "8/8:l01:i01")
         // 3.6.15: what kept the page busy (pageready.js): which kind of record, and the two longest sources
+        // 3.6.17: the app's own view on this page (pageready.js app_view: tvscope's value or the page parameter's name)
+        val av = o.optString("app_view", "")
+        if (av.isNotEmpty() && av.length <= 16 && av.all { it.isLetterOrDigit() || it == '_' }) props.put("app_view", av)
         val lk = o.optString("lt_kind", "")
         if (lk == "loaf" || lk == "lt" || lk == "none") props.put("lt_kind", lk)
         val lt = o.optString("lt_top", "")

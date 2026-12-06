@@ -145,6 +145,13 @@
         o.lt_top = Object.keys(LT.src).sort(function(a, b) { return LT.src[b] - LT.src[a]; }).slice(0, 2).map(function(k) { return k + ':' + Math.round(LT.src[k]); }).join(',');
       }
     } catch (e) {}
+    // 3.6.17: which of the app's own views this is (the address keeps no query in the stats): the StarScope view
+    // (tvscope's value: v, f, t, mt, ti, shows, …) or the name of the app's page parameter (tvtop, tvch, tvteam, …)
+    try {
+      var qs = new URLSearchParams(location.search), sv = qs.get('tvscope');
+      if (!sv) ['tvtop', 'tvch', 'tvteams', 'tvteam', 'tvwr', 'tvask', 'tvcomm', 'tvfaction'].some(function(k) { if (qs.has(k)) { sv = k; return true; } return false; });
+      if (sv && /^[A-Za-z0-9_]{1,16}$/.test(sv)) o.app_view = sv;
+    } catch (e) {}
     if (window.__tvEarlyAt != null) o.early_ms = Math.round(window.__tvEarlyAt);   // 3.6.16: when the home's hiding style went in
     if (typeof window.__tvProbe === 'string') o.inj_probe = window.__tvProbe.slice(0, 20);   // 3.6.14
     if (window.__tvInjBy === 'read' || window.__tvInjBy === 'load') o.inj_by = window.__tvInjBy;
