@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.14
+
+- **Faction pages read fewer cards on later visits.** Its filters need every one of the faction's matches, so the page can't keep its drawn sections the way the era page does. Instead it keeps which cards are its unit matches, with the list's stamp and the factions file, and on the next visit reads only those, not every candidate (Cosmic Angels: 3,462 cards in 0.8 s each visit). Each card is still checked; the first visit after a list or factions change reads the candidates as before.
+- **Usage stats:** the styles lap now times only the styles script. `inj_probe` records what the app's early-script checks saw before the scripts went in (a warm home's scripts still came 2 s after its page had been read) (docs/USAGE_METRICS.md).
+
 ## 3.6.13
 
 - **Faster cold start of the home page:** two steps that read sizes from the page now wait until all the app's scripts are in: the live tiles' first check (added in 3.6.9) and the header's first pass in the styles step. Each made the browser lay out the whole page in the middle of the scripts, with more styles still to come (a cold start: 2.0 s in the menu script, most of 1.6 s in styles). The page is now laid out once, after the scripts. The app's style sheet still goes in at the same moment; the header logo and the live tiles settle a moment later, behind the loading cover on a cold start.

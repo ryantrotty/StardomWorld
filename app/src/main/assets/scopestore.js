@@ -325,6 +325,7 @@
   window.__tvScopeIdsWith = function(h, m) {
     try {
       if (h && h.dates) return idsByDate(h.dates, m);
+      if (h && h.ids) return idsGiven(h.ids, m);
       if (REAL || !HEADC || !FIX || !H || !H.scopeIdsWith || !h || m !== LAZY) return null;
       var D = HEADC.D || {}, XD = HEADC.XD || {}, A = HEADC.A || [];
       // a card that leaves a field out takes the header's default: only safe while those defaults are empty
@@ -391,6 +392,16 @@
     Object.keys(e.dates).forEach(function(d) { if (d >= f && (!t || d <= t)) { var L = e.dates[d] || []; for (var i = 0; i < L.length; i++) ids.push(String(L[i])); } });
     if (ids.some(function(id) { return !/^\d{1,9}$/.test(id); })) return null;
     ids.sort(function(a, b) { return Number(a) - Number(b); });   // as Object.keys lists the whole list's ids
+    window.__tvScopeWarm(ids);
+    return ids;
+  }
+  // 3.6.14: h.ids: the cards a page kept from an earlier visit (with this list's stamp, __tvScopeKey), fetched and in
+  // the list's own order. The page still tests each one.
+  function idsGiven(list, m) {
+    if (REAL || !HEADC || !FIX || m !== LAZY || !Array.isArray(list)) return null;
+    var seen = {}, ids = [];
+    for (var i = 0; i < list.length; i++) { var id = String(list[i]); if (!/^\d{1,9}$/.test(id)) return null; if (!seen[id]) { seen[id] = 1; ids.push(id); } }
+    ids.sort(function(a, b) { return Number(a) - Number(b); });
     window.__tvScopeWarm(ids);
     return ids;
   }

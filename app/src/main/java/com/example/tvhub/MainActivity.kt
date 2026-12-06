@@ -1660,13 +1660,13 @@ class MainActivity : Activity() {
         })();
     """.trimIndent()
 
-    private fun injectCustomTvStyles(view: WebView) {
+    private fun injectCustomTvStyles(view: WebView, lapMark: Boolean = false) {
         val lang = getSavedLanguage()
         if (tvStylesJs.isEmpty() || tvStylesLang != lang) {
             tvStylesJs = buildCustomTvStylesJs(lang)
             tvStylesLang = lang
         }
-        view.evaluateJavascript(tvStylesJs, null)
+        view.evaluateJavascript(if (lapMark) "window.__tvLapS=performance.now();\n" + tvStylesJs else tvStylesJs, null)
     }
 
     private fun buildCustomTvStylesJs(activeLang: String): String {
@@ -10073,13 +10073,37 @@ class MainActivity : Activity() {
     if (!from || !X.unitSide) { SCOPE_WHY = 'no complete years on this TV (from: ' + (from || 'none') + ')'; return null; }
     if (fac.founded && String(fac.founded) < from.slice(0, 4)) { SCOPE_WHY = 'founded ' + fac.founded + ', before the complete years (' + from + ')'; return null; }
     // 3.6.8: only the cards where this faction could have a side (X.unitHint), not the whole list
-    var U = X.find(function(v) { return (v.p || []).some(function(sd, i) { return X.unitSide(v, i, fac.id); }); }, false, X.unitHint ? { units: [X.unitHint(fac.id)] } : null);
+    // 3.6.14: and on a later visit only its own unit matches, kept from the first (with the list's stamp and the factions
+    // file): Cosmic Angels read 3,462 candidate cards each time. Each card is still tested.
+    var kept = facKept(), hint = kept.ids ? { ids: kept.ids } : (X.unitHint ? { units: [X.unitHint(fac.id)] } : null);
+    var U = X.find(function(v) { return (v.p || []).some(function(sd, i) { return X.unitSide(v, i, fac.id); }); }, false, hint);
+    if (!kept.ids && kept.sig) facKeep(kept.sig, U.map(function(x) { return x.id; }));
     if (!U.length) { SCOPE_WHY = 'no unit matches found in StarScope (complete from ' + from + ')'; return null; }
     var once = X.oneEach ? X.oneEach(U) : U, first = '';
     once.forEach(function(x) { var d = String(x.v.d || ''); if (d && (!first || d < first)) first = d; });
     if (!first || first < from) { SCOPE_WHY = 'first unit match ' + first + ' is before ' + from; return null; }
     SCOPE_WHY = 'complete faction history: ' + once.length + ' unit matches, ' + U.length + ' videos, first ' + first + ', complete from ' + from + (X.thru ? ' through ' + X.thru() : '');
     return { from: from, thru: X.thru ? X.thru() : '', U: U, once: once, first: first };
+  }
+  // 3.6.14: this faction's unit matches as kept from an earlier visit: { sig, ids } (ids only while the list and the
+  // factions file are the same as then; sig empty when the list's stamp can't be told)
+  var FK_KEY = 'tvFacIdsV1';
+  function fkHash(s) { var h = 2166136261; s = String(s || ''); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+  function facKept() {
+    var k = window.__tvScopeKey ? window.__tvScopeKey() : '';
+    if (!k) return { sig: '', ids: null };
+    var fj = ''; try { fj = AndroidHost.factionsJson() || ''; } catch (e) { fj = ''; }
+    var sig = k + '|' + fkHash(fj), ids = null;
+    try { var c = JSON.parse(lsGet(FK_KEY) || 'null'); if (c && c.s === sig && c.f && Array.isArray(c.f[fac.id])) ids = c.f[fac.id]; } catch (e) {}
+    return { sig: sig, ids: ids };
+  }
+  function facKeep(sig, ids) {
+    try {
+      var c = JSON.parse(lsGet(FK_KEY) || 'null');
+      if (!c || c.s !== sig || !c.f) c = { s: sig, f: {} };
+      c.f[fac.id] = ids;
+      lsSet(FK_KEY, JSON.stringify(c));
+    } catch (e) {}
   }
   // 3.6.9: a faction as a card names it (full name, or id) -> its id
   function facIdOf(x) {
@@ -12844,17 +12868,27 @@ class MainActivity : Activity() {
     // as soon as the page has been read through (readyState past "loading") if they aren't in yet.
     private var loadGen = 0
     private var injectedGen = -1
+    private var probeSent = 0
+    private var probeGot = 0
+    private var probeFirst = ""
+    private var probeLast = ""
     private fun watchForRead(view: WebView, url: String?) {
         val gen = ++loadGen
         if (url == null) return
         val t0 = SystemClock.uptimeMillis()
-        val probe = "document.readyState!=='loading'&&window.__tvInjectedAll!==true&&location.href===" + org.json.JSONObject.quote(url)
+        // 3.6.14: the answer as three letters (page_ready inj_probe): readyState l/i/c, scripts in 1/0, address matches 1/0
+        val probe = "document.readyState.charAt(0)+(window.__tvInjectedAll===true?'1':'0')+(location.href===" + org.json.JSONObject.quote(url) + "?'1':'0')"
+        probeSent = 0; probeGot = 0; probeFirst = ""; probeLast = ""
         var tick: Runnable? = null
         tick = Runnable {
             if (gen != loadGen || injectedGen == gen || rendererDead || SystemClock.uptimeMillis() - t0 > 15000) return@Runnable
-            view.evaluateJavascript(probe) { r ->
-                if (gen == loadGen && injectedGen != gen && !rendererDead) {
-                    if (r == "true") { view.evaluateJavascript("window.__tvInjBy='read'", null); injectPageScripts(view) }
+            probeSent++
+            view.evaluateJavascript(probe) { raw ->
+                if (gen != loadGen) return@evaluateJavascript
+                val r = (raw ?: "").trim('"')
+                if (r.length == 3) { probeGot++; if (probeFirst.isEmpty()) probeFirst = r; probeLast = r }
+                if (injectedGen != gen && !rendererDead) {
+                    if (r.length == 3 && r[0] != 'l' && r[1] == '0' && r[2] == '1') { view.evaluateJavascript("window.__tvInjBy='read'", null); injectPageScripts(view) }
                     else tick?.let { handler.postDelayed(it, 200) }
                 }
             }
@@ -12863,6 +12897,8 @@ class MainActivity : Activity() {
     }
     private fun injectPageScripts(view: WebView) {
         injectedGen = loadGen
+        // 3.6.14: what watchForRead's checks saw before the scripts went in: "sent/answered:first:last" (page_ready inj_probe)
+        view.evaluateJavascript("if(window.__tvProbe==null)window.__tvProbe='" + probeSent + "/" + probeGot + ":" + probeFirst.filter { it.isLetterOrDigit() } + ":" + probeLast.filter { it.isLetterOrDigit() } + "';", null)
         // 3.5.0: when the first of this page's scripts ran (the last one notes how long they all took: page_ready inj_ms)
         // 3.6.3: with usage numbers on, each script below is followed by a lap mark, so page_ready can name the slowest
         // ones (inj_top). Each mark is the time since the one before it: how long that script took to run.
@@ -13005,8 +13041,7 @@ class MainActivity : Activity() {
         ev("playerNav", playerNavJs)
         ev("autoNext", autoNextJs)
         ev("playerControls", playerControlsJs)
-        if (laps) view.evaluateJavascript("window.__tvLapS=performance.now()", null)   // 3.6.12: its own start, as ev() gives the others
-        injectCustomTvStyles(view)
+        injectCustomTvStyles(view, laps)   // 3.6.14: its start mark goes in with it (3.6.12's separate one also caught the site's work)
         if (laps) view.evaluateJavascript("window.__tvLap&&window.__tvLap('styles')", null)
         ev("fireTvLite", fireTvLiteJs)   // 3.1.0: the gold focus without its glow (every TV since 3.1.1)
         if (!cursorMode) ev("focus", focusJs)

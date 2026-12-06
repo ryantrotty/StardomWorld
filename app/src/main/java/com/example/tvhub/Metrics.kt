@@ -276,6 +276,9 @@ class Metrics(context: Context) {
         // 3.6.12: the menu script's slowest parts ("mCss:400,..."), and the site's slowest file before the page was read
         val mt = o.optString("menu_top", "")
         if (mt.isNotEmpty() && mt.length <= 80 && mt.all { it.isLetterOrDigit() || it == ':' || it == ',' }) props.put("menu_top", mt)
+        // 3.6.14: the early-script checks before the scripts went in, "sent/answered:first:last" (e.g. "8/8:l01:i01")
+        val ip = o.optString("inj_probe", "")
+        if (ip.isNotEmpty() && ip.length <= 20 && ip.all { it.isLetterOrDigit() || it == '/' || it == ':' }) props.put("inj_probe", ip)
         val em = o.optString("era_memo", "")
         if (em.isNotEmpty() && em.length <= 12 && em.all { it.isDigit() || it == '/' }) props.put("era_memo", em)
         val sr = o.optString("slow_res", "")

@@ -109,6 +109,7 @@
     // 3.6.11: the site's own work between the app's scripts (each lap in inj_top is now the script's own time), and how
     // the scripts went in when it wasn't at the page's first showing ("read": once read through, "load": at the end)
     if (window.__tvLapGap != null) o.inj_gap = Math.round(window.__tvLapGap);
+    if (typeof window.__tvProbe === 'string') o.inj_probe = window.__tvProbe.slice(0, 20);   // 3.6.14
     if (window.__tvInjBy === 'read' || window.__tvInjBy === 'load') o.inj_by = window.__tvInjBy;
     try {
       var nv = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];

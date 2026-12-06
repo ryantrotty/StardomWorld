@@ -105,6 +105,12 @@ Each event carries:
   `mNames`, `mCss` (the menu's style sheet), `mBuild`, `mRoster`, `mCues` (the marks sit in sideMenuJs, MainActivity.kt).
   3.6.13: the styles step adds `sCss` (the app's style sheet going in), `sRest` (the rest of that script) and `sDom`
   (its first header pass, now run once all the scripts are in), and `menu_top` lists the three slowest of all marks.
+  3.6.14: the `styles` lap's start mark now goes in with the styles script itself (3.6.12's separate mark still caught
+  the site's work in between).
+  `inj_probe` (3.6.14): the app's checks for a page that has been read through (3.6.11) before its scripts went in, as
+  `sent/answered:first:last`. Each answer is three characters: readyState (`l` loading, `i` interactive, `c` complete),
+  scripts already in (`1`/`0`), and whether the page's address matched the one the load started with (`1`/`0`). For
+  example `9/2:l01:i01`: 9 checks sent, 2 answered (the page was too busy for the rest).
   `slow_res`, `slow_res_ms` (3.6.12): the site's slowest script or style sheet that started loading before the page was
   read through (DOMContentLoaded), as `host/file` without its query, and how long it took to load.
   `era_memo` (3.6.12, era pages): of the StarScope sections the page drew, how many came from the kept copy, `kept/all`
