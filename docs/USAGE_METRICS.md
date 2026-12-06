@@ -118,6 +118,9 @@ Each event carries:
   `layout` for long frames with no script (style, layout, painting); with `lt`, the task's container or `task`.
   3.6.15: `menu_top` can also list the home live tiles' first run in parts: `lSched` (the schedule read), `lIntl` (the
   first date and time formatting) and `lTiles` (the tiles).
+  `early_ms` (3.6.16, home page): ms from the start of the load to the style that hides the site's own home rows. A few
+  ms: it went in before the site's page was read (the WebView's document-start scripts); about `inj_at`: with the app's
+  scripts, as before 3.6.16 (a WebView without that feature).
   `slow_res`, `slow_res_ms` (3.6.12): the site's slowest script or style sheet that started loading before the page was
   read through (DOMContentLoaded), as `host/file` without its query, and how long it took to load.
   `era_memo` (3.6.12, era pages): of the StarScope sections the page drew, how many came from the kept copy, `kept/all`

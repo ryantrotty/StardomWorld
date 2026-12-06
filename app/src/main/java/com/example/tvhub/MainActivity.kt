@@ -2240,6 +2240,7 @@ class MainActivity : Activity() {
         // The screen is kept on only while a video plays (assets/keepawake.js); otherwise Google TV's ambient mode can start.
         metrics = Metrics(this)
         scopeIndexWarm()   // 3.4.0: the StarScope cards by id, ready before the first page asks
+        scheduleWarm()   // 3.6.16: the merged schedule, ready before the first page asks
         density = resources.displayMetrics.density
         // The schedule refresh runs from onResume, which always follows onCreate.
 
@@ -2253,6 +2254,7 @@ class MainActivity : Activity() {
         // Fire OS renders WebView video black / mis-sized with a forced hardware layer; leave it default there.
         if (!isFireTv()) webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         webView.addJavascriptInterface(webAppInterface, "AndroidHost")
+        homeEarlyAtStart(webView)
         root.addView(
             webView,
             ViewGroup.LayoutParams(
@@ -3777,7 +3779,33 @@ class MainActivity : Activity() {
         else full.substring(0, i + 1 + guard.length) + "\n})();\n"
     }
 
-    private fun scheduleText(): String = withLearnedWatch(withRosterPpv(scheduleTextRaw()))
+    // 3.6.16: kept once worked out, until one of what it is made from changes (the downloaded schedule, the daily file,
+    // the roster file, the PPV shows bought here; the bundled one only changes with the app). Every ask used to read and
+    // merge all of them again: a cold home's live tiles waited 0.99 s for it (page_ready menu_top lSched), and the
+    // show-names script asks on every page. Also worked out in the background at start (scheduleWarm).
+    private val schedLock = Any()
+    private var schedKey = ""
+    private var schedKept = ""
+    private fun scheduleInputsKey(): String {
+        fun st(name: String): String { val f = java.io.File(filesDir, name); return f.lastModified().toString() + ":" + f.length() }
+        val owned = getSharedPreferences("sched", MODE_PRIVATE).getString("ppvOwned", "") ?: ""
+        return st("schedule.json") + "|" + st("daily.json") + "|" + st("roster.json") + "|" + owned.hashCode() + ":" + owned.length
+    }
+    private fun scheduleText(): String {
+        val key = scheduleInputsKey()
+        synchronized(schedLock) { if (key == schedKey && schedKept.isNotEmpty()) return schedKept }
+        val t = withLearnedWatch(withRosterPpv(scheduleTextRaw()))
+        synchronized(schedLock) { schedKey = key; schedKept = t }
+        return t
+    }
+    private fun scheduleWarm() {
+        Thread {
+            try {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+                scheduleText()
+            } catch (_: Throwable) {}
+        }.start()
+    }
 
     // The roster file's "ppv" section (2.79.0) marks shows as PPV without a new build, before Stagecrowd lists them:
     //   "ppv": { "20261129-hamamatsu": {}, "<id>": { "page": "...", "url": "...", "sale_start": "..." }, "<id>": false }
@@ -12906,6 +12934,23 @@ class MainActivity : Activity() {
         }
         handler.postDelayed(tick!!, 200)
     }
+    // On the home page, the site's own banner and rows (which the app replaces with its own grid) are hidden by CSS
+    // (3.5.0: a small style of its own, first of all the app's scripts).
+    private val HOME_EARLY_JS =
+        "(function(){var p=location.pathname;if(p==='/'||p==='/index.html'||p===''){var d=document.documentElement;d.classList.add('tv-home');" +
+            "if(!document.getElementById('tv-home-early')){var s=document.createElement('style');s.id='tv-home-early';" +
+            "s.textContent='html.tv-home .content-list,html.tv-home .box-section,html.tv-home .main-visual,html.tv-home .slider-inner,html.tv-home .box-main-visual,html.tv-home .container.box-main,html.tv-home .news-wrap{display:none !important;}';" +
+            "(document.head||d).appendChild(s);if(window.__tvEarlyAt==null)window.__tvEarlyAt=performance.now();}}})();"
+    // 3.6.16: the WebView runs that style at the start of every Stardom page, before the site's page is read (document-start
+    // scripts, androidx.webkit), where it can. The site's own code then sets up its home rows already hidden (its jQuery work
+    // took up to 1.9 s with them showing) and their pictures aren't asked for. Elsewhere it goes in with the app's scripts,
+    // as before. page_ready early_ms: when it went in.
+    private fun homeEarlyAtStart(view: WebView) {
+        try {
+            if (!androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) return
+            androidx.webkit.WebViewCompat.addDocumentStartJavaScript(view, HOME_EARLY_JS, setOf("https://stardom-world.com", "https://www.stardom-world.com"))
+        } catch (_: Throwable) {}
+    }
     private fun injectPageScripts(view: WebView) {
         injectedGen = loadGen
         // 3.6.14: what watchForRead's checks saw before the scripts went in: "sent/answered:first:last" (page_ready inj_probe)
@@ -12931,13 +12976,8 @@ class MainActivity : Activity() {
         // On the home page, the site's own banner and rows (which the app replaces with its own grid) are hidden by CSS.
         // 3.5.0: first of all, with its own small style, instead of waiting for the app's style sheet at the end of this
         // list (about 1 MB of script later), so the hidden rows' hundred-odd thumbnails mostly aren't asked for.
-        if (!isPpvFlow(view.url)) view.evaluateJavascript(
-            "(function(){var p=location.pathname;if(p==='/'||p==='/index.html'||p===''){var d=document.documentElement;d.classList.add('tv-home');" +
-                "if(!document.getElementById('tv-home-early')){var s=document.createElement('style');s.id='tv-home-early';" +
-                "s.textContent='html.tv-home .content-list,html.tv-home .box-section,html.tv-home .main-visual,html.tv-home .slider-inner,html.tv-home .box-main-visual,html.tv-home .container.box-main,html.tv-home .news-wrap{display:none !important;}';" +
-                "(document.head||d).appendChild(s);}}})();",
-            null
-        )
+        // 3.6.16: where the WebView can, the same style already went in before the site's page was read (homeEarlyAtStart)
+        if (!isPpvFlow(view.url)) view.evaluateJavascript(HOME_EARLY_JS, null)
         ev("keepawake", assetText("keepawake.js"))
         // Rest check for the app's layout timers (2.74.0): window.__tvRest() is true while the page can't be seen (the app
         // is in the background, or a video is full screen over it), and those timers skip their work then.

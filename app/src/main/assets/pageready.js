@@ -145,6 +145,7 @@
         o.lt_top = Object.keys(LT.src).sort(function(a, b) { return LT.src[b] - LT.src[a]; }).slice(0, 2).map(function(k) { return k + ':' + Math.round(LT.src[k]); }).join(',');
       }
     } catch (e) {}
+    if (window.__tvEarlyAt != null) o.early_ms = Math.round(window.__tvEarlyAt);   // 3.6.16: when the home's hiding style went in
     if (typeof window.__tvProbe === 'string') o.inj_probe = window.__tvProbe.slice(0, 20);   // 3.6.14
     if (window.__tvInjBy === 'read' || window.__tvInjBy === 'load') o.inj_by = window.__tvInjBy;
     try {

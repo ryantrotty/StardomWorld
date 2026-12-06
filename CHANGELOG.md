@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.16
+
+- **The schedule is kept ready in the app.** Every ask for it used to read and merge the downloaded and bundled schedules, the daily file and the roster file again; the first one after a start also read the whole daily file (a cold home's live tiles waited 0.99 s, a warm one 0.16 s, and the show-names script asks on every page). It is now worked out once, kept until one of those files or the PPV shows bought here change, and worked out in the background at start.
+- **The site's home rows are hidden before the site's page is read**, where the WebView can (document-start scripts, from the new `androidx.webkit` library, the app's first). The site's own code then sets up its home rows already hidden (its jQuery work took up to 1.9 s with them showing) and their pictures aren't asked for. On a WebView without the feature the style goes in with the app's scripts, as before. Usage stats: `early_ms` (docs/USAGE_METRICS.md).
+
 ## 3.6.15
 
 - **Usage stats: what keeps a page busy.** Each page now records its long frames (or, on an older WebView, long tasks) before it was ready: how many, how long they blocked, the longest, and which scripts they came from, the site's files told apart from the app's own (`lt_kind`, `lt_n`, `lt_block_ms`, `lt_max_ms`, `lt_top`). On home pages most of the time is now the site's own work (a cold start: 2.7 s between the app's scripts, which took 0.9 s of their own).

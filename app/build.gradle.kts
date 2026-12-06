@@ -13,8 +13,8 @@ android {
         applicationId = "com.example.tvhub"
         minSdk = 26
         targetSdk = 34
-        versionCode = 734
-        versionName = "3.6.15"
+        versionCode = 735
+        versionName = "3.6.16"
 
         val startUrl = (project.findProperty("tvhub.startUrl") as String?)
             ?: "https://stardom-world.com"
@@ -109,4 +109,10 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    // 3.6.16: the WebView's document-start scripts (MainActivity.homeEarlyAtStart). 1.10.0: the last line that builds
+    // with compileSdk 34.
+    implementation("androidx.webkit:webkit:1.10.0")
 }
