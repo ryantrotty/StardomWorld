@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-05T06:59:49Z",
+ "generated": "2026-12-06T06:35:03Z",
  "status": {
   "result": "partial",
-  "started": "2026-12-05T06:29:00Z",
-  "finished": "2026-12-05T06:59:49Z",
-  "requests": 113,
+  "started": "2026-12-06T06:29:35Z",
+  "finished": "2026-12-06T06:35:03Z",
+  "requests": 49,
   "schedule": {
    "ok": true,
    "events": 63,
@@ -25,9 +25,9 @@
      "note": "Skipped: Champion not in any title bout since last run"
     },
     "future": {
-     "read": true,
+     "read": false,
      "changed": false,
-     "note": "Reign 14 (Ranna Yagami) and all 11 defences confirmed against the Japanese official page."
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "artist": {
      "read": false,
@@ -45,9 +45,9 @@
      "note": "Skipped: Champion not in any title bout since last run"
     },
     "newblood": {
-     "read": true,
+     "read": false,
      "changed": false,
-     "note": "Reign 6 (Kikyo Furusawa, Rian) and all 0 defences confirmed against the Japanese official page."
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "kawaii": {
      "read": false,
@@ -69,19 +69,6 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: accepted truncated read of https://wwr-stardom.com/news/news_goods/ (page complete, 44697 bytes)",
-    "schedule: accepted truncated read of https://wwr-stardom.com/news/news_match/ (page complete, 44390 bytes)",
-    "schedule: accepted truncated read of https://wwr-stardom.com/schedule/20261213_fuji/ (page complete, 51058 bytes)",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261219_utsunomiya/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261220_sendai/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270109_kyoto/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270117_okayama/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270120_korakuen/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270121_korakuen/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/fighters/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261227_akihabara_event_day2/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20270110_chunichi_day1/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/?ym=202612",
     "schedule: unknown match type kept in Japanese: 3WAYトリオバトル",
     "schedule: unknown match type kept in Japanese: ハイスピード選手権試合",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
@@ -185,7 +172,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-05T06:56:00Z",
+    "read": "2026-12-06T06:32:10Z",
     "list": "a5ee44df32943a57"
    }
   },
