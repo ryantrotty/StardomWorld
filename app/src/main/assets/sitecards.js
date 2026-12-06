@@ -83,17 +83,19 @@
     thumb.insertAdjacentHTML('beforeend', SC.en(v));
   }
   function skip(el) { return (el.classList.contains('tv-sc-card') && el.querySelector(':scope > .tvsc-host:not(.tv-sch)')) || el.closest('#tvsh, #tvsp, #tv-sm-shelf, .tv-ppv, #tv-sfp') || (!el.classList.contains('tv-scr') && el.querySelector('.tvsc')); }
+  // 3.6.5: the site's own home rows, which the app hides (html.tv-home) and replaces with its own: their cards are left
+  // as they are (they were all redrawn here, about a hundred, unseen: 0.5 s per home page, 1-2.5 s just after start).
+  var HOME_HIDDEN = '.content-list, .box-section, .main-visual, .slider-inner, .box-main-visual, .container.box-main, .news-wrap';
+  function hiddenHome(el) { return document.documentElement.classList.contains('tv-home') && !!el.closest(HOME_HIDDEN); }
   function run() {
+    var arts = [], cards = [], ids = [];
     // site cards: an article with the site's title box
     Array.prototype.forEach.call(document.querySelectorAll('article'), function(art) {
-      if (art.classList.contains('tv-sc1') || skip(art)) return;
-      art.classList.remove('tv-scr');
+      if (art.classList.contains('tv-sc1') || hiddenHome(art) || skip(art)) return;
       var box = art.querySelector('.content-info-box'), link = art.querySelector('a[href*="/contents/"], a[href*="/set/"]');
-      if (!box || !link) return;
-      var t = art.querySelector('h3, .ttl-xs'), b = body(link.getAttribute('href') || link.href, t ? t.textContent : box.textContent);
-      art.classList.add('tv-sc1');
-      box.insertAdjacentHTML('afterend', '<div class="tvsc-host tv-sch notranslate" translate="no">' + b.html + '</div>');
-      enBox(art.querySelector('.content-thumbnail-box-inner, .content-thumbnail-box'), b.v);
+      if (!box || !link) { art.classList.remove('tv-scr'); return; }
+      arts.push([art, box, link]);
+      var id = idOf(link.getAttribute('href') || link.href); if (id) ids.push(id);
     });
     // the app's own cards: a picture and a title box. a.tv-card (home rows, the related row), a.tv-rc (Recently
     // Watched page), a.tv-fp-t (My Favorites, 2.130.0)
@@ -103,6 +105,21 @@
       if (!/\/(contents\/\d+|set\/\d+)/.test(href)) return;
       var tb = a.classList.contains('tv-card') ? (a.children.length === 2 ? a.lastElementChild : null) : a.querySelector(':scope > .tv-rc-t, :scope > .tv-fp-tt');
       if (!tb) return;
+      cards.push([a, tb, href]);
+      var id = idOf(href); if (id) ids.push(id);
+    });
+    // 3.6.5: all their cards in one call to the app, instead of one call per card
+    if (ids.length > 1 && window.__tvScopeWarm) { try { map(); window.__tvScopeWarm(ids); } catch (e) {} }
+    arts.forEach(function(x) {
+      var art = x[0], box = x[1], link = x[2];
+      art.classList.remove('tv-scr');
+      var t = art.querySelector('h3, .ttl-xs'), b = body(link.getAttribute('href') || link.href, t ? t.textContent : box.textContent);
+      art.classList.add('tv-sc1');
+      box.insertAdjacentHTML('afterend', '<div class="tvsc-host tv-sch notranslate" translate="no">' + b.html + '</div>');
+      enBox(art.querySelector('.content-thumbnail-box-inner, .content-thumbnail-box'), b.v);
+    });
+    cards.forEach(function(x) {
+      var a = x[0], tb = x[1], href = x[2];
       var b = body(href, tb.textContent), old = a.querySelector(':scope > .tv-sch');
       if (old) old.remove();
       a.classList.add('tv-sc1', 'notranslate'); a.classList.remove('tv-scr'); a.setAttribute('translate', 'no');

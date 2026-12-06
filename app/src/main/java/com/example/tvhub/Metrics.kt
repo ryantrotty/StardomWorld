@@ -255,15 +255,62 @@ class Metrics(context: Context) {
         val path = curPath ?: return
         val o = try { JSONObject(json) } catch (_: Exception) { return }
         val props = baseProps(curUrl ?: "", curHost ?: "", path)
-        for (k in listOf("ready_ms", "drawn_ms", "scope_ms", "scope_kb", "heap_mb")) {
+        for (k in listOf("ready_ms", "drawn_ms", "scope_ms", "scope_kb", "scope_cards", "heap_mb", "inj_ms", "scope_wait_ms", "scope_build_ms", "inj_at", "html_ms", "dcl_ms", "last_change_ms", "checks", "check1_ms", "check_gap_ms", "fold_at_ms", "inj_gap", "slow_res_ms", "lt_n", "lt_block_ms", "lt_max_ms", "early_ms")) {
             val v = o.optDouble(k, Double.NaN)
             if (!v.isNaN() && v >= 0 && v < 1e7) props.put(k, v.toLong())
         }
         if (o.optBoolean("timed_out", false)) props.put("timed_out", true)
         val how = o.optString("scope_read", "")
-        if (how == "compact" || how == "full" || how == "none") props.put("scope_read", how)
+        if (how == "compact" || how == "full" || how == "lazy" || how == "none") props.put("scope_read", how)   // lazy (3.4.0): cards one at a time
+        // 3.5.0: which code first needed the whole StarScope list ("homeList<draw", "nohead"); function names only
+        val why = o.optString("scope_why", "")
+        if (why.isNotEmpty() && why.length <= 80 && why.all { it.isLetterOrDigit() || it == '_' || it == '.' || it == '<' || it == '@' }) props.put("scope_why", why)
+        // 3.6.3: the slowest injected scripts, "name:ms,name:ms,name:ms"
+        val top = o.optString("inj_top", "")
+        if (top.isNotEmpty() && top.length <= 120 && top.all { it.isLetterOrDigit() || it == '_' || it == '.' || it == ':' || it == ',' }) props.put("inj_top", top)
+        // 3.6.8: a page that timed out: what it was waiting for, and what in the first screen changed last
+        val wo = o.optString("wait_on", "")
+        if (wo in listOf("loading", "style", "jump", "translate", "fold", "pictures", "none")) props.put("wait_on", wo)
+        // 3.6.11: how the app's scripts went in: when the page first showed (left out), once it was read ("read") or at
+        // the end of the load ("load")
+        // 3.6.12: the menu script's slowest parts ("mCss:400,..."), and the site's slowest file before the page was read
+        val mt = o.optString("menu_top", "")
+        if (mt.isNotEmpty() && mt.length <= 80 && mt.all { it.isLetterOrDigit() || it == ':' || it == ',' }) props.put("menu_top", mt)
+        // 3.6.14: the early-script checks before the scripts went in, "sent/answered:first:last" (e.g. "8/8:l01:i01")
+        // 3.6.15: what kept the page busy (pageready.js): which kind of record, and the two longest sources
+        // 3.6.17: the app's own view on this page (pageready.js app_view: tvscope's value or the page parameter's name)
+        val av = o.optString("app_view", "")
+        if (av.isNotEmpty() && av.length <= 16 && av.all { it.isLetterOrDigit() || it == '_' }) props.put("app_view", av)
+        val lk = o.optString("lt_kind", "")
+        if (lk == "loaf" || lk == "lt" || lk == "none") props.put("lt_kind", lk)
+        val lt = o.optString("lt_top", "")
+        if (lt.isNotEmpty() && lt.length <= 80 && lt.all { it.isLetterOrDigit() || it == '.' || it == '_' || it == '-' || it == ':' || it == ',' }) props.put("lt_top", lt)
+        val ip = o.optString("inj_probe", "")
+        if (ip.isNotEmpty() && ip.length <= 20 && ip.all { it.isLetterOrDigit() || it == '/' || it == ':' }) props.put("inj_probe", ip)
+        val em = o.optString("era_memo", "")
+        if (em.isNotEmpty() && em.length <= 12 && em.all { it.isDigit() || it == '/' }) props.put("era_memo", em)
+        val sr = o.optString("slow_res", "")
+        if (sr.isNotEmpty() && sr.length <= 60 && sr.all { it.isLetterOrDigit() || it == '.' || it == '_' || it == '/' || it == '-' }) props.put("slow_res", sr)
+        val by = o.optString("inj_by", "")
+        if (by == "read" || by == "load") props.put("inj_by", by)
+        val lc = o.optString("last_change", "")
+        if (lc.isNotEmpty() && lc.length <= 60 && lc.all { it.isLetterOrDigit() || it in "_.#:-" }) props.put("last_change", lc)
         props.put("app_drawn", appDrawn)
         enqueue("page_ready", props, System.currentTimeMillis())
+    }
+
+    /**
+     * 3.6.4: the app built its StarScope card index. kind "fast" (from the positions kept by the last build) or "full"
+     * (through the whole list), how long it took, how many cards, and how long after the app started it finished.
+     */
+    fun scopeIndex(kind: String, buildMs: Long, cards: Int, sinceStartMs: Long) {
+        if (!enabled) return
+        val props = baseProps(curUrl ?: "", curHost ?: "", curPath ?: "")
+        props.put("kind", if (kind == "fast") "fast" else "full")
+        props.put("build_ms", buildMs)
+        props.put("cards", cards)
+        if (sinceStartMs in 0..86_400_000L) props.put("since_start_ms", sinceStartMs)
+        enqueue("scope_index", props, System.currentTimeMillis())
     }
 
     /** A remote key was pressed: keeps the session alive while someone is using the app on one page. */

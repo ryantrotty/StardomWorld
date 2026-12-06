@@ -1660,13 +1660,13 @@ class MainActivity : Activity() {
         })();
     """.trimIndent()
 
-    private fun injectCustomTvStyles(view: WebView) {
+    private fun injectCustomTvStyles(view: WebView, lapMark: Boolean = false) {
         val lang = getSavedLanguage()
         if (tvStylesJs.isEmpty() || tvStylesLang != lang) {
             tvStylesJs = buildCustomTvStylesJs(lang)
             tvStylesLang = lang
         }
-        view.evaluateJavascript(tvStylesJs, null)
+        view.evaluateJavascript(if (lapMark) "window.__tvLapS=performance.now();\n" + tvStylesJs else tvStylesJs, null)
     }
 
     private fun buildCustomTvStylesJs(activeLang: String): String {
@@ -1677,12 +1677,14 @@ class MainActivity : Activity() {
             (function(){
               try {
                 // Inject CSS
+                if (window.__tvSub) window.__tvSubT = performance.now();   // 3.6.13: marks sCss, sRest and sDom (page_ready menu_top)
                 if (!document.getElementById('tv-app-style')) {
                   var s = document.createElement('style');
                   s.id = 'tv-app-style';
                   s.textContent = decodeURIComponent('$encodedCss');
                   (document.head || document.documentElement).appendChild(s);
                 }
+                if (window.__tvSub) window.__tvSub('sCss');
                 if (!document.getElementById('tv-top-btn-style')) {
                   var topStyle = document.createElement('style');
                   topStyle.id = 'tv-top-btn-style';
@@ -2160,7 +2162,15 @@ class MainActivity : Activity() {
                       }, true);
                     }
 
+                    // 3.6.13: the first pass (and its timer) once the app's scripts are all in, not here: it reads the
+                    // logo's place, which made the browser lay the whole page out with every script still to come
+                    // (most of a cold start's 1.6 s "styles" lap). The style sheet above still goes in now.
+                    var domGo = function() {
+                    if (domGo.done) return;
+                    domGo.done = true;
+                    if (window.__tvSub) window.__tvSubT = performance.now();
                     applyDomCustomizations();
+                    if (window.__tvSub) window.__tvSub('sDom');
                     if (!window.__tvDomTimer) {
                       // 2.74.0: every 300 ms for the first 8 s of a page, while it settles; then whenever the page
                       // changes (at most once a frame) plus every 1 s as a safety net. Nothing while the page can't be
@@ -2183,6 +2193,10 @@ class MainActivity : Activity() {
                         domTick();
                       }, 300);
                     }
+                    };
+                    if (window.__tvInjectedAll === true) setTimeout(domGo, 0); else (window.__tvAfterInject = window.__tvAfterInject || []).push(domGo);
+                    setTimeout(domGo, 8000);   // in case the last script never comes
+                    if (window.__tvSub) window.__tvSub('sRest');
               } catch(e) {}
             })();
         """.trimIndent()
@@ -2225,6 +2239,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         // The screen is kept on only while a video plays (assets/keepawake.js); otherwise Google TV's ambient mode can start.
         metrics = Metrics(this)
+        scopeIndexWarm()   // 3.4.0: the StarScope cards by id, ready before the first page asks
+        scheduleWarm()   // 3.6.16: the merged schedule, ready before the first page asks
         density = resources.displayMetrics.density
         // The schedule refresh runs from onResume, which always follows onCreate.
 
@@ -2238,6 +2254,7 @@ class MainActivity : Activity() {
         // Fire OS renders WebView video black / mis-sized with a forced hardware layer; leave it default there.
         if (!isFireTv()) webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         webView.addJavascriptInterface(webAppInterface, "AndroidHost")
+        homeEarlyAtStart(webView)
         root.addView(
             webView,
             ViewGroup.LayoutParams(
@@ -2417,6 +2434,7 @@ class MainActivity : Activity() {
                 if (isPpvHost(url)) ppvSession = true else if (isSiteHost(url)) ppvSession = false
                 pageOnSite = isSiteHost(url)
                 updatePpvBar(url)
+                watchForRead(view, url)
                 if (url != null && url != lastNavigatedUrl) {
                     lastNavigatedUrl = url
                     navSeq++
@@ -2460,7 +2478,7 @@ class MainActivity : Activity() {
             }
 
             override fun onPageCommitVisible(view: WebView, url: String?) {
-                injectPageScripts(view)
+                if (injectedGen != loadGen) injectPageScripts(view)   // 3.6.11: not again when watchForRead already did
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
@@ -2470,7 +2488,7 @@ class MainActivity : Activity() {
                 // time (2.73.0). Ask the page first; inject only if it doesn't have them (the first-show event can be
                 // skipped, for instance on a page served from cache or a load that replaced another).
                 view.evaluateJavascript("window.__tvInjectedAll === true") { had ->
-                    if (had != "true" && !rendererDead) injectPageScripts(view)
+                    if (had != "true" && !rendererDead) { view.evaluateJavascript("window.__tvInjBy='load'", null); injectPageScripts(view) }
                 }
                 CookieManager.getInstance().flush()
                 // A shell page has no site header for the sign-in check to read. If the app starts on one (after a
@@ -2482,8 +2500,24 @@ class MainActivity : Activity() {
             // App page shell (2.71.0): the app answers these addresses itself, so the site's My page is never asked for.
             // Runs off the main thread; reads only @Volatile values. Anything unexpected falls back to the real page.
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): android.webkit.WebResourceResponse? {
+                // 3.5.0: lighter site requests (trackers left out, the home page's 8000 px banners at TV size)
+                if (!request.isForMainFrame) {
+                    return try {
+                        val host = (request.url.host ?: "").lowercase()
+                        val path = request.url.path ?: ""
+                        if (path.startsWith("/__tvpic/") && hostIs(host, "stardom-world.com")) picResponse(path)   // 3.6.4: the app's own pictures
+                        else if (interceptPagePath.startsWith("ppv:")) null   // not a Stardom World page (PPV, payment, outside links): untouched
+                        else if (blockedRequest(host, path)) emptyResponse()
+                        else if (request.method == "GET" && isBannerImage(host, path)) bannerResponse(request.url.toString(), request.requestHeaders["User-Agent"])
+                        else null
+                    } catch (_: Throwable) { null }
+                }
+                interceptPagePath = try {
+                    val u = request.url.toString()
+                    if (!isSiteHost(u)) "ppv:" + (request.url.host ?: "") else (request.url.path ?: "")
+                } catch (_: Throwable) { "" }
                 return try {
-                    if (!request.isForMainFrame || request.method != "GET" || !isShellUrl(request.url.toString())) return null
+                    if (request.method != "GET" || !isShellUrl(request.url.toString())) return null
                     val html = shellHtml() ?: return null
                     android.webkit.WebResourceResponse(
                         "text/html", "utf-8", 200, "OK",
@@ -2661,6 +2695,160 @@ class MainActivity : Activity() {
         val sheet = BuildConfig.VIDEO_INDEX_URL.isNotEmpty() && BuildConfig.VIDEO_INDEX_KEY.isNotEmpty()
         return sheet && Regex("(^|&)tv(fav|recent)=").containsMatchIn(q)
     }
+
+    // ---- Lighter site requests (3.5.0) --------------------------------------------------------------------------------
+    // Runs on the browser's own request threads (shouldInterceptRequest), never the main thread. Anything unexpected
+    // answers null, so the browser loads the address itself as before.
+
+    // The page address now loading (main frame), as the request threads see it.
+    @Volatile private var interceptPagePath = ""
+
+    // The site's trackers and ads (session recording, tag manager, analytics, ad tags). None of them draws anything, and
+    // Clarity in particular records every change to the page, the app's own included. Answered with an empty script.
+    private val BLOCKED_HOSTS = listOf(
+        "clarity.ms", "googletagmanager.com", "google-analytics.com", "googlesyndication.com",
+        "doubleclick.net", "googleadservices.com"
+    )
+    private fun hostIs(host: String, base: String): Boolean = host == base || host.endsWith(".$base")
+    private fun blockedRequest(host: String, path: String): Boolean {
+        if (BLOCKED_HOSTS.any { hostIs(host, it) }) return true
+        // reCAPTCHA (about 350 KB of script) only on the home page, which has no form that needs it. Sign-in, sign-up
+        // and every other page keep it.
+        val p = interceptPagePath
+        if ((p == "/" || p == "/index.html" || p.isEmpty()) &&
+            ((hostIs(host, "google.com") && path.startsWith("/recaptcha/")) || (hostIs(host, "gstatic.com") && path.startsWith("/recaptcha/")))) return true
+        return false
+    }
+    private fun emptyResponse(): android.webkit.WebResourceResponse =
+        android.webkit.WebResourceResponse(
+            "application/javascript", "utf-8", 200, "OK",
+            mapOf("Cache-Control" to "no-store", "Access-Control-Allow-Origin" to "*"),
+            java.io.ByteArrayInputStream(ByteArray(0))
+        )
+
+    // The home page's banners (/file_upload/images/…) are 8000 x 2549 pictures, a 22 MB PNG and a 5 MB JPEG, about 78 MB
+    // each once drawn; the app's hero shows them about 1300 px wide and changes slide every 5 s. The app fetches each
+    // banner once, keeps a copy at most 2000 px wide (a quarter, a half or as it is) in its cache, and hands the page that.
+    // Same picture and shape, so nothing on the page moves. Rechecked with the site (If-None-Match) after 12 hours.
+    private val HERO_MAX_W = 2000
+    private val HERO_RECHECK_MS = 12L * 3600 * 1000
+    private val heroLocks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+    private fun isBannerImage(host: String, path: String): Boolean {
+        if (!hostIs(host, "stardom-world.com") || !path.startsWith("/file_upload/images/")) return false
+        val p = path.lowercase()
+        return p.endsWith(".png") || p.endsWith(".jpg") || p.endsWith(".jpeg")
+    }
+    private fun heroKey(url: String): String {
+        val d = java.security.MessageDigest.getInstance("SHA-1").digest(url.toByteArray(Charsets.UTF_8))
+        return d.joinToString("") { "%02x".format(it) }
+    }
+    private fun bannerResponse(url: String, ua: String?): android.webkit.WebResourceResponse? {
+        val dir = java.io.File(cacheDir, "banners").apply { mkdirs() }
+        val key = heroKey(url)
+        val lock = heroLocks.getOrPut(key) { Any() }
+        synchronized(lock) {
+            val out = java.io.File(dir, "$key.img")
+            val meta = java.io.File(dir, "$key.meta")   // line 1: mime type, line 2: the site's ETag
+            val m = if (meta.exists()) meta.readLines() else emptyList()
+            val have = out.exists() && out.length() > 0 && m.isNotEmpty()
+            if (have && System.currentTimeMillis() - out.lastModified() < HERO_RECHECK_MS) return serveFile(out, m[0])
+            val conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 10000; readTimeout = 20000
+                if (!ua.isNullOrEmpty()) setRequestProperty("User-Agent", ua)
+                if (have && m.size > 1 && m[1].isNotEmpty()) setRequestProperty("If-None-Match", m[1])
+            }
+            try {
+                val code = conn.responseCode
+                if (code == 304 && have) { out.setLastModified(System.currentTimeMillis()); return serveFile(out, m[0]) }
+                if (code != 200) return if (have) serveFile(out, m[0]) else null
+                val etag = conn.getHeaderField("ETag") ?: ""
+                val raw = java.io.File(dir, "$key.raw")
+                conn.inputStream.use { inp -> raw.outputStream().use { inp.copyTo(it, 65536) } }
+                val b = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(raw.path, b)
+                if (b.outWidth <= 0) { raw.delete(); return null }
+                var mime = if (b.outMimeType == "image/png") "image/png" else "image/jpeg"
+                if (b.outWidth <= HERO_MAX_W) {
+                    if (!raw.renameTo(out)) { raw.copyTo(out, true); raw.delete() }
+                } else {
+                    var sample = 1
+                    while (b.outWidth / (sample * 2) >= HERO_MAX_W) sample *= 2
+                    if (b.outWidth / sample > HERO_MAX_W * 3 / 2) sample *= 2   // e.g. 3500 px: halve to 1750 rather than keep it
+                    val bmp = BitmapFactory.decodeFile(raw.path, BitmapFactory.Options().apply { inSampleSize = sample })
+                    raw.delete()
+                    if (bmp == null) return null
+                    val tmp = java.io.File(dir, "$key.tmp")
+                    // A picture with see-through parts stays a PNG; any other becomes a JPEG.
+                    val png = bmp.hasAlpha()
+                    mime = if (png) "image/png" else "image/jpeg"
+                    tmp.outputStream().use { bmp.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 88, it) }
+                    bmp.recycle()
+                    if (!tmp.renameTo(out)) { tmp.copyTo(out, true); tmp.delete() }
+                }
+                meta.writeText(mime + "\n" + etag)
+                return serveFile(out, mime)
+            } finally {
+                conn.disconnect()
+            }
+        }
+    }
+    // 3.6.4: the app's own pictures (wrestler photos and cut-outs, faction logos, show posters, the star sky) by address.
+    // They used to go to the page as text (a data address): a cut-out is about 440 KB, sent through the bridge, copied
+    // into the page's HTML and decoded while the page's script waited (My Favorites: about 4.2 s for its cards). Now the
+    // bridge answers a short address at once and the picture loads like any other. Only these files are served:
+    //   /__tvpic/r/<res name>  (wspot_, wrestler_, wcut_, faction_logo_), /__tvpic/f/poster_<m>.jpg (downloaded),
+    //   /__tvpic/a/posters/<m>.jpg and /__tvpic/a/spot_stars.jpg (in the app).
+    private fun picRes(resId: Int): String = "/__tvpic/r/" + resources.getResourceEntryName(resId) + "?v=" + BuildConfig.VERSION_CODE
+    private val assetSeen = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    private fun assetExists(name: String): Boolean = assetSeen.getOrPut(name) {
+        try { assets.open(name).close(); true } catch (_: Exception) { false }
+    }
+    private val PIC_RES = Regex("^(wspot|wrestler|wcut|faction_logo)_[a-z0-9_]+$")
+    private val PIC_FILE = Regex("^poster_[A-Za-z0-9_-]+\\.jpg$")
+    private val PIC_ASSET = Regex("^(posters/[A-Za-z0-9_-]+\\.jpg|spot_stars\\.jpg)$")
+    private fun picResponse(path: String): android.webkit.WebResourceResponse {
+        val none = android.webkit.WebResourceResponse("image/png", null, 404, "Not Found", mapOf("Cache-Control" to "no-store"), java.io.ByteArrayInputStream(ByteArray(0)))
+        return try {
+            val rest = path.removePrefix("/__tvpic/")
+            val raw: java.io.InputStream = when {
+                rest.startsWith("r/") -> {
+                    val n = rest.substring(2)
+                    if (!PIC_RES.matches(n)) return none
+                    val id = resources.getIdentifier(n, "drawable", packageName)
+                    if (id == 0) return none
+                    resources.openRawResource(id)
+                }
+                rest.startsWith("f/") -> {
+                    val n = rest.substring(2)
+                    if (!PIC_FILE.matches(n)) return none
+                    val f = java.io.File(filesDir, n)
+                    if (!f.exists()) return none
+                    java.io.FileInputStream(f)
+                }
+                rest.startsWith("a/") -> {
+                    val n = rest.substring(2)
+                    if (!PIC_ASSET.matches(n)) return none
+                    assets.open(n)
+                }
+                else -> return none
+            }
+            // PNG or JPEG, from the first byte
+            val inp = java.io.BufferedInputStream(raw, 16384)
+            inp.mark(4)
+            val b0 = inp.read()
+            inp.reset()
+            android.webkit.WebResourceResponse(
+                if (b0 == 0x89) "image/png" else "image/jpeg", null, 200, "OK",
+                mapOf("Cache-Control" to "max-age=86400"), inp
+            )
+        } catch (_: Throwable) { none }
+    }
+    private fun serveFile(f: java.io.File, mime: String): android.webkit.WebResourceResponse =
+        android.webkit.WebResourceResponse(
+            mime, null, 200, "OK",
+            mapOf("Cache-Control" to "max-age=43200"),
+            java.io.FileInputStream(f)
+        )
 
     private fun htmlAttr(v: String): String = v.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -2845,6 +3033,348 @@ class MainActivity : Activity() {
         tmp.writeText(json)
         if (!tmp.renameTo(f)) { f.writeText(json); tmp.delete() }
     }
+    // 3.4.0: the StarScope cards by video id, from the compact list, kept by the app between pages. A page asks for the
+    // cards it needs one at a time (assets/scopestore.js), so most pages never receive or unpack the whole list. Built
+    // once per list (on a background thread at start and after each update).
+    // 3.6.4: the index keeps only where each card sits in the compact file (byte position and length, packed in a Long:
+    // start shl 32 or length), and a card is read from the file when it is asked for. With the positions file kept from
+    // the last full build (scope_list_c.idx), the index is ready at app start without reading the 4.6 MB list at all.
+    private var scopeIdx: HashMap<String, Long>? = null
+    private var scopeIdxHead: String = ""
+    private var scopeIdxStamp = 0L
+    // 3.6.2: how long the last build took and how many builds so far (page_ready scope_build_ms, through scopeHead)
+    private var scopeIdxBuildMs = 0L
+    private var scopeIdxBuilds = 0
+    // Call with scopeListLock held. False when there is no compact list (or it is older than the full one).
+    private fun scopeIndexReady(): Boolean {
+        val c = java.io.File(filesDir, SCOPE_COMPACT); val f = java.io.File(filesDir, "scope_list.json")
+        if (!c.exists() || (f.exists() && c.lastModified() < f.lastModified())) { scopeIdx = null; scopeIdxHead = ""; return false }
+        val stamp = c.lastModified() * 31 + c.length()
+        if (scopeIdx != null && scopeIdxStamp == stamp) return true
+        scopeIdx = null; scopeIdxHead = ""
+        val tb = SystemClock.uptimeMillis()
+        var kind = "fast"
+        val ok = scopeIndexFromOffsets(c, stamp) || run { kind = "full"; scopeIndexFull(c, stamp) }
+        if (!ok) return false
+        scopeIdxBuildMs = SystemClock.uptimeMillis() - tb; scopeIdxBuilds++
+        // 3.6.4: one scope_index event per build (fast: from the positions file; full: through the whole list)
+        try {
+            if (::metrics.isInitialized) metrics.scopeIndex(kind, scopeIdxBuildMs, scopeIdx?.size ?: 0,
+                SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis())
+        } catch (_: Throwable) {}
+        return true
+    }
+    private fun isWsByte(b: Byte): Boolean = b == ' '.code.toByte() || b == '\n'.code.toByte() || b == '\r'.code.toByte() || b == '\t'.code.toByte()
+    // The full build: one pass through the compact file's bytes (JSON's braces and quotes are single bytes in UTF-8, and
+    // no byte of a longer character can be mistaken for one). Writes the positions file for the next start.
+    private fun scopeIndexFull(c: java.io.File, stamp: Long): Boolean {
+        val s = c.readBytes()
+        val n = s.size
+        val pat = "\"map\":{".toByteArray(Charsets.UTF_8)
+        var mi = -1
+        var j = 0
+        while (j <= n - pat.size) {
+            var k = 0
+            while (k < pat.size && s[j + k] == pat[k]) k++
+            if (k == pat.size) { mi = j; break }
+            j++
+        }
+        if (mi < 0) return false
+        var he = mi
+        while (he > 0 && isWsByte(s[he - 1])) he--
+        if (he > 0 && s[he - 1] == ','.code.toByte()) he--
+        val Q = '"'.code.toByte(); val BS = '\\'.code.toByte(); val OB = '{'.code.toByte(); val CB = '}'.code.toByte()
+        val idx = HashMap<String, Long>(8192)
+        val offs = StringBuilder(200000)
+        var i = mi + pat.size
+        fun skipWs() { while (i < n && isWsByte(s[i])) i++ }
+        while (true) {
+            skipWs()
+            if (i >= n || s[i] == CB) break
+            if (s[i] == ','.code.toByte()) { i++; continue }
+            if (s[i] != Q) return false
+            var ke = i + 1
+            while (ke < n && s[ke] != Q) ke++
+            if (ke >= n) return false
+            val key = String(s, i + 1, ke - i - 1, Charsets.UTF_8)
+            i = ke + 1
+            skipWs()
+            if (i >= n || s[i] != ':'.code.toByte()) return false
+            i++
+            skipWs()
+            if (i >= n || s[i] != OB) return false
+            // one card: to its matching brace, minding text in quotes
+            val st = i
+            var depth = 0; var inStr = false
+            while (i < n) {
+                val ch = s[i]
+                if (inStr) { if (ch == BS) i++ else if (ch == Q) inStr = false }
+                else if (ch == Q) inStr = true
+                else if (ch == OB) depth++
+                else if (ch == CB) { depth--; if (depth == 0) { i++; break } }
+                i++
+            }
+            if (depth != 0) return false
+            idx[key] = (st.toLong() shl 32) or (i - st).toLong()
+            offs.append(key).append('\t').append(st).append('\t').append(i - st).append('\n')
+        }
+        if (idx.isEmpty()) return false
+        scopeIdx = idx; scopeIdxHead = String(s, 0, he, Charsets.UTF_8) + "}"; scopeIdxStamp = stamp
+        writeScopeOffsets(stamp, he, offs)
+        return true
+    }
+    // 3.6.3: the positions file. 3.6.4: version 2, byte positions. Line 1: "v2 <stamp> <header bytes>"; then
+    // "<id>\t<start>\t<length>" per card. Only used when its stamp is the compact file's own.
+    private val SCOPE_OFFSETS = "scope_list_c.idx"
+    private fun writeScopeOffsets(stamp: Long, headLen: Int, offs: StringBuilder) {
+        try {
+            val tmp = java.io.File(filesDir, "$SCOPE_OFFSETS.tmp"); val f = java.io.File(filesDir, SCOPE_OFFSETS)
+            val txt = "v2 " + stamp + " " + headLen + "\n" + offs
+            tmp.writeText(txt)
+            if (!tmp.renameTo(f)) { f.writeText(txt); tmp.delete() }
+        } catch (_: Throwable) {}
+    }
+    // Call with scopeListLock held. True when the index was built from the positions file (checked against a few
+    // cards in the list itself: each must start with { and end with }).
+    private fun scopeIndexFromOffsets(c: java.io.File, stamp: Long): Boolean {
+        return try {
+            val f = java.io.File(filesDir, SCOPE_OFFSETS)
+            if (!f.exists()) return false
+            val t = f.readText()
+            val nl = t.indexOf('\n')
+            if (nl < 0) return false
+            val h = t.substring(0, nl).split(' ')
+            if (h.size != 3 || h[0] != "v2" || h[1].toLongOrNull() != stamp) return false
+            val headLen = h[2].toIntOrNull() ?: return false
+            val size = c.length()
+            if (headLen <= 0 || headLen > size) return false
+            val idx = HashMap<String, Long>(8192)
+            val order = ArrayList<Long>(8192)
+            var p = nl + 1
+            val n = t.length
+            while (p < n) {
+                val e = t.indexOf('\n', p).let { if (it < 0) n else it }
+                val a = t.indexOf('\t', p); val b = if (a in p until e) t.indexOf('\t', a + 1) else -1
+                if (a < 0 || b < 0 || b >= e) return false
+                val st = t.substring(a + 1, b).toLong(); val len = t.substring(b + 1, e).toLong()
+                if (st < headLen || len < 2 || st + len > size) return false
+                val v = (st shl 32) or len
+                idx[t.substring(p, a)] = v; order.add(v)
+                p = e + 1
+            }
+            if (idx.isEmpty()) return false
+            java.io.RandomAccessFile(c, "r").use { raf ->
+                for (v in listOf(order[0], order[order.size / 2], order[order.size - 1])) if (scopeReadAt(raf, v) == null) return false
+                val hb = ByteArray(headLen)
+                raf.seek(0); raf.readFully(hb)
+                scopeIdxHead = String(hb, Charsets.UTF_8) + "}"
+            }
+            scopeIdx = idx; scopeIdxStamp = stamp
+            true
+        } catch (_: Throwable) { false }
+    }
+    // One card's text from the compact file, or null when what is there isn't a card (then the index is dropped, so the
+    // next call does the full build).
+    private fun scopeReadAt(raf: java.io.RandomAccessFile, v: Long): String? {
+        val st = v ushr 32; val len = (v and 0xffffffffL).toInt()
+        val b = ByteArray(len)
+        raf.seek(st); raf.readFully(b)
+        if (b[0] != '{'.code.toByte() || b[len - 1] != '}'.code.toByte()) return null
+        return String(b, Charsets.UTF_8)
+    }
+    // Call with scopeListLock held, after scopeIndexReady(). The cards asked for that exist, by id.
+    private fun scopeCardsRead(ids: List<String>): Map<String, String> {
+        val idx = scopeIdx ?: return emptyMap()
+        val out = LinkedHashMap<String, String>()
+        java.io.RandomAccessFile(java.io.File(filesDir, SCOPE_COMPACT), "r").use { raf ->
+            for (id in ids) {
+                val v = idx[id] ?: continue
+                val card = scopeReadAt(raf, v)
+                if (card == null) {
+                    scopeIdx = null; scopeIdxHead = ""; scopeIdxStamp = 0L
+                    java.io.File(filesDir, SCOPE_OFFSETS).delete()
+                    return out
+                }
+                out[id] = card
+            }
+        }
+        return out
+    }
+    // 3.6.5: which cards have which wrestlers and titles, so a wrestler, tag team or title page asks for just its own
+    // cards instead of the whole list (assets/scopestore.js __tvScopeIdsWith). Built from the compact file the first
+    // time a page asks, once per list. person: participant number (the header's A list) -> cards; tv: title id -> cards;
+    // always: cards whose participants aren't in the compact numbered form (every such card is handed back).
+    // 3.6.8: also fa: faction id -> cards whose wrestlers' factions (x.fa) name it; carriers: faction id -> participant
+    // numbers of the wrestlers listed with it on some card (the faction page counts them for it on other matches too).
+    private class ScopeWho(val stamp: Long, val ids: Array<String>, val person: HashMap<Int, IntArray>,
+                           val tv: HashMap<String, IntArray>, val always: IntArray,
+                           val fa: HashMap<String, IntArray>, val carriers: HashMap<String, IntArray>)
+    private var scopeWho: ScopeWho? = null
+    // A small JSON reader for the arrays in a card (p, fa): lists, whole numbers, text, null, true, false.
+    private class JsonCur(val s: ByteArray, var i: Int, val end: Int)
+    private fun jsonVal(c: JsonCur): Any? {
+        val s = c.s
+        while (c.i < c.end && (s[c.i] == ' '.code.toByte() || s[c.i] == '\n'.code.toByte() || s[c.i] == '\r'.code.toByte() || s[c.i] == '\t'.code.toByte())) c.i++
+        if (c.i >= c.end) throw IllegalStateException("end")
+        val b = s[c.i].toInt().toChar()
+        when {
+            b == '[' -> {
+                c.i++
+                val out = ArrayList<Any?>()
+                while (true) {
+                    while (c.i < c.end && (s[c.i] == ' '.code.toByte() || s[c.i] == ','.code.toByte() || s[c.i] == '\n'.code.toByte())) c.i++
+                    if (c.i >= c.end) throw IllegalStateException("end")
+                    if (s[c.i] == ']'.code.toByte()) { c.i++; return out }
+                    out.add(jsonVal(c))
+                }
+            }
+            b == '"' -> {
+                val a = c.i + 1; c.i = a
+                var esc = false
+                while (c.i < c.end && s[c.i] != '"'.code.toByte()) { if (s[c.i] == '\\'.code.toByte()) { esc = true; c.i++ }; c.i++ }
+                val raw = String(s, a, c.i - a, Charsets.UTF_8)
+                c.i++
+                return if (esc) (try { org.json.JSONArray("[\"" + raw + "\"]").getString(0) } catch (_: Exception) { raw }) else raw
+            }
+            b == 'n' -> { c.i += 4; return null }
+            b == 't' -> { c.i += 4; return true }
+            b == 'f' -> { c.i += 5; return false }
+            b == '-' || b in '0'..'9' -> {
+                val a = c.i; c.i++
+                while (c.i < c.end && (s[c.i].toInt().toChar().let { it in '0'..'9' || it == '.' || it == 'e' || it == 'E' || it == '+' || it == '-' })) c.i++
+                val t = String(s, a, c.i - a, Charsets.US_ASCII)
+                return t.toIntOrNull() ?: t.toDoubleOrNull()
+            }
+            b == '{' -> {   // not expected inside p or fa: skip it whole
+                var depth = 0; var inStr = false
+                while (c.i < c.end) {
+                    val ch = s[c.i]
+                    if (inStr) { if (ch == '\\'.code.toByte()) c.i++ else if (ch == '"'.code.toByte()) inStr = false }
+                    else if (ch == '"'.code.toByte()) inStr = true
+                    else if (ch == '{'.code.toByte()) depth++
+                    else if (ch == '}'.code.toByte()) { depth--; if (depth == 0) { c.i++; return emptyMap<String, Any?>() } }
+                    c.i++
+                }
+                throw IllegalStateException("end")
+            }
+            else -> throw IllegalStateException("bad")
+        }
+    }
+    private fun bytesAt(s: ByteArray, at: Int, end: Int, pat: ByteArray): Boolean {
+        if (at + pat.size > end) return false
+        for (k in pat.indices) if (s[at + k] != pat[k]) return false
+        return true
+    }
+    // Call with scopeListLock held, after scopeIndexReady().
+    private fun scopeWhoReady(): ScopeWho? {
+        val idx = scopeIdx ?: return null
+        scopeWho?.let { if (it.stamp == scopeIdxStamp) return it }
+        val w = scopeWhoBuild(idx, scopeIdxStamp) ?: return null
+        scopeWho = w
+        return w
+    }
+    // 3.6.9: built by the index's own thread right after the index (scopeIndexWarm), without holding the list's lock, so
+    // the first wrestler, team, title or faction page after a start no longer waits for it (3.7 s in 3.6.8).
+    // 3.6.10: and it waits until the first page says it is ready, or 10 s after the start, so it no longer competes
+    // with the first home page (whose menu and styles got slower in 3.6.9). A page that needs it sooner starts it at once.
+    @Volatile private var scopeWhoBuilding = false
+    private val scopeWhoGo = java.util.concurrent.CountDownLatch(1)
+    @Volatile private var scopeWhoAsked = false
+    private val scopeStartedAt = SystemClock.uptimeMillis()
+    private fun scopeWhoWait() {
+        if (scopeWhoBuilding) { scopeWhoAsked = true; scopeWhoGo.countDown() }
+        val t0 = SystemClock.uptimeMillis()
+        while (scopeWhoBuilding && SystemClock.uptimeMillis() - t0 < 5000) Thread.sleep(20)
+    }
+    private fun scopeWhoBuild(idx: HashMap<String, Long>, stamp: Long): ScopeWho? {
+        val cf = java.io.File(filesDir, SCOPE_COMPACT)
+        if (cf.lastModified() * 31 + cf.length() != stamp) return null
+        val s = cf.readBytes()
+        if (cf.lastModified() * 31 + s.size.toLong() != stamp) return null   // replaced while it was read
+        val P = "\"p\":[".toByteArray(Charsets.UTF_8); val TV = "\"tv\":[".toByteArray(Charsets.UTF_8); val FA = "\"fa\":[".toByteArray(Charsets.UTF_8)
+        val Q = '"'.code.toByte(); val BS = '\\'.code.toByte()
+        val ids = ArrayList<String>(idx.size)
+        val person = HashMap<Int, ArrayList<Int>>(4096); val tv = HashMap<String, ArrayList<Int>>(64); val always = ArrayList<Int>()
+        val fa = HashMap<String, ArrayList<Int>>(64); val carriers = HashMap<String, HashSet<Int>>(64)
+        fun dec(x: Any?): Int? = (x as? Int)?.let { if (it < 0) -1 - it else it }   // -1-n stands for n (the winning side's mark)
+        for ((id, v) in idx) {
+            val ord = ids.size; ids.add(id)
+            val st = (v ushr 32).toInt(); val end = st + (v and 0xffffffffL).toInt()
+            if (end > s.size) return null
+            var i = st
+            var odd = false
+            var sides: List<*>? = null; var fas: List<*>? = null
+            val cardTv = ArrayList<String>()
+            try {
+                while (i < end) {
+                    if (s[i] == Q && bytesAt(s, i, end, P)) {
+                        val c = JsonCur(s, i + P.size - 1, end); val got = jsonVal(c) as? List<*>; i = c.i
+                        if (got == null) odd = true else if (sides == null) sides = got
+                    } else if (s[i] == Q && bytesAt(s, i, end, FA)) {
+                        val c = JsonCur(s, i + FA.size - 1, end); val got = jsonVal(c) as? List<*>; i = c.i
+                        if (got != null && fas == null) fas = got
+                    } else if (s[i] == Q && bytesAt(s, i, end, TV)) {
+                        val c = JsonCur(s, i + TV.size - 1, end); val got = jsonVal(c) as? List<*>; i = c.i
+                        got?.forEach { if (it is String) cardTv.add(it) }
+                    } else if (s[i] == Q) {
+                        // any other text: skip it whole, so nothing inside it is mistaken for a key
+                        i++; while (i < end && s[i] != Q) { if (s[i] == BS) i++; i++ }; i++
+                    } else i++
+                }
+            } catch (_: Exception) { odd = true }
+            val seen = HashSet<Int>()
+            sides?.forEach { sd -> (sd as? List<*>)?.forEach { e -> val n = dec(e); if (n != null) seen.add(n) else odd = true } ?: run { odd = true } }
+            for (n in seen) person.getOrPut(n) { ArrayList() }.add(ord)
+            for (t in cardTv) tv.getOrPut(t) { ArrayList() }.add(ord)
+            if (odd) always.add(ord)
+            fas?.forEachIndexed { si, fsd ->
+                val sd = sides?.getOrNull(si) as? List<*>
+                (fsd as? List<*>)?.forEachIndexed { j, f ->
+                    if (f is String && f.isNotEmpty()) {
+                        val l = fa.getOrPut(f) { ArrayList() }; if (l.isEmpty() || l[l.size - 1] != ord) l.add(ord)
+                        dec(sd?.getOrNull(j))?.let { carriers.getOrPut(f) { HashSet() }.add(it) }
+                    }
+                }
+            }
+        }
+        return ScopeWho(stamp, ids.toTypedArray(),
+            HashMap<Int, IntArray>(person.size).also { m -> person.forEach { (k, l) -> m[k] = l.toIntArray() } },
+            HashMap<String, IntArray>(tv.size).also { m -> tv.forEach { (k, l) -> m[k] = l.toIntArray() } },
+            always.toIntArray(),
+            HashMap<String, IntArray>(fa.size).also { m -> fa.forEach { (k, l) -> m[k] = l.toIntArray() } },
+            HashMap<String, IntArray>(carriers.size).also { m -> carriers.forEach { (k, l) -> m[k] = l.toIntArray() } })
+    }
+    // 3.6.3: how many index builds are under way (scopeHead waits a little for one, then lets the page read the list
+    // itself instead of holding it until the build is done).
+    private val scopeIdxWarming = java.util.concurrent.atomic.AtomicInteger(0)
+    private fun scopeIndexWarm() {
+        scopeIdxWarming.incrementAndGet()
+        Thread {
+            try { synchronized(scopeListLock) { scopeIndexReady() } } catch (_: Throwable) {}
+            finally { scopeIdxWarming.decrementAndGet() }
+            // 3.6.9: then the wrestler/title/faction lookup, at background priority, outside the lock
+            try {
+                scopeWhoBuilding = true
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+                // 3.6.10: not before the first page is ready (plus a second for what it does next), or 10 s after the start
+                if (scopeWhoGo.count > 0L) {
+                    val left = 10_000L - (SystemClock.uptimeMillis() - scopeStartedAt)
+                    if (scopeWhoGo.await(left.coerceIn(0L, 10_000L), java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                        val r0 = SystemClock.uptimeMillis()
+                        while (!scopeWhoAsked && SystemClock.uptimeMillis() - r0 < 1000) Thread.sleep(50)
+                    }
+                    scopeWhoGo.countDown()
+                }
+                val (idx, st) = synchronized(scopeListLock) { Pair(scopeIdx, scopeIdxStamp) }
+                if (idx != null && scopeWho?.stamp != st) {
+                    val w = scopeWhoBuild(idx, st)
+                    synchronized(scopeListLock) { if (w != null && scopeIdxStamp == st) scopeWho = w }
+                }
+            } catch (_: Throwable) {}
+            finally { scopeWhoBuilding = false }
+        }.start()
+    }
+
     private val scopeSplitLock = Any()
     private fun scopePrefs() = getSharedPreferences("starscope", MODE_PRIVATE)
     private fun scopeSplit(): Boolean = synchronized(scopeSplitLock) {
@@ -2868,6 +3398,7 @@ class MainActivity : Activity() {
                     java.io.File(filesDir, SCOPE_COMPACT).delete()
                     // 3.1.0: the compact copy pages read (assets/scopestore.js), made here once per download
                     try { writeScopeCompact(scopeCompact(cards!!, now, at)) } catch (_: Throwable) {}
+                    scopeIndexWarm()
                 }
                 val ro = d.optJSONObject("roster") ?: org.json.JSONObject()
                 java.io.File(filesDir, "scope_roster.json").writeText(ro.toString())
@@ -3238,7 +3769,43 @@ class MainActivity : Activity() {
         try { assets.open(name).bufferedReader().use { it.readText() } } catch (_: Exception) { "" }
     }
 
-    private fun scheduleText(): String = withLearnedWatch(withRosterPpv(scheduleTextRaw()))
+    // 3.6.0: an asset script (one function that runs at once) cut just after its own page check (`guard`, a whole line
+    // ending in "return;"), with the function closed there. Everything above that line is what the script shares with
+    // every page; everything below only ever ran on its own page. The whole script when the line isn't found.
+    private fun assetHead(name: String, guard: String): String = assetCache.getOrPut("head:$name") {
+        val full = assetText(name)
+        val i = full.indexOf("\n" + guard + "\n")
+        if (i < 0 || !full.trimStart().startsWith("(function(){") || !full.trimEnd().endsWith("})();")) full
+        else full.substring(0, i + 1 + guard.length) + "\n})();\n"
+    }
+
+    // 3.6.16: kept once worked out, until one of what it is made from changes (the downloaded schedule, the daily file,
+    // the roster file, the PPV shows bought here; the bundled one only changes with the app). Every ask used to read and
+    // merge all of them again: a cold home's live tiles waited 0.99 s for it (page_ready menu_top lSched), and the
+    // show-names script asks on every page. Also worked out in the background at start (scheduleWarm).
+    private val schedLock = Any()
+    private var schedKey = ""
+    private var schedKept = ""
+    private fun scheduleInputsKey(): String {
+        fun st(name: String): String { val f = java.io.File(filesDir, name); return f.lastModified().toString() + ":" + f.length() }
+        val owned = getSharedPreferences("sched", MODE_PRIVATE).getString("ppvOwned", "") ?: ""
+        return st("schedule.json") + "|" + st("daily.json") + "|" + st("roster.json") + "|" + owned.hashCode() + ":" + owned.length
+    }
+    private fun scheduleText(): String {
+        val key = scheduleInputsKey()
+        synchronized(schedLock) { if (key == schedKey && schedKept.isNotEmpty()) return schedKept }
+        val t = withLearnedWatch(withRosterPpv(scheduleTextRaw()))
+        synchronized(schedLock) { schedKey = key; schedKept = t }
+        return t
+    }
+    private fun scheduleWarm() {
+        Thread {
+            try {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+                scheduleText()
+            } catch (_: Throwable) {}
+        }.start()
+    }
 
     // The roster file's "ppv" section (2.79.0) marks shows as PPV without a new build, before Stagecrowd lists them:
     //   "ppv": { "20261129-hamamatsu": {}, "<id>": { "page": "...", "url": "...", "sale_start": "..." }, "<id>": false }
@@ -3409,7 +3976,26 @@ class MainActivity : Activity() {
     //             name already in that faction replaces it.
     // Current Wrestlers is everyone in the current factions (including Unaffiliated), so moving a wrestler is a
     // remove in one faction and an add in another.
+    // 3.6.6: the merged lists are kept until the roster file changes. Pages ask for them many times (the menu alone
+    // three times as it loads), and each answer used to read, merge and write out the whole list again: slow just after
+    // the app starts, when its code isn't compiled yet.
+    private fun rosterKey(): Long {
+        val f = java.io.File(filesDir, "roster.json")
+        return if (f.exists()) f.lastModified() * 31 + f.length() else -1L
+    }
+    @Volatile private var rosterFacCache: Pair<Long, String>? = null
+    @Volatile private var rosterPastCache: Pair<Long, String>? = null
     private fun rosterFactions(): String {
+        val k = rosterKey()
+        rosterFacCache?.let { if (it.first == k) return it.second }
+        return rosterFactionsBuild().also { rosterFacCache = Pair(k, it) }
+    }
+    private fun rosterPast(): String {
+        val k = rosterKey()
+        rosterPastCache?.let { if (it.first == k) return it.second }
+        return rosterPastBuild().also { rosterPastCache = Pair(k, it) }
+    }
+    private fun rosterFactionsBuild(): String {
         val bundled = assetText("factions.json")
         return try {
             val base = org.json.JSONObject(bundled)
@@ -3463,7 +4049,7 @@ class MainActivity : Activity() {
 
     // Past wrestlers: assets/past_wrestlers.json with the roster file's "past" applied: "remove" (names) first, then
     // "add" ({name, search, ja}; same name = replaced). Kept in alphabetical order.
-    private fun rosterPast(): String {
+    private fun rosterPastBuild(): String {
         val bundled = assetText("past_wrestlers.json")
         return try {
             val base = org.json.JSONObject(bundled)
@@ -4063,6 +4649,17 @@ class MainActivity : Activity() {
         } catch (_: Exception) { "" }
 
         // Championship lineages (assets/lineage/<id>.json) and the belt picture, which only builds with the private branding folder have.
+        // 3.6.6: whether a title has a lineage page, the same answer as a non-empty lineageJson without reading, checking
+        // and handing over the whole file (the menu asks for each of about 20 titles as it loads).
+        @android.webkit.JavascriptInterface
+        fun lineageHas(id: String): Boolean = try {
+            val clean = id.filter { it.isLetterOrDigit() || it == '_' }
+            clean.isNotEmpty() && (this@MainActivity.assetExists("lineage/" + clean + ".json") || run {
+                val t = this@MainActivity.dailyData()?.optJSONObject("lineage")?.optJSONObject("titles")?.optJSONObject(clean)
+                t != null && (t.optJSONArray("reigns")?.length() ?: 0) > 0 && t.optString("title").isNotEmpty()
+            })
+        } catch (_: Throwable) { false }
+
         @android.webkit.JavascriptInterface
         fun lineageJson(id: String): String {
             val clean = id.filter { it.isLetterOrDigit() || it == '_' }
@@ -4279,19 +4876,131 @@ class MainActivity : Activity() {
         // 3.1.0: the compact copy of the list (assets/scopestore.js): about 45% smaller, so each page reads, receives and
         // unpacks far less (the Fire TV's page process was being ended for low memory). Empty when there is none yet, or
         // when it is older than the full list; the page then reads the full list and writes a new compact copy.
+        // 3.6.3: read without the lock: the compact file is only ever replaced whole (written to a temporary file, then
+        // renamed), so a page reading it while the index is built gets a complete copy.
         @android.webkit.JavascriptInterface
         fun scopeListLoadC(): String = try {
-            synchronized(scopeListLock) {
-                val c = java.io.File(filesDir, SCOPE_COMPACT); val f = java.io.File(filesDir, "scope_list.json")
-                if (c.exists() && (!f.exists() || c.lastModified() >= f.lastModified())) c.readText() else ""
-            }
+            val c = java.io.File(filesDir, SCOPE_COMPACT); val f = java.io.File(filesDir, "scope_list.json")
+            if (c.exists() && (!f.exists() || c.lastModified() >= f.lastModified())) c.readText() else ""
         } catch (_: Exception) { "" }
 
         @android.webkit.JavascriptInterface
         fun scopeListSaveC(json: String): Boolean = try {
             synchronized(scopeListLock) { this@MainActivity.writeScopeCompact(json) }
+            this@MainActivity.scopeIndexWarm()
             true
         } catch (_: Throwable) { false }
+
+        // 3.4.0 (assets/scopestore.js): the compact list's header (t, s, f, pub, D, XD, TP, A, plus n: how many cards),
+        // or "" when the app has no compact list. Then one card ("" when there is none) or several (a JSON object).
+        @android.webkit.JavascriptInterface
+        // 3.6.2: the header also says how long this call waited for the lock (_w: another thread building or saving the
+        // list) and building the index itself (_b, 0 when it was already built), and names one card (_id) for a page
+        // that only needs to look at any one.
+        // 3.6.3: while the app is building the index (at start, or after a new list), wait for it at most 0.7 s; then
+        // answer "" so the page reads the compact list itself (scopeListLoadC, which no longer waits for the lock)
+        // instead of sitting out the whole build (4–5 s at start in 3.6.2).
+        fun scopeHead(): String = try {
+            val t0 = SystemClock.uptimeMillis()
+            while (this@MainActivity.scopeIdxWarming.get() > 0 && SystemClock.uptimeMillis() - t0 < 700) Thread.sleep(20)
+            if (this@MainActivity.scopeIdxWarming.get() > 0) "" else synchronized(scopeListLock) {
+                val waited = SystemClock.uptimeMillis() - t0
+                val before = this@MainActivity.scopeIdxBuilds
+                if (!this@MainActivity.scopeIndexReady()) "" else {
+                    val built = if (this@MainActivity.scopeIdxBuilds != before) this@MainActivity.scopeIdxBuildMs else 0L
+                    val idx = this@MainActivity.scopeIdx
+                    val one = idx?.keys?.firstOrNull() ?: ""
+                    val h = this@MainActivity.scopeIdxHead
+                    h.substring(0, h.length - 1) + ",\"n\":" + (idx?.size ?: 0) + ",\"_w\":" + waited + ",\"_b\":" + built +
+                        (if (one.isNotEmpty()) ",\"_id\":" + org.json.JSONObject.quote(one) else "") + "}"
+                }
+            }
+        } catch (_: Throwable) { "" }
+
+        @android.webkit.JavascriptInterface
+        fun scopeCardJson(id: String): String = try {
+            synchronized(scopeListLock) { if (this@MainActivity.scopeIndexReady()) this@MainActivity.scopeCardsRead(listOf(id))[id] ?: "" else "" }
+        } catch (_: Throwable) { "" }
+
+        @android.webkit.JavascriptInterface
+        fun scopeCards(ids: String): String = try {
+            synchronized(scopeListLock) {
+                val ok = this@MainActivity.scopeIndexReady()
+                if (!ok || this@MainActivity.scopeIdx == null) "" else {
+                    val sb = StringBuilder("{"); var first = true
+                    val got = this@MainActivity.scopeCardsRead(ids.split(',').map { it.trim() }.filter { it.isNotEmpty() })
+                    for ((k, v) in got) {
+                        if (!first) sb.append(',')
+                        first = false
+                        sb.append(org.json.JSONObject.quote(k)).append(':').append(v)
+                    }
+                    sb.append('}').toString()
+                }
+            }
+        } catch (_: Throwable) { "" }
+
+        // 3.6.5: the ids of the cards that may have these wrestlers or titles (a page then checks each card itself):
+        // {"g":[[n,…],…],"tv":[id,…]}: every group (any of its participant numbers) and, when given, any of the titles.
+        // A JSON list of ids, or "" when the app can't tell (the page then reads the whole list, as before).
+        @android.webkit.JavascriptInterface
+        fun scopeIdsWith(q: String): String = try {
+            this@MainActivity.scopeWhoWait()
+            synchronized(scopeListLock) {
+                val o = org.json.JSONObject(q)
+                val ga = o.optJSONArray("g") ?: org.json.JSONArray(); val ta = o.optJSONArray("tv") ?: org.json.JSONArray()
+                val w = if (this@MainActivity.scopeIndexReady()) this@MainActivity.scopeWhoReady() else null
+                if (w == null || (ga.length() == 0 && ta.length() == 0)) "" else {
+                    val sets = ArrayList<HashSet<Int>>()
+                    val gf = o.optJSONArray("gf")   // 3.6.8: per group, a faction id whose listed cards also count for it
+                    for (gi in 0 until ga.length()) {
+                        val g = ga.getJSONArray(gi); val one = HashSet<Int>()
+                        for (k in 0 until g.length()) { val l = w.person[g.getInt(k)]; if (l != null) for (x in l) one.add(x) }
+                        // 3.6.9: a list of names for the faction (its id and its full name), or one
+                        val fl = gf?.optJSONArray(gi)
+                        val fs = if (fl != null) (0 until fl.length()).map { fl.optString(it) } else listOf(gf?.optString(gi, "") ?: "")
+                        for (f in fs) if (f.isNotEmpty()) { val l = w.fa[f]; if (l != null) for (x in l) one.add(x) }
+                        for (x in w.always) one.add(x)
+                        sets.add(one)
+                    }
+                    if (ta.length() > 0) {
+                        val one = HashSet<Int>()
+                        for (k in 0 until ta.length()) { val l = w.tv[ta.getString(k)]; if (l != null) for (x in l) one.add(x) }
+                        sets.add(one)
+                    }
+                    val got = sets[0]
+                    for (si in 1 until sets.size) got.retainAll(sets[si])
+                    val arr = org.json.JSONArray()
+                    for (ord in got) arr.put(w.ids[ord])
+                    arr.toString()
+                }
+            }
+        } catch (_: Throwable) { "" }
+
+        // 3.6.8: the participant numbers of every wrestler listed with this faction on some card (JSON list), or "".
+        @android.webkit.JavascriptInterface
+        fun scopeFaCarriers(id: String): String = try {
+            this@MainActivity.scopeWhoWait()
+            synchronized(scopeListLock) {
+                val w = if (this@MainActivity.scopeIndexReady()) this@MainActivity.scopeWhoReady() else null
+                if (w == null) "" else org.json.JSONArray().also { a -> w.carriers[id]?.forEach { a.put(it) } }.toString()
+            }
+        } catch (_: Throwable) { "" }
+
+        // 3.4.0: small summaries of the list worked out by a page that had the whole list (assets/scopestore.js): each
+        // year's last logged date, show-name overrides, the cards of each show and the home page's numbers. Pages that
+        // only need these then skip the whole list. The page checks they belong to the current list.
+        @android.webkit.JavascriptInterface
+        fun scopeExtraLoad(): String = try {
+            val f = java.io.File(filesDir, "scope_extra.json"); if (f.exists()) f.readText() else ""
+        } catch (_: Exception) { "" }
+
+        @android.webkit.JavascriptInterface
+        fun scopeExtraSave(json: String): Boolean = try {
+            val tmp = java.io.File(filesDir, "scope_extra.json.tmp"); val f = java.io.File(filesDir, "scope_extra.json")
+            tmp.writeText(json)
+            if (!tmp.renameTo(f)) { f.writeText(json); tmp.delete() }
+            true
+        } catch (_: Exception) { false }
 
         // StarScope is readable in this build (2.76.0): yours, from the sheet; any other, once the published file is
         // switched on for public builds.
@@ -4502,12 +5211,14 @@ class MainActivity : Activity() {
         fun posterDataUrl(month: String): String {
             if (!BuildConfig.SHOW_POSTERS) return ""
             return try {
-                val f = java.io.File(this@MainActivity.filesDir, "poster_" + month.filter { it.isLetterOrDigit() || it == '-' || it == '_' } + ".jpg")
-                val bytes = if (f.exists()) f.readBytes() else try {
-                    // A poster that ships inside the app (PPV shows, whose pages aren't on the schedule site).
-                    this@MainActivity.assets.open("posters/" + month.filter { it.isLetterOrDigit() || it == '-' || it == '_' } + ".jpg").use { it.readBytes() }
-                } catch (_: Exception) { null }
-                if (bytes == null) "" else "data:image/jpeg;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                // 3.6.4: an address the app answers (picResponse) instead of the whole picture as text
+                val m = month.filter { it.isLetterOrDigit() || it == '-' || it == '_' }
+                val f = java.io.File(this@MainActivity.filesDir, "poster_$m.jpg")
+                if (m.isEmpty()) ""
+                else if (f.exists()) "/__tvpic/f/poster_$m.jpg?v=" + f.lastModified()
+                else if (this@MainActivity.assetExists("posters/$m.jpg")) "/__tvpic/a/posters/$m.jpg?v=" + BuildConfig.VERSION_CODE
+                // A poster that ships inside the app (PPV shows, whose pages aren't on the schedule site).
+                else ""
             } catch (_: Exception) { "" }
         }
 
@@ -4540,7 +5251,7 @@ class MainActivity : Activity() {
         fun factionsJson(): String = this@MainActivity.rosterFactions()
 
         // A faction's logo from the private branding folder (res/drawable-nodpi/faction_logo_<id>.png, with
-        // "-" written as "_"), as a data address. Empty when the build doesn't have it: the page shows text.
+        // "-" written as "_"), as an address the app serves (3.6.4; a data address before). Empty when the build doesn't have it: the page shows text.
         @android.webkit.JavascriptInterface
         fun factionLogo(id: String): String {
             return try {
@@ -4548,12 +5259,11 @@ class MainActivity : Activity() {
                     "faction_logo_" + id.replace('-', '_'), "drawable", this@MainActivity.packageName
                 )
                 if (resId == 0) return ""
-                val bytes = this@MainActivity.resources.openRawResource(resId).use { it.readBytes() }
-                "data:image/png;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                this@MainActivity.picRes(resId)
             } catch (_: Exception) { "" }
         }
 
-        // A wrestler's photo from the private branding folder, as a data address: the copy made by
+        // A wrestler's photo from the private branding folder, as an address the app serves (3.6.4): the copy made by
         // scripts/make_wrestler_spots.py (res/drawable-nodpi/wspot_<name>.jpg, 480 x 720), else an original
         // (wrestler_<name>.jpg or .png) still in that folder. <name> is lower case, anything that is not a letter or
         // digit written as "_". Private builds only; empty when there is none: the page shows initials.
@@ -4574,9 +5284,7 @@ class MainActivity : Activity() {
                     if (resId != 0) break
                 }
                 if (resId == 0) return ""
-                val bytes = res.openRawResource(resId).use { it.readBytes() }
-                val mime = if (bytes.size > 3 && bytes[0] == 0x89.toByte()) "image/png" else "image/jpeg"
-                "data:" + mime + ";base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                this@MainActivity.picRes(resId)
             } catch (_: Exception) { "" }
         }
 
@@ -4594,8 +5302,7 @@ class MainActivity : Activity() {
                     if (resId != 0) break
                 }
                 if (resId == 0) return ""
-                val bytes = res.openRawResource(resId).use { it.readBytes() }
-                "data:image/png;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                this@MainActivity.picRes(resId)
             } catch (_: Exception) { "" }
         }
 
@@ -4604,8 +5311,7 @@ class MainActivity : Activity() {
         fun spotStars(): String {
             if (!BuildConfig.SHOW_POSTERS) return ""
             return try {
-                val bytes = this@MainActivity.assets.open("spot_stars.jpg").use { it.readBytes() }
-                "data:image/jpeg;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                if (this@MainActivity.assetExists("spot_stars.jpg")) "/__tvpic/a/spot_stars.jpg?v=" + BuildConfig.VERSION_CODE else ""
             } catch (_: Exception) { "" }
         }
 
@@ -4688,6 +5394,7 @@ class MainActivity : Activity() {
 
         @android.webkit.JavascriptInterface
         fun pageReady(seq: Int) {
+            this@MainActivity.scopeWhoGo.countDown()   // 3.6.10: the lookup may be built now
             handler.post { onTransitionReady(seq) }
         }
 
@@ -5707,6 +6414,8 @@ class MainActivity : Activity() {
           var path0 = location.pathname;
           if (path0.indexOf('/login') === 0) return;
           window.__tvSideMenu = true;
+          // 3.6.12: time marks for its start-up parts (page_ready menu_top), with usage numbers on
+          if (window.__tvSub) window.__tvSubT = performance.now();
 
           var BASE = 'https://www.stardom-world.com';
           // Each entry: [English label, path, Japanese label]
@@ -6136,6 +6845,7 @@ class MainActivity : Activity() {
             evStatus();
           }
           function evHalt(e) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+          if (window.__tvSub) window.__tvSub('mSetup');
           window.addEventListener('keydown', function(e) {
             if (!evEl || isOpen) return;   // while the menu is open on top, the menu handles the keys
             var k = e.keyCode, bs = Array.prototype.slice.call(evEl.querySelectorAll('.tv-ev-b')).filter(function(b) { return b.offsetParent !== null; }), cur = document.activeElement, i = bs.indexOf(cur);
@@ -6332,6 +7042,7 @@ class MainActivity : Activity() {
           // "LIVE" is shown once the player reports play (or 15 minutes after the start), otherwise "STARTING".
           var LIVE_DEBUG = false, LIVE_SOON_MS = 60 * 60000, LIVE_END_MS = 3 * 3600000, LIVE_ASSUME_MS = 15 * 60000;
           var MON_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+          if (window.__tvSub) window.__tvSub('mSched');
           (function() {
             var st = document.createElement('style');
             st.textContent = '@keyframes tvLivePulse{0%,100%{opacity:1}50%{opacity:.3}} #tv-live-card:focus, #tv-next-live:focus, #tv-next-live-2:focus, #tv-ppv-home:focus{transform:none !important; border-color:transparent !important;}';
@@ -6454,7 +7165,28 @@ class MainActivity : Activity() {
             return true;
           }
           function liveTick() { if (!ensureLiveCard()) ensureHomeTile(); ensurePpvTile(); ensureSecondTile(); }
-          setInterval(function() { if (!(window.__tvRest && window.__tvRest())) liveTick(); }, 1500);
+          // 3.6.13: not while the app's scripts are still going in: the tiles read sizes from the page, which made the
+          // browser lay out the whole home page there and then (2.0 s of a cold start, page_ready menu_top mLive)
+          function liveReady() { return window.__tvInjectedAll === true; }
+          setInterval(function() { if (liveReady() && !(window.__tvRest && window.__tvRest())) liveTick(); }, 1500);
+          // 3.6.9: the home grid calls this as soon as it is drawn; and once the scripts are all in, for a grid already there
+          window.__tvLiveTick = function() { if (liveReady()) liveTick(); };
+          (function() {
+            // 3.6.15: its first run timed in parts (page_ready menu_top): the schedule read (lSched), the first date and
+            // time formatting (lIntl), the tiles themselves (lTiles). 3.6.12's 2 s for this part read no sizes from the page.
+            var go = function() {
+              if (go.done) return;
+              go.done = true;
+              if (!document.getElementById('tv-test-grid')) return;
+              try {
+                if (window.__tvSub) { window.__tvSubT = performance.now(); schedEvents(); window.__tvSub('lSched'); fmtDay(Date.now()); fmtTimeZ(Date.now()); window.__tvSub('lIntl'); }
+                liveTick();
+                if (window.__tvSub) window.__tvSub('lTiles');
+              } catch (e) {}
+            };
+            if (liveReady()) setTimeout(go, 0); else (window.__tvAfterInject = window.__tvAfterInject || []).push(go);
+            setTimeout(go, 8000);   // in case the last script never comes
+          })();
           function absUrl(p) { return /^https?:/.test(p) ? p : (BASE + p); }
           // Match types: the same grouped list as the filter bar (assets/match_types.json). Choosing one opens a keyword
           // search with the type remembered ("tvmt"), and the filter bar's script tells similar titles apart.
@@ -6483,7 +7215,7 @@ class MainActivity : Activity() {
           // Titles with a lineage file (assets/lineage/<id>.json) open their lineage page.
           var LN_HAS = {};
           function hasLineage(id) {
-            if (!(id in LN_HAS)) { try { LN_HAS[id] = !!AndroidHost.lineageJson(id); } catch (e) { LN_HAS[id] = false; } }
+            if (!(id in LN_HAS)) { try { LN_HAS[id] = AndroidHost.lineageHas ? !!AndroidHost.lineageHas(id) : !!AndroidHost.lineageJson(id); } catch (e) { LN_HAS[id] = false; } }
             return LN_HAS[id];
           }
           // 2.128.0: in your build a title with no lineage page lists its matches from the index by its title tag.
@@ -6508,6 +7240,7 @@ class MainActivity : Activity() {
             ['Other title matches', '/contents/search?q%5Bkeyword%5D=Title%20Match&activetab=contents&page=1&tvb=&tvch=other', 'その他のタイトルマッチ']
           ];
           var CHAMPS = [];
+          if (window.__tvSub) window.__tvSub('mLive');
           champGroups().forEach(function(g) { (g.items || []).forEach(function(x) { CHAMPS.push([x.name, champPath(x), x.ja || x.name]); }); });
           if (!CHAMPS.length) CHAMPS = CHAMPS_OLD;
           var FAVS = [
@@ -6621,6 +7354,7 @@ class MainActivity : Activity() {
           function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
           function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+          if (window.__tvSub) window.__tvSub('mNames');
           var st = document.createElement('style');
           st.id = 'tv-sm-style';
           st.textContent = [
@@ -6858,6 +7592,7 @@ class MainActivity : Activity() {
             '#tv-page-title .tv-pt-txt{min-width:0;line-height:1.2;}'
           ].join('\n');
           (document.head || document.documentElement).appendChild(st);
+          if (window.__tvSub) window.__tvSub('mCss');
 
           var isOpen = false;
           var prevFocus = null;
@@ -7167,6 +7902,7 @@ class MainActivity : Activity() {
             rosterAsk = Date.now();
             try { AndroidHost.starRoster('r1', JSON.stringify({ action: 'vi_roster' })); } catch (e) {}
           }
+          if (window.__tvSub) window.__tvSub('mBuild');
           window.__tvRosterReply = function(id, text) {
             var r; try { r = JSON.parse(text); } catch (e) { return; }
             if (!r || !r.ok || !r.talent || !r.talent.length) return;
@@ -7734,6 +8470,7 @@ class MainActivity : Activity() {
             return false;
           }
 
+          if (window.__tvSub) window.__tvSub('mRoster');
           window.addEventListener('keydown', function(e) {
             var k = e.keyCode;
             if (isOpen && shelfEl) {
@@ -7921,6 +8658,7 @@ class MainActivity : Activity() {
             addPageTitle();
             if (ptTries > 25) clearInterval(ptTimer);
           }, 800);
+          if (window.__tvSub) window.__tvSub('mCues');
         })();
     """.trimIndent()
 
@@ -9373,13 +10111,45 @@ class MainActivity : Activity() {
     var from = X.from ? X.from() : '';
     if (!from || !X.unitSide) { SCOPE_WHY = 'no complete years on this TV (from: ' + (from || 'none') + ')'; return null; }
     if (fac.founded && String(fac.founded) < from.slice(0, 4)) { SCOPE_WHY = 'founded ' + fac.founded + ', before the complete years (' + from + ')'; return null; }
-    var U = X.find(function(v) { return (v.p || []).some(function(sd, i) { return X.unitSide(v, i, fac.id); }); });
+    // 3.6.8: only the cards where this faction could have a side (X.unitHint), not the whole list
+    // 3.6.14: and on a later visit only its own unit matches, kept from the first (with the list's stamp and the factions
+    // file): Cosmic Angels read 3,462 candidate cards each time. Each card is still tested.
+    var kept = facKept(), hint = kept.ids ? { ids: kept.ids } : (X.unitHint ? { units: [X.unitHint(fac.id)] } : null);
+    var U = X.find(function(v) { return (v.p || []).some(function(sd, i) { return X.unitSide(v, i, fac.id); }); }, false, hint);
+    if (!kept.ids && kept.sig) facKeep(kept.sig, U.map(function(x) { return x.id; }));
     if (!U.length) { SCOPE_WHY = 'no unit matches found in StarScope (complete from ' + from + ')'; return null; }
     var once = X.oneEach ? X.oneEach(U) : U, first = '';
     once.forEach(function(x) { var d = String(x.v.d || ''); if (d && (!first || d < first)) first = d; });
     if (!first || first < from) { SCOPE_WHY = 'first unit match ' + first + ' is before ' + from; return null; }
     SCOPE_WHY = 'complete faction history: ' + once.length + ' unit matches, ' + U.length + ' videos, first ' + first + ', complete from ' + from + (X.thru ? ' through ' + X.thru() : '');
     return { from: from, thru: X.thru ? X.thru() : '', U: U, once: once, first: first };
+  }
+  // 3.6.14: this faction's unit matches as kept from an earlier visit: { sig, ids } (ids only while the list and the
+  // factions file are the same as then; sig empty when the list's stamp can't be told)
+  var FK_KEY = 'tvFacIdsV1';
+  function fkHash(s) { var h = 2166136261; s = String(s || ''); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+  function facKept() {
+    var k = window.__tvScopeKey ? window.__tvScopeKey() : '';
+    if (!k) return { sig: '', ids: null };
+    var fj = ''; try { fj = AndroidHost.factionsJson() || ''; } catch (e) { fj = ''; }
+    var sig = k + '|' + fkHash(fj), ids = null;
+    try { var c = JSON.parse(lsGet(FK_KEY) || 'null'); if (c && c.s === sig && c.f && Array.isArray(c.f[fac.id])) ids = c.f[fac.id]; } catch (e) {}
+    return { sig: sig, ids: ids };
+  }
+  function facKeep(sig, ids) {
+    try {
+      var c = JSON.parse(lsGet(FK_KEY) || 'null');
+      if (!c || c.s !== sig || !c.f) c = { s: sig, f: {} };
+      c.f[fac.id] = ids;
+      lsSet(FK_KEY, JSON.stringify(c));
+    } catch (e) {}
+  }
+  // 3.6.9: a faction as a card names it (full name, or id) -> its id
+  function facIdOf(x) {
+    if (!x) return '';
+    var l = (data && data.factions) || [];
+    for (var i = 0; i < l.length; i++) if (l[i].id === x || l[i].name === x) return l[i].id;
+    return x;
   }
   // The wrestlers on this faction's side of a unit match (name keys), and the factions on the other unit sides.
   function scopeSides(X, v) {
@@ -9388,6 +10158,7 @@ class MainActivity : Activity() {
       if (!mine && X.unitSide(v, i, fac.id)) { mine = { i: i, sd: sd }; return; }
       var fa = v.x && v.x.fa ? v.x.fa[i] : null, f0 = '';
       if (fa && sd.length >= 2) { f0 = fa[0] || ''; if (!f0 || !fa.every(function(f) { return f === f0; })) f0 = ''; }
+      f0 = facIdOf(f0);   // 3.6.9: the cards name factions by their full name; the page keeps them by id
       if (f0 && f0 !== fac.id) others.push(f0);
     });
     return { mine: mine, others: others };
@@ -11055,6 +11826,9 @@ class MainActivity : Activity() {
         (function(){
           if (window.__tvListNav) return;
           window.__tvListNav = true;
+          // 3.4.0: a video page was opened, so the site's viewing history may have changed: the home page asks My page
+          // again next time (loadRecentlyWatched). Otherwise the home page uses its saved Recently Watched row for 30 min.
+          if (/^\/(set\/[0-9]+\/)?contents\/[0-9]+/.test(location.pathname)) { try { localStorage.setItem('tvRecentDirty', '1'); } catch (e) {} }
           if (/[?&]tvcomm=/.test(location.search)) return;   // the Community page does its own key handling
 
           function isHome() {
@@ -11539,7 +12313,7 @@ class MainActivity : Activity() {
               allRowsData.forEach(function(rowSec) {
                 html += '<div style="margin-bottom:35px;"><h2 tabindex="-1" style="display:flex !important; align-items:center; color:#ffffff !important; font-family:Arial,Helvetica,sans-serif !important; font-size:22px; line-height:1.2; margin:0 0 14px 0; font-weight:700 !important; outline:none !important; user-select:none !important;"><span style="display:block; flex:0 0 auto; width:8px; height:26px; background:#F4C242; margin-right:12px;"></span><span>' + rowSec.title + '</span></h2><div class="tv-grid-row" style="display:flex; flex-direction:row; gap:24px; overflow-x:auto; scroll-behavior:smooth; padding:12px 10px; margin:0 -10px;">';
                 rowSec.items.forEach(function(item) {
-                  var bgStyle = item.bgUrl ? 'background-image:url(' + item.bgUrl + ');' : '';
+                  var bgStyle = item.bgUrl ? 'background-image:url(' + (window.__tvThumb ? window.__tvThumb(item.bgUrl) : item.bgUrl) + ');' : '';
                   html += '<a class="tv-card" tabindex="0" href="' + item.href + '" style="' + cardCss + '"><div style="' + imgCss + ' ' + bgStyle + '"></div><div style="' + titleCss + '">' + item.title + '</div></a>';
                 });
                 if (rowSec.viewAll) {
@@ -11568,6 +12342,9 @@ class MainActivity : Activity() {
             updateHero();
             var firstFocus = gridDiv.querySelector('.tv-hero-card, .tv-card');
             if (firstFocus) firstFocus.focus();
+            // 3.6.9: the live row's tiles (next live, PPV, the show after) go in now, with the grid, instead of at the
+            // menu's next 1.5 s tick, one by one, which kept the top of the page changing for seconds
+            try { if (window.__tvLiveTick) window.__tvLiveTick(); } catch (e) {}
 
             startAccountRows(cardCss, imgCss, titleCss);
           }
@@ -11678,7 +12455,7 @@ class MainActivity : Activity() {
             var html = '<h2 tabindex="-1" style="display:flex !important; align-items:center; color:#ffffff !important; font-family:Arial,Helvetica,sans-serif !important; font-size:22px; line-height:1.2; margin:0 0 14px 0; font-weight:700 !important; outline:none !important; user-select:none !important;"><span style="display:block; flex:0 0 auto; width:8px; height:26px; background:#F4C242; margin-right:12px;"></span><span class="notranslate" translate="no">' + escHtml(rowTitle) + '</span></h2>' +
               '<div class="tv-grid-row" style="display:flex; flex-direction:row; gap:24px; overflow-x:auto; scroll-behavior:smooth; padding:12px 10px; margin:0 -10px;">';
             items.forEach(function(item) {
-              var bgStyle = item.bgUrl ? 'background-image:url(' + escHtml(item.bgUrl) + ');' : '';
+              var bgStyle = item.bgUrl ? 'background-image:url(' + escHtml(window.__tvThumb ? window.__tvThumb(item.bgUrl) : item.bgUrl) + ');' : '';
               html += '<a class="tv-card" tabindex="0" href="' + escHtml(item.href) + '" style="' + css.card + '"><div style="' + css.img + ' ' + bgStyle + '"></div><div style="' + css.title + '">' + escHtml(item.title) + '</div></a>';
             });
             if (showAllHref) {
@@ -11779,6 +12556,15 @@ class MainActivity : Activity() {
             loadRecentlyWatched(css);
           }
 
+          // 3.4.0: the saved row is still right when no video page was opened since it was read and it is under 30 min old.
+          // Then the home page skips My page (a full site page read, sometimes loaded in a hidden frame) on that visit.
+          function recentStillFresh() {
+            try {
+              var c = readCache(), at = Number(localStorage.getItem('tvRecentAt') || 0);
+              return !!(c.recent && c.recent.length) && localStorage.getItem('tvRecentDirty') !== '1' && Date.now() - at < 30 * 60000;
+            } catch (e) { return false; }
+          }
+          function recentRead() { try { localStorage.setItem('tvRecentAt', String(Date.now())); localStorage.removeItem('tvRecentDirty'); } catch (e) {} }
           function loadRecentlyWatched(css) {
             if (window.__tvRecentLoading) return;
             window.__tvRecentLoading = true;
@@ -11794,7 +12580,9 @@ class MainActivity : Activity() {
               });
               return;
             }
-            loadRecentFromSite(css);
+            if (recentStillFresh()) return;
+            // 3.4.0: asked once the page has settled, so it doesn't compete with drawing the first screenful
+            setTimeout(function() { loadRecentFromSite(css); }, 2500);
           }
           function loadRecentFromSite(css) {
 
@@ -11813,7 +12601,7 @@ class MainActivity : Activity() {
                   return;
                 }
                 var items = extractList(doc, HISTORY_RE, 12);
-                var finish = function(list) { writeCache('recent', list.length ? list : null); showRecent(list, css); };
+                var finish = function(list) { writeCache('recent', list.length ? list : null); recentRead(); showRecent(list, css); };
                 if (items.length) finish(items);
                 else if (!/viewing history|視聴履歴|閲覧履歴/i.test(html)) {
                   // The heading is missing from the plain page: it may be drawn by script.
@@ -12113,106 +12901,205 @@ class MainActivity : Activity() {
 
     private fun pPathEarly(view: WebView): String = try { android.net.Uri.parse(view.url ?: "").path ?: "" } catch (_: Exception) { "" }
 
+    // 3.6.11: the scripts normally go in when the page first shows (onPageCommitVisible). When that never comes, they
+    // waited for the whole page, pictures and all (onPageFinished: a home page's scripts started 7.6 s in, its HTML had
+    // arrived at 1.2 s). Now, from the start of each load, the app looks every 200 ms (for at most 15 s) and puts them in
+    // as soon as the page has been read through (readyState past "loading") if they aren't in yet.
+    private var loadGen = 0
+    private var injectedGen = -1
+    private var probeSent = 0
+    private var probeGot = 0
+    private var probeFirst = ""
+    private var probeLast = ""
+    private fun watchForRead(view: WebView, url: String?) {
+        val gen = ++loadGen
+        if (url == null) return
+        val t0 = SystemClock.uptimeMillis()
+        // 3.6.14: the answer as three letters (page_ready inj_probe): readyState l/i/c, scripts in 1/0, address matches 1/0
+        val probe = "document.readyState.charAt(0)+(window.__tvInjectedAll===true?'1':'0')+(location.href===" + org.json.JSONObject.quote(url) + "?'1':'0')"
+        probeSent = 0; probeGot = 0; probeFirst = ""; probeLast = ""
+        var tick: Runnable? = null
+        tick = Runnable {
+            if (gen != loadGen || injectedGen == gen || rendererDead || SystemClock.uptimeMillis() - t0 > 15000) return@Runnable
+            probeSent++
+            view.evaluateJavascript(probe) { raw ->
+                if (gen != loadGen) return@evaluateJavascript
+                val r = (raw ?: "").trim('"')
+                if (r.length == 3) { probeGot++; if (probeFirst.isEmpty()) probeFirst = r; probeLast = r }
+                if (injectedGen != gen && !rendererDead) {
+                    if (r.length == 3 && r[0] != 'l' && r[1] == '0' && r[2] == '1') { view.evaluateJavascript("window.__tvInjBy='read'", null); injectPageScripts(view) }
+                    else tick?.let { handler.postDelayed(it, 200) }
+                }
+            }
+        }
+        handler.postDelayed(tick!!, 200)
+    }
+    // On the home page, the site's own banner and rows (which the app replaces with its own grid) are hidden by CSS
+    // (3.5.0: a small style of its own, first of all the app's scripts).
+    private val HOME_EARLY_JS =
+        "(function(){var p=location.pathname;if(p==='/'||p==='/index.html'||p===''){var d=document.documentElement;d.classList.add('tv-home');" +
+            "if(!document.getElementById('tv-home-early')){var s=document.createElement('style');s.id='tv-home-early';" +
+            "s.textContent='html.tv-home .content-list,html.tv-home .box-section,html.tv-home .main-visual,html.tv-home .slider-inner,html.tv-home .box-main-visual,html.tv-home .container.box-main,html.tv-home .news-wrap{display:none !important;}';" +
+            "(document.head||d).appendChild(s);if(window.__tvEarlyAt==null)window.__tvEarlyAt=performance.now();}}})();"
+    // 3.6.16: the WebView runs that style at the start of every Stardom page, before the site's page is read (document-start
+    // scripts, androidx.webkit), where it can. The site's own code then sets up its home rows already hidden (its jQuery work
+    // took up to 1.9 s with them showing) and their pictures aren't asked for. Elsewhere it goes in with the app's scripts,
+    // as before. page_ready early_ms: when it went in.
+    private fun homeEarlyAtStart(view: WebView) {
+        try {
+            if (!androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) return
+            androidx.webkit.WebViewCompat.addDocumentStartJavaScript(view, HOME_EARLY_JS, setOf("https://stardom-world.com", "https://www.stardom-world.com"))
+        } catch (_: Throwable) {}
+    }
     private fun injectPageScripts(view: WebView) {
+        injectedGen = loadGen
+        // 3.6.14: what watchForRead's checks saw before the scripts went in: "sent/answered:first:last" (page_ready inj_probe)
+        view.evaluateJavascript("if(window.__tvProbe==null)window.__tvProbe='" + probeSent + "/" + probeGot + ":" + probeFirst.filter { it.isLetterOrDigit() } + ":" + probeLast.filter { it.isLetterOrDigit() } + "';", null)
+        // 3.5.0: when the first of this page's scripts ran (the last one notes how long they all took: page_ready inj_ms)
+        // 3.6.3: with usage numbers on, each script below is followed by a lap mark, so page_ready can name the slowest
+        // ones (inj_top). Each mark is the time since the one before it: how long that script took to run.
+        // 3.6.11: each script now carries its own start mark (in the same evaluation), so a lap is that script's own time;
+        // the site's work that runs between two scripts is added up apart (page_ready inj_gap). It used to land on the
+        // script before it (a cold start's styles showed 1.5 s, 0.18 s warm).
+        val laps = metrics.enabled
+        view.evaluateJavascript(
+            "if(window.__tvInjT0==null){window.__tvInjT0=performance.now();" +
+                (if (laps) "window.__tvLaps=[];window.__tvLapT=window.__tvInjT0;window.__tvLapGap=0;window.__tvLap=function(n){if(window.__tvInjMs!=null)return;var t=performance.now(),s=window.__tvLapS;if(s==null||s<window.__tvLapT)s=window.__tvLapT;window.__tvLapGap+=s-window.__tvLapT;window.__tvLaps.push([n,t-s]);window.__tvLapT=t;window.__tvLapS=null;};window.__tvSubs=[];window.__tvSub=function(n){var t=performance.now();window.__tvSubs.push([n,t-(window.__tvSubT||t)]);window.__tvSubT=t;};" else "") +
+                "}",
+            null
+        )
+        fun ev(label: String, js: String) {
+            if (laps) view.evaluateJavascript("window.__tvLapS=performance.now();\n" + js + "\n;window.__tvLap&&window.__tvLap('" + label + "')", null)
+            else view.evaluateJavascript(js, null)
+        }
         if (metrics.enabled) view.evaluateJavascript(errorHookJs, null)
-        view.evaluateJavascript(assetText("keepawake.js"), null)
+        // On the home page, the site's own banner and rows (which the app replaces with its own grid) are hidden by CSS.
+        // 3.5.0: first of all, with its own small style, instead of waiting for the app's style sheet at the end of this
+        // list (about 1 MB of script later), so the hidden rows' hundred-odd thumbnails mostly aren't asked for.
+        // 3.6.16: where the WebView can, the same style already went in before the site's page was read (homeEarlyAtStart)
+        if (!isPpvFlow(view.url)) view.evaluateJavascript(HOME_EARLY_JS, null)
+        ev("keepawake", assetText("keepawake.js"))
         // Rest check for the app's layout timers (2.74.0): window.__tvRest() is true while the page can't be seen (the app
         // is in the background, or a video is full screen over it), and those timers skip their work then.
         view.evaluateJavascript("if(!window.__tvRest){window.__tvRest=function(){return document.hidden||window.__tvFs===true;};}", null)
+        // 3.5.0: the TV-size thumbnail. Cards show about 330 px wide (about 440 screen pixels on a 1080p TV), and the site
+        // also serves each 960 x 540 thumbnail at 640 x 360: half the download and under half the memory once drawn. Used
+        // where the app sets card pictures (StarScope rows, team and title histories, the home rows). Screens wider than
+        // 1920 pixels keep 960 x 540.
+        view.evaluateJavascript(
+            if (resources.displayMetrics.widthPixels <= 1920)
+                "if(!window.__tvThumb){window.__tvThumb=function(u){return typeof u==='string'?u.replace('/thumbnail/960x540/','/thumbnail/640x360/'):u;};}"
+            else "if(!window.__tvThumb){window.__tvThumb=function(u){return u;};}",
+            null
+        )
         // Before every script that asks the site for a page: the shared request gate (assets/sitegate.js, 2.69.0).
-        if (!isPpvFlow(view.url)) view.evaluateJavascript(assetText("sitegate.js"), null)
+        if (!isPpvFlow(view.url)) ev("sitegate", assetText("sitegate.js"))
         // 3.1.0: the one shared reader of the StarScope list (before every script that reads it).
-        if (!isPpvFlow(view.url)) view.evaluateJavascript(assetText("scopestore.js"), null)
+        if (!isPpvFlow(view.url)) ev("scopestore", assetText("scopestore.js"))
         // The page-ready report for the transition screen (2.70.0). The page keeps the number of the visit it belongs to.
         if (!isPpvFlow(view.url)) {
             view.evaluateJavascript("if(window.__tvNavSeq==null)window.__tvNavSeq=" + navSeq + ";", null)
-            view.evaluateJavascript(assetText("pageready.js"), null)
-            view.evaluateJavascript(assetText("shelllearn.js"), null)
-            view.evaluateJavascript(assetText("recentsheet.js"), null)
+            ev("pageready", assetText("pageready.js"))
+            ev("shelllearn", assetText("shelllearn.js"))
+            ev("recentsheet", assetText("recentsheet.js"))
         }
         if (isPpvFlow(view.url)) {
-            view.evaluateJavascript(assetText("baricons.js"), null)
-            view.evaluateJavascript(assetText("ppv_host.js"), null)
+            ev("baricons", assetText("baricons.js"))
+            ev("ppv_host", assetText("ppv_host.js"))
             view.evaluateJavascript("window.__tvInjectedAll = true;", null)
             return
         }
-        // On the home page, the site's own banner and rows (which the app replaces with its own grid) are
-        // hidden by CSS from the very first paint, instead of a moment later by a timer.
-        view.evaluateJavascript(
-            "(function(){var p=location.pathname;if(p==='/'||p==='/index.html'||p===''){document.documentElement.classList.add('tv-home');}})();",
-            null
-        )
-        view.evaluateJavascript(viewportJs(), null)
-        view.evaluateJavascript(hideTranslateJs, null)
-        view.evaluateJavascript(translateJs, null)
-        view.evaluateJavascript(headerJs, null)
-        view.evaluateJavascript(authJs, null)
-        view.evaluateJavascript(loginPageJs(), null)
-        view.evaluateJavascript(cookieBannerJs(), null)
-        view.evaluateJavascript(factionJs, null)
-        view.evaluateJavascript(assetText("toprated.js"), null)
-        view.evaluateJavascript(yearUrlJs, null)   // before the Years menu and the Eras page, which link years with it
-        view.evaluateJavascript(assetText("eranew.js"), null)   // 2.109.0: the StarScope version of an era (read by eraJs)
-        view.evaluateJavascript(eraJs, null)
-        view.evaluateJavascript(recentPageJs, null)
-        view.evaluateJavascript(filterBarJs, null)
-        view.evaluateJavascript(eventBarJs, null)
-        view.evaluateJavascript(infiniteScrollJs, null)
-        view.evaluateJavascript(assetText("setorder.js"), null)
-        view.evaluateJavascript(redirectToFirstMatchJs, null)
-        view.evaluateJavascript(reverseFirstCarouselJs, null)
-        view.evaluateJavascript(pageFullyLoadedJs, null)
-        // First, so its key handler runs before every other one on the page.
-        if (scopeLogOn()) view.evaluateJavascript(assetText("indexpanel.js"), null)   // StarScope logging: your build (2.76.0)
-        if (BuildConfig.SHOW_POSTERS) view.evaluateJavascript(assetText("starback.js"), null)
-        // StarScope cards, Shows and player: every build (2.76.0). They stay out of sight unless scopeOn() says yes.
-        view.evaluateJavascript(assetText("bgstatus.js"), null)   // 2.124.0: the background activity pill (before starcards.js)
-        view.evaluateJavascript(assetText("shownames.js"), null)   // English show names (2.78.2), used by the next two
-        view.evaluateJavascript(assetText("starcards.js"), null)
-        view.evaluateJavascript(assetText("sitecards.js"), null)   // 2.126.0: one match card everywhere (your build)
-        if (pPathEarly(view) == "/" || pPathEarly(view).isEmpty()) view.evaluateJavascript(assetText("homestats.js"), null)   // 3.2.5: StarScope in numbers at the bottom of home
-        // Before the title bar (playerPageJs), so a StarScope video gets its StarScope title straight away.
-        view.evaluateJavascript(assetText("scopeplayer.js"), null)
-        view.evaluateJavascript(stage1TestGridJs, null)
-        view.evaluateJavascript(cardFavoriteToggleJs, null)
-        view.evaluateJavascript(assetText("favorites.js"), null)
-        // 3.1.0: page-only scripts go only into their own pages (each one used to stop at once everywhere else, but the
-        // TV still had to read it on every page).
+        // The page's address, for the page-only scripts below (3.1.0; 3.6.0: more of them).
         val pu = try { android.net.Uri.parse(view.url ?: "") } catch (_: Exception) { null }
         val pPath = pu?.path ?: ""
         val pQuery = pu?.encodedQuery ?: ""
-        if (pPath == "/mypage" && Regex("(^|&)tvch=").containsMatchIn(pQuery)) view.evaluateJavascript(assetText("lineage.js"), null)
-        view.evaluateJavascript(assetText("teams.js"), null)
-        if (pPath == "/contents/search" || (pPath == "/mypage" && Regex("(^|&)tvwr=").containsMatchIn(pQuery))) view.evaluateJavascript(assetText("wrestler.js"), null)
+        fun q(name: String) = Regex("(^|&)$name=").containsMatchIn(pQuery)
+        val onSearch = pPath.startsWith("/contents/search")
+        val onCategory = pPath.startsWith("/contents/category/")
+        ev("viewport", viewportJs())
+        ev("hideTranslate", hideTranslateJs)
+        ev("translate", translateJs)
+        ev("header", headerJs)
+        ev("auth", authJs)
+        ev("loginPage", loginPageJs())
+        ev("cookieBanner", cookieBannerJs())
+        // 3.6.0: these page-only scripts go only into the addresses they check for themselves first thing (each returned at
+        // once anywhere else, before doing or sharing anything), so the rest of the pages skip reading them.
+        if (onSearch && q("tvfaction")) ev("faction", factionJs)
+        // toprated.js: the match icons (menu) and the shared rows (Eras page) go everywhere; its page only to /mypage?tvtop=
+        ev("toprated",
+            if (pPath == "/mypage" && q("tvtop")) assetText("toprated.js")
+            else assetHead("toprated.js", "  if (!Q || !Q.get('tvtop')) return;")
+        )
+        ev("yearUrl", yearUrlJs)   // before the Years menu and the Eras page, which link years with it
+        if (onSearch && q("tvera")) {
+            ev("eranew", assetText("eranew.js"))   // 2.109.0: the StarScope version of an era (read by eraJs only)
+            ev("era", eraJs)
+        }
+        if (pPath == "/mypage" && q("tvrecent")) ev("recentPage", recentPageJs)
+        if (onSearch || onCategory) ev("filterBar", filterBarJs)   // searches, the year and title categories
+        if (onCategory || (onSearch && q("tvev"))) ev("eventBar", eventBarJs)
+        ev("infiniteScroll", infiniteScrollJs)
+        ev("setorder", assetText("setorder.js"))
+        ev("redirectToFirstMatch", redirectToFirstMatchJs)
+        ev("reverseFirstCarousel", reverseFirstCarouselJs)
+        ev("pageFullyLoaded", pageFullyLoadedJs)
+        // First, so its key handler runs before every other one on the page.
+        if (scopeLogOn()) ev("indexpanel", assetText("indexpanel.js"))   // StarScope logging: your build (2.76.0)
+        if (BuildConfig.SHOW_POSTERS) ev("starback", assetText("starback.js"))
+        // StarScope cards, Shows and player: every build (2.76.0). They stay out of sight unless scopeOn() says yes.
+        ev("bgstatus", assetText("bgstatus.js"))   // 2.124.0: the background activity pill (before starcards.js)
+        ev("shownames", assetText("shownames.js"))   // English show names (2.78.2), used by the next two
+        ev("starcards", assetText("starcards.js"))
+        ev("sitecards", assetText("sitecards.js"))   // 2.126.0: one match card everywhere (your build)
+        if (pPathEarly(view) == "/" || pPathEarly(view).isEmpty()) ev("homestats", assetText("homestats.js"))   // 3.2.5: StarScope in numbers at the bottom of home
+        // Before the title bar (playerPageJs), so a StarScope video gets its StarScope title straight away.
+        ev("scopeplayer", assetText("scopeplayer.js"))
+        ev("stage1TestGrid", stage1TestGridJs)
+        ev("cardFavoriteToggle", cardFavoriteToggleJs)
+        ev("favorites", assetText("favorites.js"))
+        // 3.1.0: page-only scripts go only into their own pages (each one used to stop at once everywhere else, but the
+        // TV still had to read it on every page).
+        if (pPath == "/mypage" && Regex("(^|&)tvch=").containsMatchIn(pQuery)) ev("lineage", assetText("lineage.js"))
+        // 3.6.0: teams.js and community.js share a few things with every page (the menu's Tag Teams and Community shelves,
+        // My Favorites' team cards); the rest is their own pages. Other pages get just the shared part (assetHead).
+        ev("teams",
+            if (pPath == "/mypage" && (q("tvteams") || q("tvteam") || q("tvwr"))) assetText("teams.js")
+            else assetHead("teams.js", "  if (!Q || (!Q.get('tvteams') && !Q.get('tvteam') && !Q.get('tvwr'))) return;")
+        )
+        if (pPath == "/contents/search" || (pPath == "/mypage" && Regex("(^|&)tvwr=").containsMatchIn(pQuery))) ev("wrestler", assetText("wrestler.js"))
         else view.evaluateJavascript("window.__tvWrReady = true;", null)
-        view.evaluateJavascript(assetText("wrspot.js"), null)
-        view.evaluateJavascript(assetText("community.js"), null)
-        view.evaluateJavascript(listNavJs, null)
-        view.evaluateJavascript(homeAnchorJs, null)
-        view.evaluateJavascript(sideMenuJs, null)
-        view.evaluateJavascript(playerPageJs, null)
-        view.evaluateJavascript(relatedRowJs, null)
-        if (BuildConfig.VIDEO_INDEX_DRYRUN) view.evaluateJavascript(assetText("videoindex.js"), null)
-        if (BuildConfig.VIDEO_INDEX_DRYRUN) view.evaluateJavascript(assetText("favsync.js"), null)
-        if (scopeLogOn()) view.evaluateJavascript(assetText("scopelink.js"), null)
+        ev("wrspot", assetText("wrspot.js"))
+        ev("community", if (onSearch && q("tvcomm")) assetText("community.js") else assetHead("community.js", "  if (!MODE) return;"))
+        ev("listNav", listNavJs)
+        ev("homeAnchor", homeAnchorJs)
+        ev("sideMenu", sideMenuJs)
+        ev("playerPage", playerPageJs)
+        ev("relatedRow", relatedRowJs)
+        if (BuildConfig.VIDEO_INDEX_DRYRUN) ev("videoindex", assetText("videoindex.js"))
+        if (BuildConfig.VIDEO_INDEX_DRYRUN) ev("favsync", assetText("favsync.js"))
+        if (scopeLogOn()) ev("scopelink", assetText("scopelink.js"))
         // StarScope card check (2.83.0, assets/cardcheck.js): its own page, /mypage?tvscope=check&set=<id>. After
         // videoindex.js, whose reader it uses on the match pages it fetches.
-        if (scopeLogOn()) view.evaluateJavascript(assetText("cardcheck.js"), null)
+        if (scopeLogOn()) ev("cardcheck", assetText("cardcheck.js"))
         // Ask StarScope (3.2.0, assets/askscope.js): its own page, /mypage?tvask=1 (&q= once a question has been asked).
-        if (askOn() && pPath == "/mypage" && Regex("(^|&)tvask=").containsMatchIn(pQuery)) view.evaluateJavascript(assetText("askscope.js"), null)
-        view.evaluateJavascript(assetText("baricons.js"), null)
-        view.evaluateJavascript(playerBarJs, null)
-        view.evaluateJavascript(hideBodySearchJs, null)
-        if (Regex("^/set/[0-9]+/contents/[0-9]+").containsMatchIn(pPath)) view.evaluateJavascript(assetText("setcard.js"), null)
-        view.evaluateJavascript(autoFullScreenJs, null)
-        view.evaluateJavascript(playerNavJs, null)
-        view.evaluateJavascript(autoNextJs, null)
-        view.evaluateJavascript(playerControlsJs, null)
-        injectCustomTvStyles(view)
-        view.evaluateJavascript(fireTvLiteJs, null)   // 3.1.0: the gold focus without its glow (every TV since 3.1.1)
-        if (!cursorMode) view.evaluateJavascript(focusJs, null)
+        if (askOn() && pPath == "/mypage" && Regex("(^|&)tvask=").containsMatchIn(pQuery)) ev("askscope", assetText("askscope.js"))
+        ev("baricons", assetText("baricons.js"))
+        ev("playerBar", playerBarJs)
+        ev("hideBodySearch", hideBodySearchJs)
+        if (Regex("^/set/[0-9]+/contents/[0-9]+").containsMatchIn(pPath)) ev("setcard", assetText("setcard.js"))
+        ev("autoFullScreen", autoFullScreenJs)
+        ev("playerNav", playerNavJs)
+        ev("autoNext", autoNextJs)
+        ev("playerControls", playerControlsJs)
+        injectCustomTvStyles(view, laps)   // 3.6.14: its start mark goes in with it (3.6.12's separate one also caught the site's work)
+        if (laps) view.evaluateJavascript("window.__tvLap&&window.__tvLap('styles')", null)
+        ev("fireTvLite", fireTvLiteJs)   // 3.1.0: the gold focus without its glow (every TV since 3.1.1)
+        if (!cursorMode) ev("focus", focusJs)
         // Every script above is in this page now (2.73.0): onPageFinished then skips the second round.
-        view.evaluateJavascript("window.__tvInjectedAll = true;", null)
+        // 3.6.13: then what was kept for this moment (the header's first pass, the live tiles), each in its own turn
+        view.evaluateJavascript("window.__tvInjectedAll = true;if(window.__tvInjMs==null&&window.__tvInjT0!=null)window.__tvInjMs=performance.now()-window.__tvInjT0;" +
+            "(function(){var q=window.__tvAfterInject;window.__tvAfterInject=null;(q||[]).forEach(function(f){setTimeout(function(){try{f();}catch(e){}},0);});})();", null)
     }
 
     // ------------------------------------------------------- player controls auto-hide

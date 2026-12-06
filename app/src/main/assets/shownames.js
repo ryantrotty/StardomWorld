@@ -120,7 +120,10 @@
   function over() {
     if (OVER) return OVER;
     OVER = {};
+    // 3.4.0: the TV's list's names from the kept summaries (assets/scopestore.js), without the whole list
+    var SX = null; try { SX = window.__tvScopeX ? window.__tvScopeX() : null; } catch (e) { SX = null; }
     ['tvVixCardsV4', 'ccPhoneCards'].forEach(function(k) {
+      if (k === 'tvVixCardsV4' && SX && SX.over) { Object.keys(SX.over).forEach(function(n) { OVER[n] = SX.over[n]; }); return; }
       try {
         // 2.122.1: the TV's list is in the app's files since 2.121.3; read the shared copy for it.
         var m = (k === 'tvVixCardsV4' ? (window.__tvScopeMap || (window.__tvScopeMap = function(){ var L = window.__tvScopeList; if (L && L.map) return L.map; try { var c = JSON.parse(localStorage.getItem('tvVixCardsV4') || 'null'); if (c && c.map) return c.map; } catch (e) {} try { var A = window.AndroidHost, r = A && A.scopeListLoad ? A.scopeListLoad() : ''; if (r) { var c2 = JSON.parse(r); if (c2 && c2.map) { window.__tvScopeList = c2; return c2.map; } } } catch (e) {} return null; }))() : null) || (JSON.parse(localStorage.getItem(k) || 'null') || {}).map || {};

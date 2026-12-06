@@ -18,6 +18,9 @@
   var NUM = null;
   function numbers() {
     if (NUM) return NUM;
+    // 3.4.0: the counts from the kept summaries (assets/scopestore.js), without the whole list, when they belong to it
+    var SX = null; try { SX = window.__tvScopeX ? window.__tvScopeX() : null; } catch (e) { SX = null; }
+    if (SX && SX.stats) return (NUM = rows(SX.stats.sh, SX.stats.m, SX.stats.ti, SX.stats.ppl));
     var map = null;
     try { map = window.__tvScopeMap ? window.__tvScopeMap() : null; } catch (e) { map = null; }
     if (!map) return null;
@@ -32,16 +35,19 @@
       if (sid && !/^(collection|extra)$/.test(String(v.sr || ''))) sh[sid] = 1;
       (v.p || []).forEach(function(sd) { sd.forEach(function(pp) { if (pp && pp[0] && pp[0][0]) ppl[pp[0][0]] = 1; }); });
     });
+    NUM = rows(Object.keys(sh).length, Object.keys(m).length, Object.keys(ti).length, Object.keys(ppl).length);
+    return NUM;
+  }
+  function rows(nsh, nm, nti, nppl) {
     var ch = 0;
     BELTS.forEach(function(b) { var L = parse(H.lineageJson ? H.lineageJson(b) : ''); ch += ((L && L.reigns) || []).length; });
-    NUM = [
-      [Object.keys(sh).length, T('Shows', '大会'), '/mypage?tvscope=shows&sh=1&all=1'],
-      [Object.keys(m).length, T('Matches', '試合'), ''],
-      [Object.keys(ti).length, T('Title matches', 'タイトルマッチ'), '/mypage?tvscope=ti&a=*any&n=' + encodeURIComponent(T('All championship matches', 'すべての王座戦'))],
+    return [
+      [nsh, T('Shows', '大会'), '/mypage?tvscope=shows&sh=1&all=1'],
+      [nm, T('Matches', '試合'), ''],
+      [nti, T('Title matches', 'タイトルマッチ'), '/mypage?tvscope=ti&a=*any&n=' + encodeURIComponent(T('All championship matches', 'すべての王座戦'))],
       [ch, T('Title changes', '王座移動'), ''],
-      [Object.keys(ppl).length, T('Wrestlers', '選手'), '']
+      [nppl, T('Wrestlers', '選手'), '']
     ];
-    return NUM;
   }
   function fmt(n) { return Number(n).toLocaleString('en-US'); }
   function rowHtml(N) {

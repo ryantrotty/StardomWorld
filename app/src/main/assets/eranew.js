@@ -63,7 +63,8 @@
     if (!X) return [];
     if (EL.key === f + '|' + t && Date.now() - EL.at < 2000) return EL.list;   // the same drawing: read once
     // 2.111.2: one entry per match (a linked English video is the same match, it was counted twice).
-    var L = X.find(function(v) { var d = String(v.d || ''); return d >= f && (!t || d <= t); });
+    // 3.6.11: only the cards dated in the era (kept summaries), not the whole list
+    var L = X.find(function(v) { var d = String(v.d || ''); return d >= f && (!t || d <= t); }, false, { dates: { from: f, to: t } });
     EL = { key: f + '|' + t, at: Date.now(), list: X.oneEach ? X.oneEach(L) : L, people: null };
     return EL.list;
   }
@@ -414,10 +415,53 @@
     fillTimer = setTimeout(next, 150);
   }
 
+  // ---- 3.6.12: the StarScope sections are kept (localStorage) and drawn from there until something they come from
+  // changes: the card list (its stamp), the day (Japan time), the language, the build's private mode, the era's own
+  // entry and the app's data files these sections read. A revisit then reads none of the era's cards (era 5: 4,240,
+  // about 1.1 s) and works nothing out. The same HTML as drawing them again; pictures still come after (fill).
+  var MEMO_KEY = 'tvEraMemoV1', MEMO = null, MEMO_SIG = null, memoTimer = null;
+  function fnv(s, h) { h = h >>> 0; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+  function memoSig() {
+    if (MEMO_SIG !== null) return MEMO_SIG;
+    var k = window.__tvScopeKey ? window.__tvScopeKey() : '';
+    if (!k) return '';   // no list stamp yet: draw as before, keep nothing
+    var h = 2166136261;
+    ['factionsJson', 'topMatchesJson', 'matchTypesJson'].forEach(function(f) { h = fnv(String(call(f) || ''), h); });
+    BELTS.forEach(function(b) { h = fnv(String(call('lineageJson', b) || ''), h); });
+    return (MEMO_SIG = [k, today(), isJa() ? 'ja' : 'en', priv() ? 1 : 0, h.toString(36)].join('|'));
+  }
+  function memoArg(a) { return a && typeof a === 'object' && a.scope ? 'E' + a.n + ':' + fnv(JSON.stringify(a), 2166136261).toString(36) : a; }
+  function memo(name, fn) {
+    return function() {
+      var args = arguments, sig = '';
+      try { sig = memoSig(); } catch (x) { sig = ''; }
+      if (!sig) return fn.apply(null, args);
+      if (!MEMO) { try { MEMO = JSON.parse(localStorage.getItem(MEMO_KEY) || 'null'); } catch (x) { MEMO = null; } }
+      if (!MEMO || MEMO.s !== sig || !MEMO.m) MEMO = { s: sig, m: {} };
+      var key = name + '|' + JSON.stringify(Array.prototype.map.call(args, memoArg));
+      var N = window.__tvEraMemoN = window.__tvEraMemoN || [0, 0];   // kept / drawn again, for page_ready era_memo
+      if (MEMO.m.hasOwnProperty(key)) { N[0]++; return MEMO.m[key]; }
+      N[1]++;
+      var out = fn.apply(null, args);
+      if (typeof out === 'string') {
+        MEMO.m[key] = out;
+        clearTimeout(memoTimer);
+        memoTimer = setTimeout(function() {
+          try {
+            var raw = JSON.stringify(MEMO);
+            if (raw.length > 1500000) { MEMO.m = {}; MEMO.m[key] = out; raw = JSON.stringify(MEMO); }   // too much: start again
+            localStorage.setItem(MEMO_KEY, raw);
+          } catch (x) { try { localStorage.removeItem(MEMO_KEY); } catch (y) {} }
+        }, 600);
+      }
+      return out;
+    };
+  }
+
   window.__tvEraNew = {
     has: function(e) { return !!(e && e.scope); },
     scopeOn: scopeOn, scopePending: scopePending, addCss: addCss,
-    stats: stats, reigns: reigns, top: top, rivalries: rivalries, shows: shows,
-    people: people, tagTeams: tagTeams, factions: factions, picks: picks, fill: fill
+    stats: memo('stats', stats), reigns: reigns, top: memo('top', top), rivalries: memo('rivalries', rivalries), shows: memo('shows', shows),
+    people: memo('people', people), tagTeams: memo('tagTeams', tagTeams), factions: memo('factions', factions), picks: memo('picks', picks), fill: fill
   };
 })();

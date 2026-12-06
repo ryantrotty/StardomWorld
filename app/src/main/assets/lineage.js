@@ -249,7 +249,7 @@
     var from = scIso(r.ms - DAY), to = scIso((r.cur ? NOW : r.endMs) + DAY);
     var dates = eventsOf(r).map(function(e) { return e.d; }).filter(Boolean);
     var all = dates.length > 0 && dates.every(function(x) { return S.covered(x); });
-    var items = S.find(function(v) { return S.isTitle(v, P) && String(v.d) >= from && String(v.d) <= to; }).map(function(x) {
+    var items = S.find(function(v) { return S.isTitle(v, P) && String(v.d) >= from && String(v.d) <= to; }, false, { tv: [P] }).map(function(x) {   // 3.6.6: only this title's cards
       var it = S.item(x); it.r = x.v.d; it.sc = 1; return it;
     });
     return { all: all, items: items, thru: S.thru() };
@@ -453,7 +453,7 @@
   function scTitleCount() {
     var S = window.__tvScopeIdx;
     if (!S || !S.find) return 0;
-    var L = S.find(function(v) { return S.isTitle(v, P); });
+    var L = S.find(function(v) { return S.isTitle(v, P); }, false, { tv: [P] });   // 3.6.5: only this title's cards
     return (S.oneEach ? S.oneEach(L) : L).length;
   }
   function recordsHtml() {

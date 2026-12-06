@@ -96,6 +96,9 @@
   }
   function through(y) {
     if (!THRU) {
+      // 3.4.0: from the kept summaries (assets/scopestore.js) when they belong to this list, without the whole list
+      var SX = null; try { SX = window.__tvScopeX ? window.__tvScopeX() : null; } catch (e) { SX = null; }
+      if (SX && SX.thru) { THRU = SX.thru; return THRU[String(y)] || ''; }
       THRU = {};
       Object.keys(map || {}).forEach(function(id) { var d = String((map[id] || {}).d || ''); if (d.length === 10) { var k = d.slice(0, 4); if (!THRU[k] || d > THRU[k]) THRU[k] = d; } });
     }
@@ -143,11 +146,13 @@
   // window.__tvScopeIdx, not __tvScope: that one (further down) belongs to the menus and card check.
   window.__tvScopeIdx = {
     years: completeYears, through: through, from: coverFrom, thru: coverThru, covered: covered, unlogged: unlogged,
-    hasName: hasName, together: together, twoOnTwo: twoOnTwo, inComp: inComp, isTitle: isTitle,
+    hasName: hasName, together: together, twoOnTwo: twoOnTwo, inComp: inComp, isTitle: isTitle, unitHint: function(id) { return unitHint(id); },
     // Every covered match passing test(v), newest first. withSegments (2.118.0): segments too (a complete career's intro).
-    find: function(test, withSegments) {
-      var out = [];
-      Object.keys(map || {}).forEach(function(id) { var v = map[id]; if (v && v.x && (withSegments || v.x.k !== 'segment') && covered(v.d) && test(v)) out.push({ id: id, v: v }); });
+    // 3.6.5: hint ({ groups: [[name keys], …] } or { tv: [title ids] }): every card the test can pass has those, so only
+    // the app's candidates are looked at (window.__tvScopeIdsWith), not the whole list.
+    find: function(test, withSegments, hint) {
+      var out = [], ids = hint && window.__tvScopeIdsWith ? window.__tvScopeIdsWith(hint, map) : null;
+      (ids || Object.keys(map || {})).forEach(function(id) { var v = map[id]; if (v && v.x && (withSegments || v.x.k !== 'segment') && covered(v.d) && test(v)) out.push({ id: id, v: v }); });
       return out.sort(function(a, b) { return String(b.v.d).localeCompare(String(a.v.d)) || ((+a.v.n || 0) - (+b.v.n || 0)); });
     },
     // A match as the site's search would list it: the shape the team, wrestler and title pages already draw.
@@ -173,7 +178,7 @@
   function facMembers(id) {
     if (!FACM) {
       FACM = {};
-      try { ((JSON.parse(H.factionsJson()) || {}).factions || []).forEach(function(f) { FACM[f.id] = { name: String(f.name || '').replace(/ \(.*\)$/, ''), keys: (f.members || []).map(function(m) { return norm(m.search || m.name); }), captain: f.captain || (f.captains || [])[0] || '' }; }); } catch (e) {}
+      try { ((JSON.parse(H.factionsJson()) || {}).factions || []).forEach(function(f) { FACM[f.id] = { full: String(f.name || ''), name: String(f.name || '').replace(/ \(.*\)$/, ''), keys: (f.members || []).map(function(m) { return norm(m.search || m.name); }), captain: f.captain || (f.captains || [])[0] || '' }; }); } catch (e) {}
     }
     return FACM[id] || null;
   }
@@ -193,31 +198,52 @@
   // list. The side is the faction's when nobody on it carries another faction, two or more count, and they are more than
   // half of the side.
   var KNOWN = null, KNOWN_AT = null;
+  // 3.6.9: the sheet lists each wrestler's faction by its name ("Donna Del Mondo (DDM)"), not its id ("donna-del-mondo"):
+  // both count as the faction. (Until now only the id did, so a side with factions listed never counted: an era's
+  // faction rivalries showed 0 to 3 matches instead of 17 to 96.)
+  function facTags(id) { var F = facMembers(id), t = [id]; if (F && F.full && F.full !== id) t.push(F.full); return t; }
+  var KNOWNF = {}, KNOWNF_AT = null;
   function knownKeys(id) {
-    if (!KNOWN || KNOWN_AT !== map) {
-      KNOWN = {}; KNOWN_AT = map;
-      Object.keys(map || {}).forEach(function(k) {
-        var v = map[k], fa = v && v.x && v.x.fa;
-        if (!fa) return;
-        (v.p || []).forEach(function(sd, i) { (sd || []).forEach(function(p, j) { var f = fa[i] && fa[i][j]; if (f && p[0] && p[0][0]) (KNOWN[f] = KNOWN[f] || {})[p[0][0]] = 1; }); });
-      });
+    if (KNOWNF_AT !== map) { KNOWNF = {}; KNOWNF_AT = map; }
+    if (KNOWNF[id]) return KNOWNF[id];
+    var o = {}, tags = facTags(id), lazy = true;
+    // 3.6.8: from the app (who is listed with each faction), so this doesn't go through the whole list
+    tags.forEach(function(t) {
+      var ck = lazy && window.__tvScopeCarrierKeys ? window.__tvScopeCarrierKeys(t, map) : null;
+      if (!ck) { lazy = false; return; }
+      Object.keys(ck).forEach(function(k) { o[k] = 1; });
+    });
+    if (!lazy) {
+      o = {};
+      if (!KNOWN || KNOWN_AT !== map) {
+        KNOWN = {}; KNOWN_AT = map;
+        Object.keys(map || {}).forEach(function(k) {
+          var v = map[k], fa = v && v.x && v.x.fa;
+          if (!fa) return;
+          (v.p || []).forEach(function(sd, i) { (sd || []).forEach(function(p, j) { var f = fa[i] && fa[i][j]; if (f && p[0] && p[0][0]) (KNOWN[f] = KNOWN[f] || {})[p[0][0]] = 1; }); });
+        });
+      }
+      tags.forEach(function(t) { Object.keys(KNOWN[t] || {}).forEach(function(k) { o[k] = 1; }); });
     }
-    var o = KNOWN[id] || {}, F = facMembers(id);
-    if (F && !o.__fj) { F.keys.forEach(function(k) { o[k] = 1; }); o.__fj = 1; KNOWN[id] = o; }
+    var F = facMembers(id);
+    if (F) F.keys.forEach(function(k) { o[k] = 1; });
+    KNOWNF[id] = o;
     return o;
   }
   function unitSide(v, i, id) {
     var sd = (v.p || [])[i] || [], fa = v.x && v.x.fa ? v.x.fa[i] : null;
     if (sd.length < 2) return false;
-    var K = knownKeys(id), n = 0, other = false;
+    var K = knownKeys(id), tags = facTags(id), n = 0, other = false;
     sd.forEach(function(p, j) {
       var f = fa ? fa[j] : '';
-      if (f === id) n++;
+      if (f && tags.indexOf(f) >= 0) n++;
       else if (f) other = true;
       else if ((p[0] || []).some(function(k) { return K[k]; })) n++;
     });
     return !other && n >= 2 && n * 2 > sd.length;
   }
+  // 3.6.8: a faction for window.__tvScopeIdsWith: its id and its listed members' keys
+  function unitHint(id) { var F = facMembers(id); return { fa: id, tags: facTags(id), keys: F ? F.keys : [] }; }
   function facVersus(v, fa, fb) {
     var A = facMembers(fa), B = facMembers(fb), sides = v.p || [], ia = -1, ib = -1;
     if (!A || !B) return false;
@@ -226,7 +252,11 @@
   }
   function pairList(kind, a, b, from, to) {
     var out = [];
-    Object.keys(map || {}).forEach(function(id) {
+    // 3.6.6: wrestler a against wrestler b: only the cards with both (the app's candidates), not the whole list
+    // 3.6.8: faction a against faction b: only the cards where each could have a side (see unitHint)
+    var ids = !window.__tvScopeIdsWith ? null : kind === 'v' ? window.__tvScopeIdsWith({ groups: [[norm(a)], [norm(b)]] }, map)
+      : (facMembers(a) && facMembers(b) ? window.__tvScopeIdsWith({ units: [unitHint(a), unitHint(b)] }, map) : null);
+    (ids || Object.keys(map || {})).forEach(function(id) {
       var v = map[id];
       if (!v || (v.x && v.x.k === 'segment') || (from && String(v.d || '') < from) || (to && String(v.d || '') > to)) return;
       if (kind === 'v' ? versus(v, a, b) : facVersus(v, a, b)) out.push({ id: id, v: v });
@@ -366,6 +396,7 @@
       Array.prototype.forEach.call(c.querySelectorAll('.im'), function(im) {
         if (r >= lo && r <= hi) {
           var u = im.getAttribute('data-bg');
+          if (u && window.__tvThumb) u = window.__tvThumb(u);   // 3.5.0: TV-size thumbnail
           if (u) { im.style.backgroundImage = 'url(\'' + u + '\')'; im.setAttribute('data-u', u); im.removeAttribute('data-bg'); }
         } else if (r <= fi - 2 && im.getAttribute('data-u') && im.style.backgroundImage) {
           im.setAttribute('data-bg', im.getAttribute('data-u')); im.style.backgroundImage = '';
@@ -537,9 +568,9 @@
     return each.join(' vs ');
   }
   function eventLine(v) { return [(ja ? v.ej : v.e)].concat((ja ? v.fj : v.f) || []).filter(Boolean).join(' · '); }
-  function showsList() {
+  function showsList(only) {
     var by = {};
-    homeList().forEach(function(x) {
+    (only || homeList()).forEach(function(x) {
       // 2.105.0: a video from another set than its match's show (English commentary linked to the Japanese match) is
       // listed under its own set's show, so each set stays its own show here while the match is kept once.
       var sid = String(x.v.ss && x.v.vs ? x.v.vs : (x.v.sid || ''));
@@ -1177,7 +1208,7 @@
   //    on the error screen skips the pause.
   //  - Only what changed: the TV keeps the sheet's time of its last copy (s) and asks for what changed after it; the
   //    answer is merged in. The whole list once a day, or when there's no copy.
-  var ASK_KEY = 'tvVixCardsAsk', FAIL_KEY = 'tvVixCardsFail', FULL_AGE = 86400000, asking = false, again = false;
+  var CHECKED_KEY = 'tvVixCardsChecked', ASK_KEY = 'tvVixCardsAsk', FAIL_KEY = 'tvVixCardsFail', FULL_AGE = 86400000, asking = false, again = false;
   function lsJ(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function lsPut(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function kept() { return KEPT && KEPT.map ? KEPT : null; }
@@ -1255,7 +1286,10 @@
       map = r.map; got = 1;
       c = { t: Date.now(), s: r.now || '', f: Date.now(), map: map };
     }
-    saveList(c);
+    // 3.6.7: an update that brought nothing new isn't saved again (it rewrote both list files, so the app rebuilt its
+    // card index and the next page worked out the summaries from the whole list). The check's time is kept instead, so
+    // the next check still waits its 30 minutes.
+    if (got || !r.since) saveList(c); else lsPut(CHECKED_KEY, { t: Date.now() });
     THRU = null;
     // 2.124.0: the status pill (assets/bgstatus.js): what this update brought, once it is saved on the TV.
     try {
@@ -1293,13 +1327,26 @@
     X.any = function(test) { var o = []; Object.keys(map || {}).forEach(function(id) { var v = map[id]; if (v && v.x && v.x.k !== 'segment' && test(v)) o.push({ id: id, v: v }); }); return o; };
     X.oneEach = oneEach;
     X.ready = function() { return !!map; };
-    X.saveInfo = function() { return 'list on this TV: ' + Object.keys(map || {}).length + ' videos \u00b7 last save ' + (SAVE_INFO || 'none recorded'); };
+    X.saveInfo = function() { var n = window.__tvScopeSize ? window.__tvScopeSize(map) : null; return 'list on this TV: ' + (n != null ? n : Object.keys(map || {}).length) + ' videos \u00b7 last save ' + (SAVE_INFO || 'none recorded'); };
     X.vs = function(a, b, from) { return map ? pairList('v', a, b, from || '') : []; };
     X.fvs = function(a, b, from) { return map ? pairList('f', a, b, from || '') : []; };
     X.faction = facMembers;
     X.unitSide = unitSide;   // 2.121.0: (v, side index, faction id)
     X.oneLine = oneLine;
-    X.show = function(sid) { return map ? showsBy()[String(sid)] || null : null; };
+    // 3.6.10: one show from its own cards (kept summaries' sets), not the whole list, when the app has the cards by id
+    var ONE = {}, ONE_AT = null;
+    X.show = function(sid) {
+      if (!map) return null;
+      sid = String(sid);
+      if (SHOWS && SHOWS_AT === map) return SHOWS[sid] || null;
+      if (ONE_AT !== map) { ONE = {}; ONE_AT = map; }
+      if (ONE.hasOwnProperty(sid)) return ONE[sid];
+      var ids = window.__tvScopeShowIds ? window.__tvScopeShowIds(sid, map) : null;
+      if (!ids) return showsBy()[sid] || null;
+      var L = [];
+      ids.forEach(function(id) { var v = map[id]; if (v && v.x) L.push({ id: id, v: v }); });
+      return (ONE[sid] = L.length ? showsList(L).filter(function(s) { return s.sid === sid; })[0] || null : null);
+    };
     X.shows = function(from, to) { var o = []; if (!map) return o; var by = showsBy(); Object.keys(by).forEach(function(k) { var d = String(by[k].date || ''); if (d && d >= (from || '') && (!to || d <= to)) o.push(by[k]); }); return o; };
     X.showCard = function(sid) { var s = X.show(sid); return s ? showCard(s) : ''; };
     X.showCss = scopedCss;
@@ -1580,7 +1627,15 @@
 
   if (map) setTimeout(fillThumbs, 5000);
   var fresh = 0;
-  try { var saved = kept(), ids = Object.keys((saved && saved.map) || {}); if (ids.length && saved.map[ids[0]].x) fresh = saved.t || 0; } catch (e) {}   // a list without the wrestler data is never kept
+  // 3.6.7: the last check that found nothing new counts as fresh too (that list wasn't saved again)
+  var checkedAt = 0; try { checkedAt = Number((JSON.parse(localStorage.getItem('tvVixCardsChecked') || 'null') || {}).t) || 0; } catch (e) {}
+  // a list without the wrestler data is never kept. 3.6.1: one card looked at without going through the whole list
+  // (assets/scopestore.js __tvScopeSample); Object.keys(map) made every page read every card.
+  try {
+    var saved = kept(), smp = window.__tvScopeSample ? window.__tvScopeSample(saved) : undefined;
+    if (smp !== undefined) { if (smp && smp.x) fresh = Math.max(saved.t || 0, checkedAt); }
+    else { var ids = Object.keys((saved && saved.map) || {}); if (ids.length && saved.map[ids[0]].x) fresh = Math.max(saved.t || 0, checkedAt); }
+  } catch (e) {}
   // 2.97.0: once, the whole list, so the copy gets the complete-years fields (tournament, block and title ids, the
   // site's title) from the updated sheet script. An older script simply doesn't send them; the pages fall back.
   // 2.118.0: shape 4, each wrestler's faction (fa) and the match's moments (mo) for complete-career wrestler pages.

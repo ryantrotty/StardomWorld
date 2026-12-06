@@ -2,6 +2,125 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.6.17
+
+- **Usage stats:** each page says which of the app's own views it is (`app_view`: the StarScope view such as `v`, `t` or `mt`, or the app's page parameter), only the kind and never its values. My page still reads the whole StarScope list (0.8 s) for some views; this says which ones, so only those that don't need every card can be changed (docs/USAGE_METRICS.md).
+
+## 3.6.16
+
+- **The schedule is kept ready in the app.** Every ask for it used to read and merge the downloaded and bundled schedules, the daily file and the roster file again; the first one after a start also read the whole daily file (a cold home's live tiles waited 0.99 s, a warm one 0.16 s, and the show-names script asks on every page). It is now worked out once, kept until one of those files or the PPV shows bought here change, and worked out in the background at start.
+- **The site's home rows are hidden before the site's page is read**, where the WebView can (document-start scripts, from the new `androidx.webkit` library, the app's first). The site's own code then sets up its home rows already hidden (its jQuery work took up to 1.9 s with them showing) and their pictures aren't asked for. On a WebView without the feature the style goes in with the app's scripts, as before. Usage stats: `early_ms` (docs/USAGE_METRICS.md).
+
+## 3.6.15
+
+- **Usage stats: what keeps a page busy.** Each page now records its long frames (or, on an older WebView, long tasks) before it was ready: how many, how long they blocked, the longest, and which scripts they came from, the site's files told apart from the app's own (`lt_kind`, `lt_n`, `lt_block_ms`, `lt_max_ms`, `lt_top`). On home pages most of the time is now the site's own work (a cold start: 2.7 s between the app's scripts, which took 0.9 s of their own).
+- **Correction to 3.6.13:** outside a live show's window the live tiles read no sizes from the page, so their 2 s in a 3.6.12 cold start was not a forced layout. Their first run is now timed in parts (the schedule read, the first date and time formatting, the tiles: `lSched`, `lIntl`, `lTiles` in `menu_top`) before anything about them is changed again. They stay where 3.6.13 put them, after the app's scripts (docs/USAGE_METRICS.md).
+
+## 3.6.14
+
+- **Faction pages read fewer cards on later visits.** Its filters need every one of the faction's matches, so the page can't keep its drawn sections the way the era page does. Instead it keeps which cards are its unit matches, with the list's stamp and the factions file, and on the next visit reads only those, not every candidate (Cosmic Angels: 3,462 cards in 0.8 s each visit). Each card is still checked; the first visit after a list or factions change reads the candidates as before.
+- **Usage stats:** the styles lap now times only the styles script. `inj_probe` records what the app's early-script checks saw before the scripts went in (a warm home's scripts still came 2 s after its page had been read) (docs/USAGE_METRICS.md).
+
+## 3.6.13
+
+- **Faster cold start of the home page:** two steps that read sizes from the page now wait until all the app's scripts are in: the live tiles' first check (added in 3.6.9) and the header's first pass in the styles step. Each made the browser lay out the whole page in the middle of the scripts, with more styles still to come (a cold start: 2.0 s in the menu script, most of 1.6 s in styles). The page is now laid out once, after the scripts. The app's style sheet still goes in at the same moment; the header logo and the live tiles settle a moment later, behind the loading cover on a cold start.
+- **Usage stats:** time marks inside the styles step (`sCss`, `sRest`, `sDom`, in `menu_top`) (docs/USAGE_METRICS.md).
+
+## 3.6.12
+
+- **Era pages are kept between visits.** The StarScope sections (top rated, rivalries, must-see shows, wrestlers, tag teams, factions, the era in numbers) are kept on the TV and drawn from there until the card list, the day, the language or the data they come from changes. A revisit reads none of the era's cards (era 5: 4,240 cards, about 1.1 s) and works nothing out; the first visit after a change draws them as before. Same sections, same markup.
+- **Usage stats, to find what still slows a cold start:** the styles lap now times only its own work. The menu script marks its start-up parts (`menu_top`). Each page names the site's slowest file that loaded before the page was read through (`slow_res`, `slow_res_ms`): one home's HTML had arrived at 1.4 s but was read only at 8.2 s. Era pages say how many sections came from the kept copy (`era_memo`) (docs/USAGE_METRICS.md).
+
+## 3.6.11
+
+- **The era page no longer reads the whole StarScope list** (about 1.3–1.7 s). Its match list (every card in the era's dates) now comes from the kept summaries' cards by date, and each card is still checked against the era's dates. With this, 3.6.10's must-see shows also use only their own cards.
+- **The app's scripts no longer wait for the whole page when its first showing is missed.** They normally go in when the page first shows. When that never came, they waited until every picture had loaded (a home page's scripts started at 7.6 s, its HTML had arrived at 1.2 s). The app now looks every 200 ms from the start of each load and puts them in as soon as the page has been read through.
+- **Usage stats:** each script's lap (`inj_top`) is now its own time, and the site's own work between the scripts is counted apart (`inj_gap`). A page that times out reports what it was waiting for at that moment (`wait_on`, now with `none`). `inj_by` says when the scripts went in if not at the first showing (docs/USAGE_METRICS.md).
+
+## 3.6.10
+
+- **Faster first home page after a start:** the app's wrestler, title and faction lookup is now built only after the first page says it is ready (or 10 s after the start), so it no longer competes with that page. In 3.6.9 it ran during the first home page, whose menu and styles took 1.0–1.7 s, slower than in 3.6.8. A wrestler, team, title or faction page opened before then starts the build at once.
+- **The era page's must-see shows no longer read the whole StarScope list** (about 1.3–1.5 s). Each show is drawn from its own cards, found through the kept summaries (cards by set, plus a new list of cards whose show is another set's), in the same order and grouped the same way as before. If the summaries on the TV were kept before 3.6.10, the first era page reads the whole list once and keeps them again.
+- **Usage stats:** a page that times out also sends how often its readiness check ran (`checks`), when it first ran (`check1_ms`), its longest gap (`check_gap_ms`) and when it first reached the first screen (`fold_at_ms`) (docs/USAGE_METRICS.md).
+
+## 3.6.9
+
+- **Fix: faction matches were badly undercounted** (era rivalries, faction pages, opponent factions). The sheet lists each wrestler's faction by its name ("Donna Del Mondo (DDM)"), and the faction rule compared it with the faction's id ("donna-del-mondo"), so a side with factions listed never counted. Both now count. Expected era rivalry counts, from today's published list: Queen's Quest v Oedo Tai 18 (was 1), STARS v Oedo Tai 44 (0), Donna Del Mondo v Cosmic Angels 86 (3), NEO GENESIS v HATE 96 (3), Mi Vida Loca v EXV 17 (1). A faction page's rival factions are kept by id again.
+- **The first wrestler, team, title or faction page after a start no longer waits for the app's lookup** (3.7 s in 3.6.8): it is now built in the background, right after the card index, without holding the list.
+- **Home: the live row's tiles appear with the grid** (next live show, PPV, the show after), instead of at the menu's next 1.5 s tick one at a time, which kept the top of the home page changing (3.6.8's `last_change`: `#tv-live-wrap`).
+
+## 3.6.8
+
+- **Faction pages and the era page's faction-against-faction lists no longer read the whole StarScope list** (about 0.8 s each). The faction rule counts a wrestler for a faction when the match lists her with it, or when she is listed with it on some other card or on its member list. The app now also keeps which cards list each faction and who has been listed with it (`scopeFaCarriers`), so these pages look only at the cards where the faction could have a side. Each page still applies the same rule to every one of those cards.
+- **Usage stats:** a page that times out now says what it was still waiting for (`wait_on`: loading, style, jump, translate, fold or pictures) and what in the first screen changed last (`last_change`, e.g. `#tvsh:size:3`, with `last_change_ms`), to find what keeps the home and wrestler pages from settling (docs/USAGE_METRICS.md).
+
+## 3.6.7
+
+- **Fix: the StarScope list was saved again on every start, even with nothing new.** When the background update check found no changes ("StarScope up to date"), the page still saved the whole list. That rewrote both list files, made the app rebuild its card index, and made the next page that needs the kept summaries read the whole list. Now nothing is saved in that case; the check's time is kept (`tvVixCardsChecked`), so the next check still waits its 30 minutes.
+- **The wrestler page's career tabs read only her cards** (`scWrestler`, the last whole-list read on that page: about 1 s).
+- **Usage stats:** `page_ready` adds `inj_at` (when the app's first script ran), `html_ms` (when the site's page had arrived) and `dcl_ms` (when the page had been read through), all in ms from the start of the page's load, to see where a slow first page's time goes (docs/USAGE_METRICS.md).
+
+## 3.6.6
+
+- **More pages read only their own StarScope cards:** each reign's title matches on a championship page, the Title Matches and Tag League tabs of a tag team page, the era page's wrestler-against-wrestler lists, and the wrestler page's debug line (it counted every card just to write "list on this TV: N videos"; the count now comes from the app). 3.6.5 had left these going through the whole list (0.8–1.4 s).
+- **The menu loads lighter, mostly just after the app starts** (1.1–1.4 s then, against 0.15 s later): to see which titles have a lineage page it read about 20 whole lineage files through the bridge, and now asks the app yes or no (`lineageHas`). The faction and past-wrestler lists, which the app rebuilt from its files on every request (the menu asks three times as it loads, and other pages too), are kept until the roster file changes. Nothing on screen changes.
+
+## 3.6.5
+
+- **Fix: the home page redrew about a hundred cards nobody sees.** `sitecards.js` turned every site video card into a StarScope card, including the site's own home rows, which the app hides and replaces with its own (0.56 s per home page, 1.3–2.5 s just after start). Those are now left as they are. The cards it does draw are fetched from the app in one call, instead of one call per card.
+- **Wrestler, tag team and championship pages no longer read the whole StarScope list** (about 0.8 s each, and the memory for 4.6 MB). The app now keeps which cards have which wrestlers and titles (built once per list, the first time a page asks: `scopeIdsWith`), and these pages look only at those cards (`__tvScopeIdx.find` with a hint). Each page still checks every card with its own test, so it finds the same matches. The faction, era and StarScope list pages still read the whole list for now.
+
+## 3.6.4
+
+- **Fix: My Favorites took about 4.2 s to draw its cards.** The app's own pictures (wrestler photos and cut-outs, faction logos, show posters, the star background) went to the page as text inside its HTML. A cut-out is about 440 KB, and each wrestler card has a photo and a cut-out, all passed and decoded while the page waited. The app now gives the page a short address (`/__tvpic/…`) and serves the picture from the app when the page asks, like any other picture. Same pictures; they can appear a moment after their card. This also helps Tag Teams, the wrestler pages, the Eras page, the menu (faction logos and the Wrestlers spotlight) and the schedule's posters.
+- **The card index no longer needs the list read at start:** it now keeps only where each card sits in the compact list (from the positions file, now in bytes) and reads a card from the file when a page asks for it. At start the index is ready without reading the 4.6 MB list, and it takes far less memory (about 9 MB less). The first start after the update does one full build to write the new positions file.
+- **Usage stats:** a `scope_index` event for each index build: `kind` (`fast` from the positions file, `full` through the whole list), `build_ms`, `cards` and `since_start_ms` (docs/USAGE_METRICS.md).
+
+## 3.6.3
+
+- **Fix: the first page after the app starts waited 3.5–5 s for its StarScope cards.** The page waited for the app to finish building its card index (a walk through the whole 4.6 MB list, slow just after start). Now the page waits at most 0.7 s, then reads the list itself, and that read no longer waits for the build.
+- **The card index builds fast at start:** each build now keeps where every card sits in the list (`scope_list_c.idx`, next to the list). The next start cuts the cards out from those positions instead of reading through the whole list. It checks the positions first and falls back to the full read if they don't match.
+- **Usage stats:** `page_ready` adds `inj_top`, the three slowest scripts the app put into the page as `name:ms` (to find what makes My Favorites take 6.5 s) (docs/USAGE_METRICS.md).
+
+## 3.6.2
+
+- **Fix: Top Rated got slower in 3.6.1.** It looked up about 2,800 StarScope cards one at a time (3–5 s, sometimes past the 4.8 s limit). The cards of every date it will look up are now fetched in one go, 500 per call (`window.__tvScopeWarm`, the app's `scopeCards`).
+- **Fix: the event category page still read the whole list.** The one-card check of 3.6.1 gave up when the page held an older stand-in for the list; it now recognises those, and the app's header names one card (`_id`) to look at.
+- **Usage stats:** `page_ready` adds `scope_wait_ms` and `scope_build_ms`, to see why the first page after the app starts waits for its cards (docs/USAGE_METRICS.md).
+
+## 3.6.1
+
+- **Fix: every page still read the whole StarScope list.** A check in `starcards.js` that runs on every page (does the kept list have the wrestler data?) listed every card just to look at the first one, which made the one-card-at-a-time reading of 3.4.0 fall back to the whole list (about 4.6 MB, about 0.8 s on Google TV) on every page. It now looks at one card without the rest (`assets/scopestore.js` `__tvScopeSample`); found with 3.6.0's `scope_why` (`@1587.42`).
+
+## 3.6.0
+
+Fewer scripts per page, and Top Rated fast again.
+- **Page-only scripts stay on their pages:** the faction page, the Eras page (both its scripts), Recently Watched's page, the filter bar (searches and categories) and the event bar (categories) now go only into the pages they serve; each one used to be read on every page and stop at once. Tag Teams (`teams.js`), Community (`community.js`) and Top Rated (`toprated.js`) also share a few things with every page (menu shelves, match icons, the Eras page's rows): other pages now get just that shared part. About 340 KB less script on most pages (of about 1.1 MB).
+- **Top Rated took over 20 s:** the filter bar's Video counts look up all 625 matches, and each look-up went through the whole StarScope index (about 7,300 cards). Now a match only looks at the logged videos of its own date (the kept summaries' cards by date, or one pass over the index for the whole page). Same videos found as before.
+- **Usage stats:** `scope_why` sent `unknown` in 3.5.0 (it skipped every object method, such as the index's own look-ups). It now keeps those, and sends `@line.column` for a caller with no name.
+
+## 3.5.0
+
+Lighter pages, from the performance sweep: the top five fixes.
+- **Home banners at TV size:** the site's home banners are 8000 x 2549 pictures (a 22 MB PNG and a 5 MB JPEG, about 78 MB each once drawn), and the hero showed them full size, changing slide every 5 s. The app now fetches each banner once, keeps a copy at most 2000 px wide in its cache (rechecked with the site after 12 hours) and hands the page that. Same picture and shape.
+- **The site's trackers left out:** Microsoft Clarity (it records every change to the page, the app's own included), Google Tag Manager, Analytics and the ad tags get an empty answer from the app, and reCAPTCHA is left out of the home page only (sign-in, sign-up and every other page keep it). PPV and other outside pages are untouched.
+- **The cover lifts when the top of the page is ready:** the page-ready check watched the whole page's height and card count, so rows added further down (Recently Watched, the stats row, Watch Later, the next page of a long list) kept the transition cover up, often to its 4.8 s limit. It now watches only the first screenful.
+- **Home rows hidden first:** the style that hides the site's own home rows (the app draws its own) now goes in before anything else, instead of with the app's style sheet about 1 MB of script later, so their hundred-odd thumbnails are mostly never asked for.
+- **Thumbnails at TV size:** on screens up to 1920 pixels wide, card pictures set by the app (StarScope rows, team and title histories, the home rows) use the site's 640 x 360 thumbnail instead of 960 x 540: half the download, under half the memory.
+- **Usage stats:** `page_ready` adds `scope_why` (the code that first needed the whole StarScope list) and `inj_ms` (time from the first to the last script the app put in), and `ready_ms` now means the first screenful (docs/USAGE_METRICS.md).
+
+## 3.4.1
+
+- **Build fix:** the new one-card call is named `scopeCardJson` (the name `scopeCard` was already the video page's StarScope card call), so 3.4.0 now builds.
+
+## 3.4.0
+
+Leaner pages, from the 3.1.1 usage stats: every page still spent about 0.9 s reading the whole StarScope list, Fire TV pages took about 7 s to settle and the home page was the slowest of all.
+- **StarScope cards one at a time:** the app now keeps the StarScope cards by video id between pages (built once per list, in the background at start and after each update). A page gets the list's header and asks for just the cards it looks up, so the video page, home and Recently Watched no longer receive or unpack the whole list. Anything that goes through every card (wrestler, team, title, match type and Shows pages, saving a list) still gets the whole list, once, as before (assets/scopestore.js).
+- **Kept summaries:** each year's last logged date, show names in English, each show's cards (by set and by date) and the home page's StarScope numbers are worked out once from the whole list and kept with the list's stamp. The video page's Up next / card order (scopeplayer.js), show names (shownames.js), the complete-years checks (starcards.js) and the home page's numbers (homestats.js) use them, so they no longer need the whole list. When the list changes, the next page that has the whole list works them out again.
+- **Home page, Recently Watched:** public builds read the site's My page for Recently Watched on every home visit (sometimes loading it in a hidden frame). Now the saved row is used when no video page was opened since it was read and it is under 30 minutes old, and when it is read, it waits 2.5 s so the first screenful draws first. Your build (from the sheet) is unchanged.
+- **Usage stats:** `page_ready`'s `scope_read` is `lazy` when the page only needed some cards (`scope_cards`: how many); `compact` now means the page needed the whole list (docs/USAGE_METRICS.md).
+
 ## 3.3.0
 
 Top Rated Matches: 625 matches, a filter bar, and no dead ends.

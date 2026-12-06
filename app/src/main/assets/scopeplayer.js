@@ -212,7 +212,10 @@
   // so each keeps to its own. Opened away from its show, the row under the player becomes the show's card.
   function scopeShow() {
     if (!v || !map || !window.__tvScopeIdx || !window.__tvScopeIdx.covered(v.d)) return null;
-    var list = Object.keys(map).filter(function(id) { var x = map[id]; return x && x.x && sameShow(x) && num(x.n) != null; })
+    // 3.4.0: only this show's cards, from the kept summaries (assets/scopestore.js), when they belong to this list
+    var SX = null; try { SX = window.__tvScopeX ? window.__tvScopeX() : null; } catch (e) { SX = null; }
+    var pool = SX && SX.sets && SX.dates ? ((setOf(v) ? SX.sets[setOf(v)] : SX.dates[String(v.d || '')]) || []) : Object.keys(map);
+    var list = pool.filter(function(id) { var x = map[id]; return x && x.x && sameShow(x) && num(x.n) != null; })
       .sort(function(a, b) { return (num(map[a].n) - num(map[b].n)) || (+a - +b); });
     // 2.111.2: one video per match. An English video whose set isn't known yet still shares its match with the Japanese
     // one; keep the one playing, else the first (lowest video number).

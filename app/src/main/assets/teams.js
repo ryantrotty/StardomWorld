@@ -1012,7 +1012,7 @@
     var S = SC(), t = TEAM;
     if (!S || !t) return true;
     var lg = tab === 'tl', list = lg ? L.kept : C.kept;
-    var found = S.find(function(v) { return (lg ? S.inComp(v, 'tagleague') : (S.isTitle(v) && v.x.k === 'tag')) && (!S.twoOnTwo || S.twoOnTwo(v)) && scWith(S, v, t.members); });   // 2 v 2 only (2.106.2)
+    var found = S.find(function(v) { return (lg ? S.inComp(v, 'tagleague') : (S.isTitle(v) && v.x.k === 'tag')) && (!S.twoOnTwo || S.twoOnTwo(v)) && scWith(S, v, t.members); }, false, (t.members || []).length ? { groups: t.members.map(function(m) { return scNames(m).map(ccNorm); }) } : null);   // 3.6.6: only cards with every partner   // 2 v 2 only (2.106.2)
     var n = scAdd(list, found, V.seen), P = S.plan(lg ? '' : t.since), ys = S.years(), only, recent;
     if (lg) {
       var lys = t.league.map(function(x) { return String(x.year); });
@@ -1049,7 +1049,8 @@
     ds.sort();
     var P = S.plan(ds[0]);
     if (!P.only) return null;
-    var all = S.find(function(v) { return S.twoOnTwo(v) && scWith(S, v, t.members); });
+    // 3.6.5: only cards with both partners (every spelling), not the whole list
+    var all = S.find(function(v) { return S.twoOnTwo(v) && scWith(S, v, t.members); }, false, { groups: t.members.map(function(m) { return scNames(m).map(ccNorm); }) });
     if (!all.length) return null;
     var once = S.oneEach ? S.oneEach(all) : all;
     var ch = once.filter(function(x) { return S.isTitle(x.v); }).length, tl = once.filter(function(x) { return S.inComp(x.v, 'tagleague'); }).length;
@@ -1336,7 +1337,7 @@
     WP.cut = null;
     if (!S || !(SC_TABS[tab] || (WP.cc && (tab === 'all' || tab === 'singles')))) return;
     var names = [api.W.name, api.W.search].concat(ALIAS[String(api.W.name).toLowerCase()] || [], api.W.aka || []);
-    var found = S.find(function(v) { return (tab === 'all' ? true : tab === 'singles' ? ccKind(v) === 'singles' : tab === 'champ' ? S.isTitle(v) : S.inComp(v, tab)) && names.some(function(n) { return S.hasName(v, n); }); });
+    var found = S.find(function(v) { return (tab === 'all' ? true : tab === 'singles' ? ccKind(v) === 'singles' : tab === 'champ' ? S.isTitle(v) : S.inComp(v, tab)) && names.some(function(n) { return S.hasName(v, n); }); }, false, { groups: [names.map(ccNorm)] });   // 3.6.7: only cards with her
     var n = scAdd(WP.kept, found, WP.seen), P = S.plan(api.debut), ys = S.years();
     WP.cut = P.only ? (P.recent ? { after: P.thru } : null) : { skip: 1 };
     WP.log.push('StarScope: ' + n + ' match' + (n === 1 ? '' : 'es') + ' from the index (complete ' + ys.join(', ') + ', logged through ' + P.thru + (api.debut ? ', debut ' + api.debut : '') + ')' +
@@ -1378,7 +1379,7 @@
     var S = SC(), names = [api.W.name, api.W.search].concat(ALIAS[String(api.W.name).toLowerCase()] || [], api.W.aka || []), want = names.map(ccNorm);
     function mine(p) { return p[0].some(function(k) { return want.indexOf(k) >= 0; }); }
     function where(v) { var at = null; (v.p || []).forEach(function(sd, i) { sd.forEach(function(p, j) { if (!at && mine(p)) at = [i, j]; }); }); return at; }
-    var vids = S.find(function(v) { return !!where(v); }, true), seen = {}, matches = [], segs = [];
+    var vids = S.find(function(v) { return !!where(v); }, true, { groups: [want] }), seen = {}, matches = [], segs = [];   // 3.6.5: only cards with her
     vids.forEach(function(x) {
       var v = x.v;
       x.at = where(v);
@@ -1541,11 +1542,13 @@
   // Pictures near the screen only (pages with hundreds of cards): set as a card comes within a screen of view, let go
   // when it is three screens away.
   var ccIO = null;
+  // 3.5.0: the TV-size thumbnail (640 x 360 instead of 960 x 540 on a 1080p TV; MainActivity.kt window.__tvThumb)
+  function ccThumb(u) { return window.__tvThumb ? window.__tvThumb(u) : u; }
   function ccPictures() {
     var box = scroller;   // every StarScope card on the page: the debut card sits outside the grid (2.118.1)
-    if (!window.IntersectionObserver) { Array.prototype.forEach.call(box.querySelectorAll('.cc-sc .im[data-bg]'), function(im) { im.style.backgroundImage = 'url(\'' + im.getAttribute('data-bg') + '\')'; }); return; }
+    if (!window.IntersectionObserver) { Array.prototype.forEach.call(box.querySelectorAll('.cc-sc .im[data-bg]'), function(im) { im.style.backgroundImage = 'url(\'' + ccThumb(im.getAttribute('data-bg')) + '\')'; }); return; }
     if (ccIO) ccIO.disconnect();
-    var near = new IntersectionObserver(function(es) { es.forEach(function(e) { var im = e.target; if (e.isIntersecting && !im.style.backgroundImage) im.style.backgroundImage = 'url(\'' + im.getAttribute('data-bg') + '\')'; }); }, { root: scroller, rootMargin: '600px 0px' });
+    var near = new IntersectionObserver(function(es) { es.forEach(function(e) { var im = e.target; if (e.isIntersecting && !im.style.backgroundImage) im.style.backgroundImage = 'url(\'' + ccThumb(im.getAttribute('data-bg')) + '\')'; }); }, { root: scroller, rootMargin: '600px 0px' });
     var far = new IntersectionObserver(function(es) { es.forEach(function(e) { if (!e.isIntersecting) e.target.style.backgroundImage = ''; }); }, { root: scroller, rootMargin: '1800px 0px' });
     Array.prototype.forEach.call(box.querySelectorAll('.cc-sc .im[data-bg]'), function(im) { near.observe(im); far.observe(im); });
     ccIO = { disconnect: function() { near.disconnect(); far.disconnect(); } };
