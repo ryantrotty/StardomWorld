@@ -1,53 +1,55 @@
 {
- "generated": "2026-12-06T06:35:03Z",
+ "generated": "2026-12-07T06:33:04Z",
  "status": {
   "result": "partial",
-  "started": "2026-12-06T06:29:35Z",
-  "finished": "2026-12-06T06:35:03Z",
-  "requests": 49,
+  "started": "2026-12-07T06:29:04Z",
+  "finished": "2026-12-07T06:33:04Z",
+  "requests": 58,
   "schedule": {
    "ok": true,
-   "events": 63,
-   "changed": [],
+   "events": 64,
+   "changed": [
+    "20261226-myway"
+   ],
    "error": ""
   },
   "lineage": {
    "ok": false,
    "titles": {
     "world": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 22 (Suzu Suzuki) and all 3 defences confirmed against the Japanese official page."
     },
     "wonder": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 26 (Hanan) and all 5 defences confirmed against the Japanese official page."
     },
     "future": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 14 (Ranna Yagami) and all 11 defences confirmed against the Japanese official page."
     },
     "artist": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 37 (Thekla, Julia Hart, Skye Blue) and all 2 defences confirmed against the Japanese official page."
     },
     "goddess": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 37 (AZM, Miyu Amasaki) and all 3 defences confirmed against the Japanese official page."
     },
     "highspeed": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 28 (Yuna Mizumori) and all 6 defences confirmed against the Japanese official page."
     },
     "newblood": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 6 (Kikyo Furusawa, Rian) and all 0 defences confirmed against the Japanese official page."
     },
     "kawaii": {
      "read": false,
@@ -69,6 +71,8 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
+    "schedule: new event 20261226-myway takes its Japanese venue string: KOBE RING SOUL",
+    "schedule: new event 20261226-myway title translated from Japanese: [Participation from another organization] MY WAY「CoCo3周年記念大会」",
     "schedule: unknown match type kept in Japanese: 3WAYトリオバトル",
     "schedule: unknown match type kept in Japanese: ハイスピード選手権試合",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
@@ -105,7 +109,7 @@
   "errors": []
  },
  "schedule": {
-  "updated": "2026-12-03T07:04:10Z",
+  "updated": "2026-12-07T06:30:59Z",
   "note": "Times are Japan time (+09:00). own = a Stardom show.",
   "posters": {
    "202611": "https://wwr-stardom.com/wp/wp-content/uploads/2026/09/pos_fix-1.jpg",
@@ -172,7 +176,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-06T06:32:10Z",
+    "read": "2026-12-07T06:31:21Z",
     "list": "a5ee44df32943a57"
    }
   },
@@ -2148,6 +2152,16 @@
     "fc": "2026-12-24T17:30:00+09:00",
     "doors": "2026-12-24T17:40:00+09:00",
     "venue": "Korakuen Hall, Tokyo"
+   },
+   {
+    "id": "20261226-myway",
+    "own": false,
+    "url": "https://wwr-stardom.com/schedule/20261226_myway/",
+    "poster": "202612",
+    "title": "[Participation from another organization] MY WAY「CoCo3周年記念大会」",
+    "short": "[Participation from another organization] MY WAY「CoCo3周年記念大会」",
+    "start": "2026-12-26T18:00:00+09:00",
+    "venue": "KOBE RING SOUL"
    },
    {
     "id": "20261227-unagi",
