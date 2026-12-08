@@ -1,15 +1,18 @@
 {
- "generated": "2026-12-07T06:33:04Z",
+ "generated": "2026-12-08T06:33:00Z",
  "status": {
   "result": "partial",
-  "started": "2026-12-07T06:29:04Z",
-  "finished": "2026-12-07T06:33:04Z",
-  "requests": 58,
+  "started": "2026-12-08T06:29:15Z",
+  "finished": "2026-12-08T06:33:00Z",
+  "requests": 57,
   "schedule": {
    "ok": true,
-   "events": 64,
+   "events": 67,
    "changed": [
-    "20261226-myway"
+    "20261228-sareeeism",
+    "20261229-ryogoku",
+    "20261230-oz",
+    "20270206-nagoya"
    ],
    "error": ""
   },
@@ -17,39 +20,39 @@
    "ok": false,
    "titles": {
     "world": {
-     "read": true,
+     "read": false,
      "changed": false,
-     "note": "Reign 22 (Suzu Suzuki) and all 3 defences confirmed against the Japanese official page."
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "wonder": {
-     "read": true,
+     "read": false,
      "changed": false,
-     "note": "Reign 26 (Hanan) and all 5 defences confirmed against the Japanese official page."
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "future": {
-     "read": true,
+     "read": false,
      "changed": false,
-     "note": "Reign 14 (Ranna Yagami) and all 11 defences confirmed against the Japanese official page."
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "artist": {
-     "read": true,
+     "read": false,
      "changed": false,
-     "note": "Reign 37 (Thekla, Julia Hart, Skye Blue) and all 2 defences confirmed against the Japanese official page."
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "goddess": {
-     "read": true,
+     "read": false,
      "changed": false,
-     "note": "Reign 37 (AZM, Miyu Amasaki) and all 3 defences confirmed against the Japanese official page."
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "highspeed": {
-     "read": true,
+     "read": false,
      "changed": false,
-     "note": "Reign 28 (Yuna Mizumori) and all 6 defences confirmed against the Japanese official page."
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "newblood": {
-     "read": true,
+     "read": false,
      "changed": false,
-     "note": "Reign 6 (Kikyo Furusawa, Rian) and all 0 defences confirmed against the Japanese official page."
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "kawaii": {
      "read": false,
@@ -71,10 +74,14 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: new event 20261226-myway takes its Japanese venue string: KOBE RING SOUL",
-    "schedule: new event 20261226-myway title translated from Japanese: [Participation from another organization] MY WAY「CoCo3周年記念大会」",
+    "schedule: new event 20261228-sareeeism title translated from Japanese: [Participation from another organization] Sareee-ISM Chapter XIII",
+    "schedule: new event 20261230-oz title translated from Japanese: [Participation from another organization] OZアカデミー",
+    "schedule: new event 20270206-nagoya takes its Japanese title (no English title available): STARDOM in NAGOYA 2027 Feb.",
+    "schedule: new event 20270206-nagoya takes its Japanese venue string: Lives NAGOYA",
     "schedule: unknown match type kept in Japanese: 3WAYトリオバトル",
     "schedule: unknown match type kept in Japanese: ハイスピード選手権試合",
+    "schedule: unknown match type kept in Japanese: ワンダー・オブ・スターダム選手権試合",
+    "schedule: unmapped card name kept in Japanese: 《王者》12・10後楽園大会「鈴季すず vs 舞華」の勝者",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -109,7 +116,7 @@
   "errors": []
  },
  "schedule": {
-  "updated": "2026-12-07T06:30:59Z",
+  "updated": "2026-12-08T06:31:34Z",
   "note": "Times are Japan time (+09:00). own = a Stardom show.",
   "posters": {
    "202611": "https://wwr-stardom.com/wp/wp-content/uploads/2026/09/pos_fix-1.jpg",
@@ -168,7 +175,9 @@
    "20261210-marvelous": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261024_marvelous_bracket.jpg",
    "20270115-takamatsu": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/27.1.15%E9%AB%98%E6%9D%BE%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg",
    "20270116-tokushima": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/27.1.16%E5%BE%B3%E5%B3%B6%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg",
-   "20261227-unagi": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261227_%E3%82%A6%E3%83%8A%E3%82%AE%E3%83%BB%E3%82%B5%E3%83%A4%E3%82%AB%E8%87%AA%E4%B8%BB%E8%88%88%E8%A1%8C_%E5%AF%BE%E6%88%A6%E3%82%AB%E3%83%BC%E3%83%89.jpg"
+   "20261227-unagi": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261227_%E3%82%A6%E3%83%8A%E3%82%AE%E3%83%BB%E3%82%B5%E3%83%A4%E3%82%AB%E8%87%AA%E4%B8%BB%E8%88%88%E8%A1%8C_%E5%AF%BE%E6%88%A6%E3%82%AB%E3%83%BC%E3%83%89.jpg",
+   "20261228-sareeeism": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261228_sareeeism_poster.jpg",
+   "20261230-oz": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261230_oz_poster.jpg"
   },
   "ppv_seen": {
    "i10418": {
@@ -176,7 +185,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-07T06:31:21Z",
+    "read": "2026-12-08T06:31:50Z",
     "list": "a5ee44df32943a57"
    }
   },
@@ -2174,6 +2183,16 @@
     "venue": "新木場1stRING"
    },
    {
+    "id": "20261228-sareeeism",
+    "own": false,
+    "url": "https://wwr-stardom.com/schedule/20261228_sareeeism/",
+    "poster": "20261228-sareeeism",
+    "title": "[Participation from another organization] Sareee-ISM Chapter XIII",
+    "short": "[Participation from another organization] Sareee-ISM Chapter XIII",
+    "start": "2026-12-28T11:30:00+09:00",
+    "venue": "Korakuen Hall, Tokyo"
+   },
+   {
     "id": "20261229-ryogoku",
     "title": "STARDOM DREAM QUEENDOM 2026",
     "short": "Dream Queendom",
@@ -2183,7 +2202,43 @@
     "fc": "2026-12-29T15:15:00+09:00",
     "url": "https://wwr-stardom.com/schedule/20261229_ryogoku/",
     "poster": "20261229-ryogoku",
-    "own": true
+    "own": true,
+    "matches": [
+     {
+      "type": "ワンダー・オブ・スターダム選手権試合",
+      "sides": [
+       "Hanan",
+       "Hazuki"
+      ],
+      "type_ja": "ワンダー・オブ・スターダム選手権試合",
+      "sides_ja": [
+       "羽南",
+       "葉月"
+      ]
+     },
+     {
+      "type": "World of Stardom Championship",
+      "sides": [
+       "《王者》12・10後楽園大会「鈴季すずvs舞華」の勝者",
+       "Rina"
+      ],
+      "type_ja": "ワールド・オブ・スターダム選手権試合",
+      "sides_ja": [
+       "《王者》12・10後楽園大会「鈴季すず vs 舞華」の勝者",
+       "吏南"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "20261230-oz",
+    "own": false,
+    "url": "https://wwr-stardom.com/schedule/20261230_oz/",
+    "poster": "20261230-oz",
+    "title": "[Participation from another organization] OZアカデミー",
+    "short": "[Participation from another organization] OZアカデミー",
+    "start": "2026-12-30T11:15:00+09:00",
+    "venue": "Korakuen Hall, Tokyo"
    },
    {
     "id": "20270102-yokohama-event",
@@ -2356,6 +2411,18 @@
     "short": "[Participation from another organization] ゴキゲンな静岡☆3",
     "start": "2027-01-30T17:30:00+09:00",
     "venue": "清水マリンビル"
+   },
+   {
+    "id": "20270206-nagoya",
+    "own": true,
+    "url": "https://wwr-stardom.com/schedule/20270206_nagoya/",
+    "poster": "202702",
+    "title": "STARDOM in NAGOYA 2027 Feb.",
+    "short": "STARDOM in NAGOYA 2027 Feb.",
+    "start": "2027-02-06T13:00:00+09:00",
+    "doors": "2027-02-06T12:15:00+09:00",
+    "fc": "2027-02-06T12:00:00+09:00",
+    "venue": "Lives NAGOYA"
    }
   ]
  },
