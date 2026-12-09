@@ -1,19 +1,14 @@
 {
- "generated": "2026-12-08T06:33:00Z",
+ "generated": "2026-12-09T06:32:36Z",
  "status": {
   "result": "partial",
-  "started": "2026-12-08T06:29:15Z",
-  "finished": "2026-12-08T06:33:00Z",
-  "requests": 57,
+  "started": "2026-12-09T06:29:30Z",
+  "finished": "2026-12-09T06:32:36Z",
+  "requests": 52,
   "schedule": {
    "ok": true,
    "events": 67,
-   "changed": [
-    "20261228-sareeeism",
-    "20261229-ryogoku",
-    "20261230-oz",
-    "20270206-nagoya"
-   ],
+   "changed": [],
    "error": ""
   },
   "lineage": {
@@ -74,14 +69,8 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: new event 20261228-sareeeism title translated from Japanese: [Participation from another organization] Sareee-ISM Chapter XIII",
-    "schedule: new event 20261230-oz title translated from Japanese: [Participation from another organization] OZアカデミー",
-    "schedule: new event 20270206-nagoya takes its Japanese title (no English title available): STARDOM in NAGOYA 2027 Feb.",
-    "schedule: new event 20270206-nagoya takes its Japanese venue string: Lives NAGOYA",
     "schedule: unknown match type kept in Japanese: 3WAYトリオバトル",
     "schedule: unknown match type kept in Japanese: ハイスピード選手権試合",
-    "schedule: unknown match type kept in Japanese: ワンダー・オブ・スターダム選手権試合",
-    "schedule: unmapped card name kept in Japanese: 《王者》12・10後楽園大会「鈴季すず vs 舞華」の勝者",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -185,7 +174,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-08T06:31:50Z",
+    "read": "2026-12-09T06:31:56Z",
     "list": "a5ee44df32943a57"
    }
   },
