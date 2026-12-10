@@ -281,6 +281,49 @@
     return XC;
   };
 
+  // 3.7.0: a page's own search results kept with the summaries (memo: { key: [ids in order] }), for pages that otherwise
+  // go through every card each time (starcards.js results()). Only for this page's own list (m: the map the page holds);
+  // they go with the list's stamp like the rest of the summaries. At most MEMO_MAX searches are kept (oldest go first),
+  // and a result over MEMO_IDS cards isn't kept (that page reads the whole list anyway).
+  var MEMO_MAX = 40, MEMO_IDS = 4000;
+  function ownMap(m) {
+    if (!m) return false;
+    if (m === REAL && REAL) return true;
+    return PROXIES ? PROXIES.has(m) : m === LAZY;
+  }
+  // the summaries for the current list without working them out (null when there are none yet)
+  function extrasNow() {
+    if (XC) return XC;
+    var key = HEADC ? headKey(HEADC) : (REAL ? listKey(REAL, null) : '');
+    if (!key) return null;
+    var e = readExtras(key);
+    if (e) XC = e;
+    return e;
+  }
+  window.__tvScopeMemo = function(k, m) {
+    try {
+      if (!ownMap(m)) return null;
+      var e = extrasNow(), ids = e && e.memo && e.memo[k];
+      return Array.isArray(ids) ? ids : null;
+    } catch (x) { return null; }
+  };
+  window.__tvScopeMemoPut = function(k, ids, m) {
+    try {
+      if (!ownMap(m) || !Array.isArray(ids) || ids.length > MEMO_IDS || !H || !H.scopeExtraSave) return false;
+      var e = extrasNow();
+      // no summaries for this list yet: work them out now (the page has just gone through the whole list)
+      if (!e && REAL) { e = keepExtras(REAL, HEADC); if (e) XC = e; }
+      if (!e) return false;
+      var memo = e.memo || (e.memo = {}), order = e.memoOrder || (e.memoOrder = []);
+      memo[k] = ids.map(String);
+      var at = order.indexOf(k); if (at >= 0) order.splice(at, 1);
+      order.push(k);
+      while (order.length > MEMO_MAX) { delete memo[order.shift()]; }
+      H.scopeExtraSave(JSON.stringify(e));
+      return true;
+    } catch (x) { return false; }
+  };
+
   // 3.6.1: one card of the list, without reading the whole list (starcards.js checks that the kept list has the
   // wrestler data, once per page; it took the first of Object.keys(map), which made every page read every card).
   // Lazy list: the first card of the kept summaries' first date. undefined when that can't be told this way (the

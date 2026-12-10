@@ -2,6 +2,10 @@
 
 All notable changes to this project. Versions match `versionName` in `app/build.gradle.kts`.
 
+## 3.7.0
+
+- **StarScope results pages remember what they found:** a results page (championship and title-tag lists, match types, Ask StarScope's words and venues, wrestler and team pairings) went through every card each time it opened. On a Fire TV that read the whole list, about 0.7 s (page_ready scope_why "results<renderScope", 3 of 6 My page visits in a 9 Dec Fire TV session). The ids it finds are now kept with the list's summaries, so the next visit fetches just those cards in one go. They go with the list (a new list starts again), a match type's also go with the match types file, at most 40 searches are kept (oldest go first), and a search over 4,000 cards isn't kept (assets/starcards.js results(), assets/scopestore.js __tvScopeMemo).
+
 ## 3.6.17
 
 - **Usage stats:** each page says which of the app's own views it is (`app_view`: the StarScope view such as `v`, `t` or `mt`, or the app's page parameter), only the kind and never its values. My page still reads the whole StarScope list (0.8 s) for some views; this says which ones, so only those that don't need every card can be changed (docs/USAGE_METRICS.md).

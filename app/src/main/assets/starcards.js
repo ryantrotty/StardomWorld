@@ -302,9 +302,39 @@
     }
     return stips(v).indexOf(id) >= 0;   // 2.131.0: any other StarScope rule by its id (no-dq, loser-haircut, sparring…)
   }
+  // 3.7.0: a StarScope results page (title tags, match types, Ask StarScope's words, venues, wrestlers and teams) went
+  // through every card each time it opened (page_ready scope_why "results<renderScope": the whole list on a Fire TV,
+  // about 0.7 s). The ids it found are now kept with the list's summaries (assets/scopestore.js __tvScopeMemo), so the
+  // next time the page fetches just those cards. They go with the list: a new list starts again. A match type's ids also
+  // go with the match types file (its rules decide which matches count).
+  var MT_SIG = null;
+  function mtSig() {
+    if (MT_SIG !== null) return MT_SIG;
+    var t = '', h = 5381;
+    try { t = (H.matchTypesJson && H.matchTypesJson()) || ''; } catch (e) { t = ''; }
+    for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+    MT_SIG = t.length + '.' + h.toString(36);
+    return MT_SIG;
+  }
   function results(kind, a, b) {
     if (!map) return [];
     if (kind === 'v' || kind === 'f') return pairList(kind, a, b, (Q && Q.get('from')) || '', (Q && Q.get('to')) || '');
+    var mk = window.__tvScopeMemo ? 'r|' + kind + '|' + a + '|' + b + (kind === 'mt' ? '|' + mtSig() : '') : '';
+    if (mk) {
+      var ids = null;
+      try { ids = window.__tvScopeMemo(mk, map); } catch (e) { ids = null; }
+      if (ids) {
+        try { if (window.__tvScopeWarm) window.__tvScopeWarm(ids); } catch (e) {}
+        var back = [], ok = true;
+        for (var i = 0; i < ids.length; i++) { var v = map[ids[i]]; if (!v) { ok = false; break; } back.push({ id: String(ids[i]), v: v }); }
+        if (ok) return back;
+      }
+    }
+    var found = resultsScan(kind, a, b);
+    if (mk) { try { window.__tvScopeMemoPut(mk, found.map(function(x) { return x.id; }), map); } catch (e) {} }
+    return found;
+  }
+  function resultsScan(kind, a, b) {
     if (kind === 'ti') {   // 2.121.0: every logged match for title a (a lineage id), one per match, newest first
       // 2.128.0: also a title tag id (swa-world, roh-women…), '*any' (every title match) and '*other' (titles that
       // aren't Stardom's own belts), for the Championships menu entries with no lineage page.
