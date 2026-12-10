@@ -1,14 +1,16 @@
 {
- "generated": "2026-12-09T06:32:36Z",
+ "generated": "2026-12-10T07:02:04Z",
  "status": {
   "result": "partial",
-  "started": "2026-12-09T06:29:30Z",
-  "finished": "2026-12-09T06:32:36Z",
-  "requests": 52,
+  "started": "2026-12-10T06:29:04Z",
+  "finished": "2026-12-10T07:02:04Z",
+  "requests": 117,
   "schedule": {
    "ok": true,
    "events": 67,
-   "changed": [],
+   "changed": [
+    "20261229-ryogoku"
+   ],
    "error": ""
   },
   "lineage": {
@@ -17,37 +19,37 @@
     "world": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
     },
     "wonder": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
     },
     "future": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
     },
     "goddess": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
     },
     "highspeed": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
     },
     "kawaii": {
      "read": false,
@@ -69,6 +71,23 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
+    "schedule: accepted truncated read of https://wwr-stardom.com/schedule/20270117_okayama/ (page complete, 52864 bytes)",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261213_fuji/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261220_sendai/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261224_korakuen/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270109_kyoto/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270110_sakae_day1/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270111_sakae_day2/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270117_okayama/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270121_korakuen/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270206_nagoya/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261210_marvelous/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261214_jto/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261215_gokigen/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261219_utsunomiya/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261220_sendai/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261226_myway/",
+    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261227_akihabara_event_day2/",
     "schedule: unknown match type kept in Japanese: 3WAYトリオバトル",
     "schedule: unknown match type kept in Japanese: ハイスピード選手権試合",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
@@ -83,9 +102,10 @@
   },
   "ppv": {
    "ok": true,
-   "listed": 1,
+   "listed": 2,
    "read": [
-    "i10418"
+    "i10418",
+    "i10422"
    ],
    "skipped_seen": [],
    "matched": [
@@ -94,12 +114,20 @@
      "event": "20261129-hamamatsu",
      "by": "date",
      "note": "buy on page"
+    },
+    {
+     "id": "i10422",
+     "event": "20261229-ryogoku",
+     "by": "date",
+     "note": "buy on page"
     }
    ],
    "unmatched": [],
-   "changed": [],
+   "changed": [
+    "20261229-ryogoku"
+   ],
    "block": null,
-   "note": "1 listed, 1 read, 0 already seen, 1 matched, 0 unmatched"
+   "note": "2 listed, 2 read, 0 already seen, 2 matched, 0 unmatched"
   },
   "blocks": [],
   "errors": []
@@ -174,8 +202,16 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-09T06:31:56Z",
+    "read": "2026-12-10T06:58:29Z",
     "list": "a5ee44df32943a57"
+   },
+   "i10422": {
+    "source": "stagecrowd",
+    "event": "20261229-ryogoku",
+    "date": "2026-12-29",
+    "matched_by": "date",
+    "read": "2026-12-10T06:58:40Z",
+    "list": "354040c3e9fcc624"
    }
   },
   "events": [
@@ -2217,7 +2253,18 @@
        "吏南"
       ]
      }
-    ]
+    ],
+    "ppv": {
+     "page": "https://intl.stagecrowd.live/s/scint/group/detail/i10422",
+     "url": null,
+     "price": 4400,
+     "total": 4620,
+     "sale_start": null,
+     "sale_end": null,
+     "replay_end": null,
+     "watch_url": null,
+     "buy": "page"
+    }
    },
    {
     "id": "20261230-oz",
