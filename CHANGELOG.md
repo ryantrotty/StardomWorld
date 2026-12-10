@@ -5,7 +5,6 @@ All notable changes to this project. Versions match `versionName` in `app/build.
 ## 3.7.0
 
 Pages on a Fire TV Stick now open in about 1–2 seconds instead of around 7, the home page in about 3.5 seconds on first load instead of 9.5, and the app no longer runs out of memory and reloads pages.
-- **StarScope results pages remember what they found:** a results page (championship and title-tag lists, match types, Ask StarScope's words and venues, wrestler and team pairings) went through every card each time it opened. On a Fire TV that read the whole list, about 0.7 s (page_ready scope_why "results<renderScope", 3 of 6 My page visits in a 9 Dec Fire TV session). The ids it finds are now kept with the list's summaries, so the next visit fetches just those cards in one go. They go with the list (a new list starts again), a match type's also go with the match types file, at most 40 searches are kept (oldest go first), and a search over 4,000 cards isn't kept (assets/starcards.js results(), assets/scopestore.js __tvScopeMemo).
 
 ## 3.6.17
 
