@@ -1,15 +1,16 @@
 {
- "generated": "2026-12-10T07:02:04Z",
+ "generated": "2026-12-11T06:34:11Z",
  "status": {
   "result": "partial",
-  "started": "2026-12-10T06:29:04Z",
-  "finished": "2026-12-10T07:02:04Z",
-  "requests": 117,
+  "started": "2026-12-11T06:28:53Z",
+  "finished": "2026-12-11T06:34:11Z",
+  "requests": 54,
   "schedule": {
    "ok": true,
    "events": 67,
    "changed": [
-    "20261229-ryogoku"
+    "20261219-utsunomiya",
+    "20261224-korakuen"
    ],
    "error": ""
   },
@@ -17,39 +18,39 @@
    "ok": false,
    "titles": {
     "world": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
+     "note": "Reign 22 (Suzu Suzuki) and all 3 defences confirmed against the Japanese official page."
     },
     "wonder": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "future": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
+     "note": "Reign 14 (Ranna Yagami) and all 11 defences confirmed against the Japanese official page."
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "goddess": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "highspeed": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
+     "note": "Reign 28 (Yuna Mizumori) and all 6 defences confirmed against the Japanese official page."
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-09T06:32:36Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "kawaii": {
      "read": false,
@@ -71,25 +72,8 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: accepted truncated read of https://wwr-stardom.com/schedule/20270117_okayama/ (page complete, 52864 bytes)",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261213_fuji/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261220_sendai/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20261224_korakuen/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270109_kyoto/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270110_sakae_day1/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270111_sakae_day2/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270117_okayama/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270121_korakuen/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/event/20270206_nagoya/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261210_marvelous/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261214_jto/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261215_gokigen/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261219_utsunomiya/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261220_sendai/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261226_myway/",
-    "schedule: fetched via curl fallback after urllib failures: https://wwr-stardom.com/schedule/20261227_akihabara_event_day2/",
-    "schedule: unknown match type kept in Japanese: 3WAYトリオバトル",
-    "schedule: unknown match type kept in Japanese: ハイスピード選手権試合",
+    "schedule: unknown match type kept in Japanese: NEW BLOODタッグ選手権試合",
+    "schedule: unknown match type kept in Japanese: フューチャー・オブ・スターダム選手権試合",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -123,9 +107,7 @@
     }
    ],
    "unmatched": [],
-   "changed": [
-    "20261229-ryogoku"
-   ],
+   "changed": [],
    "block": null,
    "note": "2 listed, 2 read, 0 already seen, 2 matched, 0 unmatched"
   },
@@ -133,7 +115,7 @@
   "errors": []
  },
  "schedule": {
-  "updated": "2026-12-08T06:31:34Z",
+  "updated": "2026-12-11T06:30:51Z",
   "note": "Times are Japan time (+09:00). own = a Stardom show.",
   "posters": {
    "202611": "https://wwr-stardom.com/wp/wp-content/uploads/2026/09/pos_fix-1.jpg",
@@ -202,7 +184,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-10T06:58:29Z",
+    "read": "2026-12-11T06:31:19Z",
     "list": "a5ee44df32943a57"
    },
    "i10422": {
@@ -210,7 +192,7 @@
     "event": "20261229-ryogoku",
     "date": "2026-12-29",
     "matched_by": "date",
-    "read": "2026-12-10T06:58:40Z",
+    "read": "2026-12-11T06:31:29Z",
     "list": "354040c3e9fcc624"
    }
   },
@@ -2151,7 +2133,21 @@
     "start": "2026-12-19T13:00:00+09:00",
     "fc": "2026-12-19T12:00:00+09:00",
     "doors": "2026-12-19T12:15:00+09:00",
-    "venue": "ライトキューブ宇都宮"
+    "venue": "ライトキューブ宇都宮",
+    "matches": [
+     {
+      "type": "NEW BLOODタッグ選手権試合",
+      "sides": [
+       "Kikyo Furusawa & Rian",
+       "Hime Yuria & Matoi Hamabe"
+      ],
+      "type_ja": "NEW BLOODタッグ選手権試合",
+      "sides_ja": [
+       "古沢稀杏 & 梨杏",
+       "姫ゆりあ & 浜辺纏"
+      ]
+     }
+    ]
    },
    {
     "id": "20261220-sendai",
@@ -2185,7 +2181,21 @@
     "start": "2026-12-24T18:30:00+09:00",
     "fc": "2026-12-24T17:30:00+09:00",
     "doors": "2026-12-24T17:40:00+09:00",
-    "venue": "Korakuen Hall, Tokyo"
+    "venue": "Korakuen Hall, Tokyo",
+    "matches": [
+     {
+      "type": "フューチャー・オブ・スターダム選手権試合",
+      "sides": [
+       "Ranna Yagami",
+       "Akira Kurogane"
+      ],
+      "type_ja": "フューチャー・オブ・スターダム選手権試合",
+      "sides_ja": [
+       "八神蘭奈",
+       "鉄アキラ"
+      ]
+     }
+    ]
    },
    {
     "id": "20261226-myway",
