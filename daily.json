@@ -1,15 +1,15 @@
 {
- "generated": "2026-12-12T06:31:56Z",
+ "generated": "2026-12-13T06:32:01Z",
  "status": {
   "result": "partial",
-  "started": "2026-12-12T06:29:01Z",
-  "finished": "2026-12-12T06:31:56Z",
-  "requests": 49,
+  "started": "2026-12-13T06:29:01Z",
+  "finished": "2026-12-13T06:32:01Z",
+  "requests": 48,
   "schedule": {
    "ok": true,
    "events": 67,
    "changed": [
-    "20261213-fuji"
+    "20261220-sendai"
    ],
    "error": ""
   },
@@ -72,6 +72,9 @@
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
     "schedule: unknown match type kept in Japanese: NEW BLOODタッグ選手権試合",
+    "schedule: unknown match type kept in Japanese: ばいぽいロード スペシャルタッグマッチ",
+    "schedule: unmapped card name kept in Japanese: 岩田美香",
+    "schedule: unmapped card name kept in Japanese: 橋本千紘",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -113,7 +116,7 @@
   "errors": []
  },
  "schedule": {
-  "updated": "2026-12-12T06:31:01Z",
+  "updated": "2026-12-13T06:30:56Z",
   "note": "Times are Japan time (+09:00). own = a Stardom show.",
   "posters": {
    "202611": "https://wwr-stardom.com/wp/wp-content/uploads/2026/09/pos_fix-1.jpg",
@@ -182,7 +185,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-12T06:31:14Z",
+    "read": "2026-12-13T06:31:15Z",
     "list": "a5ee44df32943a57"
    },
    "i10422": {
@@ -190,7 +193,7 @@
     "event": "20261229-ryogoku",
     "date": "2026-12-29",
     "matched_by": "date",
-    "read": "2026-12-12T06:31:26Z",
+    "read": "2026-12-13T06:31:25Z",
     "list": "354040c3e9fcc624"
    }
   },
@@ -2241,7 +2244,21 @@
     "start": "2026-12-20T13:00:00+09:00",
     "fc": "2026-12-20T12:00:00+09:00",
     "doors": "2026-12-20T12:15:00+09:00",
-    "venue": "仙台PIT"
+    "venue": "仙台PIT",
+    "matches": [
+     {
+      "type": "ばいぽいロード スペシャルタッグマッチ",
+      "sides": [
+       "Natsupoi & 橋本千紘",
+       "Saori Anou & 岩田美香"
+      ],
+      "type_ja": "ばいぽいロード スペシャルタッグマッチ",
+      "sides_ja": [
+       "なつぽい & 橋本千紘",
+       "安納サオリ & 岩田美香"
+      ]
+     }
+    ]
    },
    {
     "id": "20261221-thearts",
