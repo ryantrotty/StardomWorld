@@ -1,55 +1,53 @@
 {
- "generated": "2026-12-13T06:32:01Z",
+ "generated": "2026-12-14T11:02:23Z",
  "status": {
   "result": "partial",
-  "started": "2026-12-13T06:29:01Z",
-  "finished": "2026-12-13T06:32:01Z",
-  "requests": 48,
+  "started": "2026-12-14T10:57:51Z",
+  "finished": "2026-12-14T11:02:23Z",
+  "requests": 56,
   "schedule": {
    "ok": true,
    "events": 67,
-   "changed": [
-    "20261220-sendai"
-   ],
+   "changed": [],
    "error": ""
   },
   "lineage": {
    "ok": false,
    "titles": {
     "world": {
-     "read": false,
-     "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "read": true,
+     "changed": true,
+     "note": "New defence(s) added from the official page: 2026-12-10 vs Maika"
     },
     "wonder": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 26 (Hanan) and all 5 defences confirmed against the Japanese official page."
     },
     "future": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 14 (Ranna Yagami) and all 11 defences confirmed against the Japanese official page."
     },
     "artist": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 37 (Thekla, Julia Hart, Skye Blue) and all 2 defences confirmed against the Japanese official page."
     },
     "goddess": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 37 (AZM, Miyu Amasaki) and all 3 defences confirmed against the Japanese official page."
     },
     "highspeed": {
-     "read": false,
-     "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "read": true,
+     "changed": true,
+     "note": "New defence(s) added from the official page: 2026-12-10 vs Waka Tsukiyama"
     },
     "newblood": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 6 (Kikyo Furusawa, Rian) and all 0 defences confirmed against the Japanese official page."
     },
     "kawaii": {
      "read": false,
@@ -67,7 +65,10 @@
      "note": "Reign 8 (Alex Windsor) and all 1 defences confirmed against Wikipedia; Wikipedia is the sole source (Cagematch dropped Nov 12, 2026)"
     }
    },
-   "changed": [],
+   "changed": [
+    "world: DIFFERS from baseline: defence count: page 4 vs baseline 3",
+    "highspeed: DIFFERS from baseline: defence count: page 7 vs baseline 6"
+   ],
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
@@ -75,6 +76,10 @@
     "schedule: unknown match type kept in Japanese: ばいぽいロード スペシャルタッグマッチ",
     "schedule: unmapped card name kept in Japanese: 岩田美香",
     "schedule: unmapped card name kept in Japanese: 橋本千紘",
+    "world: DIFFERS from baseline: defence count: page 4 vs baseline 3",
+    "highspeed: DIFFERS from baseline: defence count: page 7 vs baseline 6",
+    "world: new defence 2026-12-10 venue is unmapped Japanese (東京・後楽園ホール); kept verbatim, not translated",
+    "highspeed: new defence 2026-12-10 venue is unmapped Japanese (東京・後楽園ホール); kept verbatim, not translated",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -185,7 +190,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-13T06:31:15Z",
+    "read": "2026-12-14T11:00:02Z",
     "list": "a5ee44df32943a57"
    },
    "i10422": {
@@ -193,8 +198,8 @@
     "event": "20261229-ryogoku",
     "date": "2026-12-29",
     "matched_by": "date",
-    "read": "2026-12-13T06:31:25Z",
-    "list": "354040c3e9fcc624"
+    "read": "2026-12-14T11:00:15Z",
+    "list": "65f7e37f9de182b6"
    }
   },
   "events": [
@@ -3482,6 +3487,12 @@
         "opp": "Starlight Kid",
         "venue": "EBARA WAVE Arena Ota, Tokyo",
         "note": "PPV: STARDOM CRIMSON NIGHTMARE 2026"
+       },
+       {
+        "d": "2026-12-10",
+        "opp": "Maika",
+        "venue": "東京・後楽園ホール",
+        "note": ""
        }
       ]
      }
@@ -6144,6 +6155,12 @@
         "d": "2026-10-11",
         "opp": "Natsupoi",
         "venue": "Korakuen Hall, Tokyo",
+        "note": ""
+       },
+       {
+        "d": "2026-12-10",
+        "opp": "Waka Tsukiyama",
+        "venue": "東京・後楽園ホール",
         "note": ""
        }
       ]
