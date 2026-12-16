@@ -1,58 +1,58 @@
 {
- "generated": "2026-12-15T06:32:16Z",
+ "generated": "2026-12-16T06:32:06Z",
  "status": {
-  "result": "partial",
-  "started": "2026-12-15T06:29:17Z",
-  "finished": "2026-12-15T06:32:16Z",
-  "requests": 48,
+  "result": "ok",
+  "started": "2026-12-16T06:29:17Z",
+  "finished": "2026-12-16T06:32:06Z",
+  "requests": 49,
   "schedule": {
    "ok": true,
-   "events": 67,
-   "changed": [],
+   "events": 69,
+   "changed": [
+    "20261217-aew",
+    "20261219-utsunomiya",
+    "20261220-aew",
+    "20261220-sendai"
+   ],
    "error": ""
   },
   "lineage": {
-   "ok": false,
+   "ok": true,
    "titles": {
     "world": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-14T11:02:23Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "wonder": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-14T11:02:23Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "future": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-14T11:02:23Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-14T11:02:23Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "goddess": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-14T11:02:23Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "highspeed": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-14T11:02:23Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-14T11:02:23Z)"
-    },
-    "kawaii": {
-     "read": false,
-     "changed": false,
-     "note": "No public source; copied unchanged from baseline per spec"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "iwgp": {
      "read": true,
@@ -69,10 +69,10 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: unknown match type kept in Japanese: NEW BLOODタッグ選手権試合",
-    "schedule: unknown match type kept in Japanese: ばいぽいロード スペシャルタッグマッチ",
-    "schedule: unmapped card name kept in Japanese: 岩田美香",
-    "schedule: unmapped card name kept in Japanese: 橋本千紘",
+    "schedule: new event 20261217-aew takes its Japanese title (no English title available): 【海外遠征】AEW Dynamite／Collision",
+    "schedule: new event 20261217-aew takes its Japanese venue string: OG&E Coliseum",
+    "schedule: new event 20261220-aew takes its Japanese title (no English title available): 【海外遠征】AEW Worlds End",
+    "schedule: new event 20261220-aew takes its Japanese venue string: Target Center",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -114,7 +114,7 @@
   "errors": []
  },
  "schedule": {
-  "updated": "2026-12-13T06:30:56Z",
+  "updated": "2026-12-16T06:31:07Z",
   "note": "Times are Japan time (+09:00). own = a Stardom show.",
   "posters": {
    "202611": "https://wwr-stardom.com/wp/wp-content/uploads/2026/09/pos_fix-1.jpg",
@@ -175,7 +175,9 @@
    "20270116-tokushima": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/27.1.16%E5%BE%B3%E5%B3%B6%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg",
    "20261227-unagi": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261227_%E3%82%A6%E3%83%8A%E3%82%AE%E3%83%BB%E3%82%B5%E3%83%A4%E3%82%AB%E8%87%AA%E4%B8%BB%E8%88%88%E8%A1%8C_%E5%AF%BE%E6%88%A6%E3%82%AB%E3%83%BC%E3%83%89.jpg",
    "20261228-sareeeism": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261228_sareeeism_poster.jpg",
-   "20261230-oz": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261230_oz_poster.jpg"
+   "20261230-oz": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20261230_oz_poster.jpg",
+   "20261217-aew": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/12-17_AEW_%E3%82%AA%E3%82%AF%E3%83%A9%E3%83%9B%E3%83%9E_%E5%AF%BE%E6%88%A6%E3%82%AB%E3%83%BC%E3%83%89.jpg",
+   "20261220-aew": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/12-20_AEW_Worlds_End_%E5%A5%B3%E5%AD%90%E4%B8%96%E7%95%8C%E7%8E%8B%E5%BA%A7%E6%88%A6.jpeg"
   },
   "ppv_seen": {
    "i10418": {
@@ -183,7 +185,7 @@
     "event": "20261129-hamamatsu",
     "date": "2026-11-29",
     "matched_by": "date",
-    "read": "2026-12-15T06:31:29Z",
+    "read": "2026-12-16T06:31:23Z",
     "list": "a5ee44df32943a57"
    },
    "i10422": {
@@ -191,7 +193,7 @@
     "event": "20261229-ryogoku",
     "date": "2026-12-29",
     "matched_by": "date",
-    "read": "2026-12-15T06:31:39Z",
+    "read": "2026-12-16T06:31:33Z",
     "list": "65f7e37f9de182b6"
    }
   },
@@ -2197,6 +2199,16 @@
     "venue": "新木場1stRING"
    },
    {
+    "id": "20261217-aew",
+    "own": false,
+    "url": "https://wwr-stardom.com/schedule/20261217_aew/",
+    "poster": "20261217-aew",
+    "title": "【海外遠征】AEW Dynamite／Collision",
+    "short": "【海外遠征】AEW Dynamite／Collision",
+    "start": "2026-12-17T18:30:00+09:00",
+    "venue": "OG&E Coliseum"
+   },
+   {
     "id": "20261217-itodojyo",
     "own": false,
     "url": "https://wwr-stardom.com/schedule/20261217_itodojyo/",
@@ -2219,7 +2231,7 @@
     "venue": "ライトキューブ宇都宮",
     "matches": [
      {
-      "type": "NEW BLOODタッグ選手権試合",
+      "type": "NEW BLOOD Tag Team Championship",
       "sides": [
        "Kikyo Furusawa & Rian",
        "Hime Yuria & Matoi Hamabe"
@@ -2245,10 +2257,10 @@
     "venue": "仙台PIT",
     "matches": [
      {
-      "type": "ばいぽいロード スペシャルタッグマッチ",
+      "type": "Bye-Poi Road Special Tag Match",
       "sides": [
-       "Natsupoi & 橋本千紘",
-       "Saori Anou & 岩田美香"
+       "Natsupoi & Chihiro Hashimoto",
+       "Saori Anou & Mika Iwata"
       ],
       "type_ja": "ばいぽいロード スペシャルタッグマッチ",
       "sides_ja": [
@@ -2257,6 +2269,16 @@
       ]
      }
     ]
+   },
+   {
+    "id": "20261220-aew",
+    "own": false,
+    "url": "https://wwr-stardom.com/schedule/20261220_aew/",
+    "poster": "20261220-aew",
+    "title": "【海外遠征】AEW Worlds End",
+    "short": "【海外遠征】AEW Worlds End",
+    "start": "2026-12-20T19:00:00+09:00",
+    "venue": "Target Center"
    },
    {
     "id": "20261221-thearts",
