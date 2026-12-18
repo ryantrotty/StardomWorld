@@ -1,17 +1,18 @@
 {
- "generated": "2026-12-17T06:33:30Z",
+ "generated": "2026-12-18T06:33:41Z",
  "status": {
   "result": "ok",
-  "started": "2026-12-17T06:29:22Z",
-  "finished": "2026-12-17T06:33:30Z",
-  "requests": 51,
+  "started": "2026-12-18T06:29:36Z",
+  "finished": "2026-12-18T06:33:41Z",
+  "requests": 48,
   "schedule": {
    "ok": true,
    "events": 69,
    "changed": [
+    "20261205-himeji",
+    "20261210-korakuen",
     "20261219-utsunomiya",
-    "20261220-sendai",
-    "20261224-korakuen"
+    "20261229-ryogoku"
    ],
    "error": ""
   },
@@ -21,37 +22,37 @@
     "world": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-16T06:32:06Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "wonder": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-16T06:32:06Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "future": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-16T06:32:06Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-16T06:32:06Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "goddess": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-16T06:32:06Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "highspeed": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-16T06:32:06Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-16T06:32:06Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "iwgp": {
      "read": true,
@@ -68,7 +69,6 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: unknown match type kept in Japanese: 12人タッグマッチ",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -81,19 +81,12 @@
   },
   "ppv": {
    "ok": true,
-   "listed": 2,
+   "listed": 1,
    "read": [
-    "i10418",
     "i10422"
    ],
    "skipped_seen": [],
    "matched": [
-    {
-     "id": "i10418",
-     "event": "20261129-hamamatsu",
-     "by": "date",
-     "note": "buy on page"
-    },
     {
      "id": "i10422",
      "event": "20261229-ryogoku",
@@ -104,13 +97,13 @@
    "unmatched": [],
    "changed": [],
    "block": null,
-   "note": "2 listed, 2 read, 0 already seen, 2 matched, 0 unmatched"
+   "note": "1 listed, 1 read, 0 already seen, 1 matched, 0 unmatched"
   },
   "blocks": [],
   "errors": []
  },
  "schedule": {
-  "updated": "2026-12-17T06:31:25Z",
+  "updated": "2026-12-18T06:31:45Z",
   "note": "Times are Japan time (+09:00). own = a Stardom show.",
   "posters": {
    "202611": "https://wwr-stardom.com/wp/wp-content/uploads/2026/09/pos_fix-1.jpg",
@@ -189,7 +182,7 @@
     "event": "20261229-ryogoku",
     "date": "2026-12-29",
     "matched_by": "date",
-    "read": "2026-12-17T06:32:07Z",
+    "read": "2026-12-18T06:32:21Z",
     "list": "65f7e37f9de182b6"
    }
   },
@@ -1727,7 +1720,7 @@
       ]
      },
      {
-      "type": "3WAYトリオバトル",
+      "type": "3WAY Trio Battle",
       "sides": [
        "Lady C",
        "Tomoka Inaba",
@@ -1959,7 +1952,7 @@
       ]
      },
      {
-      "type": "3WAYトリオバトル",
+      "type": "3WAY Trio Battle",
       "sides": [
        "Saya Iida",
        "Utami Hayashishita",
@@ -2031,7 +2024,7 @@
       ]
      },
      {
-      "type": "ハイスピード選手権試合",
+      "type": "High Speed Championship",
       "sides": [
        "Yuna Mizumori",
        "Waka Tsukiyama"
@@ -2239,7 +2232,7 @@
       ]
      },
      {
-      "type": "12人タッグマッチ",
+      "type": "12-Person Tag Match",
       "sides": [
        "Maika & Utami Hayashishita & HANAKO & Waka Tsukiyama & Mei Seira & Ema Maishima",
        "Aya Sakura & Sayaka Kurara & Natsupoi & Saori Anou & Yuna Mizumori & Anne Kanaya"
@@ -2487,7 +2480,7 @@
     "own": true,
     "matches": [
      {
-      "type": "ワンダー・オブ・スターダム選手権試合",
+      "type": "Wonder of Stardom Championship",
       "sides": [
        "Hanan",
        "Hazuki"
