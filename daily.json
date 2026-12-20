@@ -1,16 +1,14 @@
 {
- "generated": "2026-12-19T06:35:01Z",
+ "generated": "2026-12-20T06:33:02Z",
  "status": {
   "result": "ok",
-  "started": "2026-12-19T06:30:32Z",
-  "finished": "2026-12-19T06:35:01Z",
-  "requests": 48,
+  "started": "2026-12-20T06:29:36Z",
+  "finished": "2026-12-20T06:33:02Z",
+  "requests": 45,
   "schedule": {
    "ok": true,
    "events": 70,
-   "changed": [
-    "20270108-evolution"
-   ],
+   "changed": [],
    "error": ""
   },
   "lineage": {
@@ -47,9 +45,9 @@
      "note": "Skipped: Champion not in any title bout since last run"
     },
     "newblood": {
-     "read": true,
+     "read": false,
      "changed": false,
-     "note": "Reign 6 (Kikyo Furusawa, Rian) and all 0 defences confirmed against the Japanese official page."
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "iwgp": {
      "read": true,
@@ -66,8 +64,6 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: new event 20270108-evolution takes its Japanese venue string: 新木場1stRING",
-    "schedule: new event 20270108-evolution title translated from Japanese: [Participation from another organization] プロレスリングEvolution",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -182,7 +178,7 @@
     "event": "20261229-ryogoku",
     "date": "2026-12-29",
     "matched_by": "date",
-    "read": "2026-12-19T06:33:52Z",
+    "read": "2026-12-20T06:31:53Z",
     "list": "65f7e37f9de182b6"
    }
   },
