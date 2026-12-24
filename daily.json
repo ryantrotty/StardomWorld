@@ -1,17 +1,14 @@
 {
- "generated": "2026-12-23T06:32:39Z",
+ "generated": "2026-12-24T06:33:26Z",
  "status": {
   "result": "ok",
-  "started": "2026-12-23T06:29:26Z",
-  "finished": "2026-12-23T06:32:39Z",
-  "requests": 47,
+  "started": "2026-12-24T06:30:02Z",
+  "finished": "2026-12-24T06:33:26Z",
+  "requests": 46,
   "schedule": {
    "ok": true,
    "events": 71,
-   "changed": [
-    "20261229-ryogoku",
-    "20270111-kyushupro"
-   ],
+   "changed": [],
    "error": ""
   },
   "lineage": {
@@ -20,37 +17,37 @@
     "world": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-22T06:32:44Z)"
+     "note": "Skipped: No show since last run (2026-12-23T06:32:39Z)"
     },
     "wonder": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-22T06:32:44Z)"
+     "note": "Skipped: No show since last run (2026-12-23T06:32:39Z)"
     },
     "future": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-22T06:32:44Z)"
+     "note": "Skipped: No show since last run (2026-12-23T06:32:39Z)"
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-22T06:32:44Z)"
+     "note": "Skipped: No show since last run (2026-12-23T06:32:39Z)"
     },
     "goddess": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-22T06:32:44Z)"
+     "note": "Skipped: No show since last run (2026-12-23T06:32:39Z)"
     },
     "highspeed": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-22T06:32:44Z)"
+     "note": "Skipped: No show since last run (2026-12-23T06:32:39Z)"
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-22T06:32:44Z)"
+     "note": "Skipped: No show since last run (2026-12-23T06:32:39Z)"
     },
     "iwgp": {
      "read": true,
@@ -67,8 +64,6 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: new event 20270111-kyushupro takes its Japanese venue string: 福岡・久留米総合スポーツセンター メインアリーナ",
-    "schedule: new event 20270111-kyushupro title translated from Japanese: [Participation from another organization] 九州プロレス「久留米元気祭2027」",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
