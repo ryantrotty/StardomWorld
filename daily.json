@@ -1,14 +1,16 @@
 {
- "generated": "2026-12-25T06:34:48Z",
+ "generated": "2026-12-26T06:33:23Z",
  "status": {
   "result": "ok",
-  "started": "2026-12-25T06:29:25Z",
-  "finished": "2026-12-25T06:34:48Z",
+  "started": "2026-12-26T06:29:44Z",
+  "finished": "2026-12-26T06:33:23Z",
   "requests": 47,
   "schedule": {
    "ok": true,
    "events": 71,
    "changed": [
+    "20261229-ryogoku",
+    "20270102-yokohama-event",
     "20270103-yokohama"
    ],
    "error": ""
@@ -19,37 +21,37 @@
     "world": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
     },
     "wonder": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
     },
     "future": {
-     "read": true,
-     "changed": true,
-     "note": "New champion from the official page: reign 15 (Akira Kurogane), won 2026-12-24 vs Ranna Yagami."
+     "read": false,
+     "changed": false,
+     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
     },
     "goddess": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
     },
     "highspeed": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
     },
     "iwgp": {
      "read": true,
@@ -62,17 +64,13 @@
      "note": "Reign 8 (Alex Windsor) and all 1 defences confirmed against Wikipedia; Wikipedia is the sole source (Cagematch dropped Nov 12, 2026)"
     }
    },
-   "changed": [
-    "future: DIFFERS from baseline: reign number: page 15 vs baseline 14; champion: page ['Akira Kurogane'] vs baseline Ranna Yagami; won: page 2026-12-24 vs baseline 2026-03-15; vs: page ['Ranna Yagami'] vs baseline Hanako; defence count: page 0 vs baseline 11"
-   ],
+   "changed": [],
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: unknown match type kept in Japanese: IWGP女子選手権試合",
-    "schedule: unknown match type kept in Japanese: なつぽい引退試合",
-    "schedule: unmapped card name kept in Japanese: KAIRI",
-    "schedule: unmapped card name kept in Japanese: マリーナ・シャフィール",
-    "future: DIFFERS from baseline: reign number: page 15 vs baseline 14; champion: page ['Akira Kurogane'] vs baseline Ranna Yagami; won: page 2026-12-24 vs baseline 2026-03-15; vs: page ['Ranna Yagami'] vs baseline Hanako; defence count: page 0 vs baseline 11",
+    "schedule: unknown match type kept in Japanese: Pro-Wrestling EVE タッグ選手権試合 4WAYバトル",
+    "schedule: unknown match type kept in Japanese: 【ダイゼロタイム】3WAYトリオバトル",
+    "schedule: unknown match type kept in Japanese: 【ダイゼロタイム】タッグマッチ",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -98,7 +96,7 @@
   "errors": []
  },
  "schedule": {
-  "updated": "2026-12-25T06:31:25Z",
+  "updated": "2026-12-26T06:31:44Z",
   "note": "Times are Japan time (+09:00). own = a Stardom show.",
   "posters": {
    "202611": "https://wwr-stardom.com/wp/wp-content/uploads/2026/09/pos_fix-1.jpg",
@@ -2569,7 +2567,39 @@
     "own": true,
     "matches": [
      {
-      "type": "Pro-Wrestling EVE Tag Team Championship 4WAY Tag Battle",
+      "type": "【ダイゼロタイム】3WAYトリオバトル",
+      "sides": [
+       "Waka Tsukiyama",
+       "Hime Yuria",
+       "Matoi Hamabe",
+       "Lady C",
+       "Ranna Yagami",
+       "Kiyoka Kotatsu"
+      ],
+      "type_ja": "【ダイゼロタイム】3WAYトリオバトル",
+      "sides_ja": [
+       "月山和香",
+       "姫ゆりあ",
+       "浜辺纏",
+       "レディ・C",
+       "八神蘭奈",
+       "虎龍清花"
+      ]
+     },
+     {
+      "type": "【ダイゼロタイム】タッグマッチ",
+      "sides": [
+       "Hina & Tomoka Inaba",
+       "Bea Priestley & Fukigen Death"
+      ],
+      "type_ja": "【ダイゼロタイム】タッグマッチ",
+      "sides_ja": [
+       "妃南 & 稲葉ともか(JTO)",
+       "ビー・プレストリー & フキゲンです★"
+      ]
+     },
+     {
+      "type": "Pro-Wrestling EVE タッグ選手権試合 4WAYバトル",
       "sides": [
        "Maika",
        "HANAKO",
@@ -2578,7 +2608,7 @@
        "Aya Sakura",
        "Sayaka Kurara"
       ],
-      "type_ja": "Pro-Wrestling EVE タッグ選手権試合 4WAYタッグバトル",
+      "type_ja": "Pro-Wrestling EVE タッグ選手権試合 4WAYバトル",
       "sides_ja": [
        "舞華",
        "HANAKO",
@@ -2586,6 +2616,42 @@
        "林下詩美",
        "さくらあや",
        "玖麗さやか"
+      ]
+     },
+     {
+      "type": "High Speed Championship",
+      "sides": [
+       "Yuna Mizumori",
+       "Ema Maishima"
+      ],
+      "type_ja": "ハイスピード選手権試合",
+      "sides_ja": [
+       "水森由菜",
+       "儛島エマ"
+      ]
+     },
+     {
+      "type": "6-person tag match",
+      "sides": [
+       "Rina Yamashita & Itsuki Aoki & Akira Kurogane",
+       "Konami & Ruaka & Azusa Inaba"
+      ],
+      "type_ja": "6人タッグマッチ",
+      "sides_ja": [
+       "山下りな & 青木いつ希 & 鉄アキラ",
+       "小波 & 琉悪夏 & 稲葉あずさ(JTO)"
+      ]
+     },
+     {
+      "type": "Tag Match",
+      "sides": [
+       "Syuri & Ami Sohrei",
+       "Starlight Kid & Mei Seira"
+      ],
+      "type_ja": "タッグマッチ",
+      "sides_ja": [
+       "朱里 & 壮麗亜美",
+       "スターライト・キッド & 星来芽依"
       ]
      },
      {
@@ -2610,18 +2676,6 @@
       "sides_ja": [
        "なつぽい",
        "梨杏"
-      ]
-     },
-     {
-      "type": "High Speed Championship",
-      "sides": [
-       "Yuna Mizumori",
-       "Ema Maishima"
-      ],
-      "type_ja": "ハイスピード選手権試合",
-      "sides_ja": [
-       "水森由菜",
-       "儛島エマ"
       ]
      },
      {
@@ -2691,7 +2745,7 @@
     "title": "STARDOM NEW YEAR DREAM 2027 ~Autograph Session~",
     "short": "STARDOM NEW YEAR DREAM 2027 ~Autograph Session~",
     "start": "2027-01-02T13:00:00+09:00",
-    "doors": "2027-01-02T12:30:00+09:00",
+    "doors": "2027-01-02T12:15:00+09:00",
     "venue": "Yokohama Budokan, Yokohama"
    },
    {
@@ -2707,7 +2761,7 @@
     "poster": "20270103-yokohama",
     "matches": [
      {
-      "type": "IWGP女子選手権試合",
+      "type": "IWGP Women's Championship",
       "sides": [
        "Syuri",
        "マリーナ・シャフィール"
@@ -2719,7 +2773,7 @@
       ]
      },
      {
-      "type": "なつぽい引退試合",
+      "type": "Natsupoi Retirement Match",
       "sides": [
        "Natsupoi & Saori Anou",
        "KAIRI & Aya Sakura"
