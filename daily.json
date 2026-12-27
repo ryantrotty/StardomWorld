@@ -1,17 +1,15 @@
 {
- "generated": "2026-12-26T06:33:23Z",
+ "generated": "2026-12-27T06:34:59Z",
  "status": {
   "result": "ok",
-  "started": "2026-12-26T06:29:44Z",
-  "finished": "2026-12-26T06:33:23Z",
-  "requests": 47,
+  "started": "2026-12-27T06:30:21Z",
+  "finished": "2026-12-27T06:34:59Z",
+  "requests": 46,
   "schedule": {
    "ok": true,
    "events": 71,
    "changed": [
-    "20261229-ryogoku",
-    "20270102-yokohama-event",
-    "20270103-yokohama"
+    "20261229-ryogoku"
    ],
    "error": ""
   },
@@ -21,37 +19,37 @@
     "world": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "wonder": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "future": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "goddess": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "highspeed": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-25T06:34:48Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "iwgp": {
      "read": true,
@@ -68,9 +66,8 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: unknown match type kept in Japanese: Pro-Wrestling EVE タッグ選手権試合 4WAYバトル",
-    "schedule: unknown match type kept in Japanese: 【ダイゼロタイム】3WAYトリオバトル",
-    "schedule: unknown match type kept in Japanese: 【ダイゼロタイム】タッグマッチ",
+    "schedule: unmapped card name kept in Japanese: KAIRI",
+    "schedule: unmapped card name kept in Japanese: マリーナ・シャフィール",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -96,7 +93,7 @@
   "errors": []
  },
  "schedule": {
-  "updated": "2026-12-26T06:31:44Z",
+  "updated": "2026-12-27T06:32:46Z",
   "note": "Times are Japan time (+09:00). own = a Stardom show.",
   "posters": {
    "202611": "https://wwr-stardom.com/wp/wp-content/uploads/2026/09/pos_fix-1.jpg",
@@ -2567,7 +2564,7 @@
     "own": true,
     "matches": [
      {
-      "type": "【ダイゼロタイム】3WAYトリオバトル",
+      "type": "[Dai Zero Time] 3WAY Trio Battle",
       "sides": [
        "Waka Tsukiyama",
        "Hime Yuria",
@@ -2587,7 +2584,7 @@
       ]
      },
      {
-      "type": "【ダイゼロタイム】タッグマッチ",
+      "type": "[Dai Zero Time] Tag Match",
       "sides": [
        "Hina & Tomoka Inaba",
        "Bea Priestley & Fukigen Death"
@@ -2599,7 +2596,7 @@
       ]
      },
      {
-      "type": "Pro-Wrestling EVE タッグ選手権試合 4WAYバトル",
+      "type": "Pro-Wrestling EVE Tag Team Championship 4WAY Battle",
       "sides": [
        "Maika",
        "HANAKO",
