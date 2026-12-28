@@ -1,55 +1,53 @@
 {
- "generated": "2026-12-27T06:34:59Z",
+ "generated": "2026-12-28T06:33:19Z",
  "status": {
   "result": "ok",
-  "started": "2026-12-27T06:30:21Z",
-  "finished": "2026-12-27T06:34:59Z",
-  "requests": 46,
+  "started": "2026-12-28T06:29:27Z",
+  "finished": "2026-12-28T06:33:19Z",
+  "requests": 51,
   "schedule": {
    "ok": true,
    "events": 71,
-   "changed": [
-    "20261229-ryogoku"
-   ],
+   "changed": [],
    "error": ""
   },
   "lineage": {
    "ok": true,
    "titles": {
     "world": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 22 (Suzu Suzuki) and all 4 defences confirmed against the Japanese official page."
     },
     "wonder": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 26 (Hanan) and all 5 defences confirmed against the Japanese official page."
     },
     "future": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 15 (Akira Kurogane) and all 0 defences confirmed against the Japanese official page."
     },
     "artist": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 37 (Thekla, Julia Hart, Skye Blue) and all 2 defences confirmed against the Japanese official page."
     },
     "goddess": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 37 (AZM, Miyu Amasaki) and all 3 defences confirmed against the Japanese official page."
     },
     "highspeed": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 28 (Yuna Mizumori) and all 7 defences confirmed against the Japanese official page."
     },
     "newblood": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: Champion not in any title bout since last run"
+     "note": "Reign 6 (Kikyo Furusawa, Rian) and all 0 defences confirmed against the Japanese official page."
     },
     "iwgp": {
      "read": true,
