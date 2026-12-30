@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-29T06:32:26Z",
+ "generated": "2026-12-30T06:33:16Z",
  "status": {
   "result": "ok",
-  "started": "2026-12-29T06:29:17Z",
-  "finished": "2026-12-29T06:32:26Z",
-  "requests": 44,
+  "started": "2026-12-30T06:29:54Z",
+  "finished": "2026-12-30T06:33:16Z",
+  "requests": 45,
   "schedule": {
    "ok": true,
    "events": 71,
@@ -15,39 +15,39 @@
    "ok": true,
    "titles": {
     "world": {
-     "read": false,
-     "changed": false,
-     "note": "Skipped: No show since last run (2026-12-28T06:33:19Z)"
+     "read": true,
+     "changed": true,
+     "note": "New champion from the official page: reign 23 (Rina), won 2026-12-29 vs Suzu Suzuki."
     },
     "wonder": {
-     "read": false,
-     "changed": false,
-     "note": "Skipped: No show since last run (2026-12-28T06:33:19Z)"
+     "read": true,
+     "changed": true,
+     "note": "New champion from the official page: reign 27 (Hazuki), won 2026-12-29 vs Hanan."
     },
     "future": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-28T06:33:19Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-28T06:33:19Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "goddess": {
-     "read": false,
+     "read": true,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-28T06:33:19Z)"
+     "note": "Reign 37 (AZM, Miyu Amasaki) and all 3 defences confirmed against the Japanese official page."
     },
     "highspeed": {
-     "read": false,
-     "changed": false,
-     "note": "Skipped: No show since last run (2026-12-28T06:33:19Z)"
+     "read": true,
+     "changed": true,
+     "note": "New champion from the official page: reign 29 (Ema Maishima), won 2026-12-29 vs Yuna Mizumori."
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-28T06:33:19Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "iwgp": {
      "read": true,
@@ -60,12 +60,19 @@
      "note": "Reign 8 (Alex Windsor) and all 1 defences confirmed against Wikipedia; Wikipedia is the sole source (Cagematch dropped Nov 12, 2026)"
     }
    },
-   "changed": [],
+   "changed": [
+    "world: DIFFERS from baseline: reign number: page 23 vs baseline 22; champion: page ['Rina'] vs baseline Suzu Suzuki; won: page 2026-12-29 vs baseline 2026-06-20; vs: page ['Suzu Suzuki'] vs baseline Sayaka Kurara; defence count: page 0 vs baseline 4",
+    "wonder: DIFFERS from baseline: reign number: page 27 vs baseline 26; champion: page ['Hazuki'] vs baseline Hanan; won: page 2026-12-29 vs baseline 2026-04-26; vs: page ['Hanan'] vs baseline Konami; defence count: page 0 vs baseline 5",
+    "highspeed: DIFFERS from baseline: reign number: page 29 vs baseline 28; champion: page ['Ema Maishima'] vs baseline Yuna Mizumori; won: page 2026-12-29 vs baseline 2025-12-24; vs: page ['Yuna Mizumori'] vs baseline Mei Seira; defence count: page 0 vs baseline 7"
+   ],
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
     "schedule: unmapped card name kept in Japanese: KAIRI",
     "schedule: unmapped card name kept in Japanese: マリーナ・シャフィール",
+    "world: DIFFERS from baseline: reign number: page 23 vs baseline 22; champion: page ['Rina'] vs baseline Suzu Suzuki; won: page 2026-12-29 vs baseline 2026-06-20; vs: page ['Suzu Suzuki'] vs baseline Sayaka Kurara; defence count: page 0 vs baseline 4",
+    "wonder: DIFFERS from baseline: reign number: page 27 vs baseline 26; champion: page ['Hazuki'] vs baseline Hanan; won: page 2026-12-29 vs baseline 2026-04-26; vs: page ['Hanan'] vs baseline Konami; defence count: page 0 vs baseline 5",
+    "highspeed: DIFFERS from baseline: reign number: page 29 vs baseline 28; champion: page ['Ema Maishima'] vs baseline Yuna Mizumori; won: page 2026-12-29 vs baseline 2025-12-24; vs: page ['Yuna Mizumori'] vs baseline Mei Seira; defence count: page 0 vs baseline 7",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
    ]
@@ -3006,7 +3013,8 @@
      ],
      "Saori Anou": [
       "Saori Anno"
-     ]
+     ],
+     "Rina": []
     },
     "reigns": [
      {
@@ -3854,8 +3862,8 @@
       "n": 22,
       "champ": "Suzu Suzuki",
       "won": "2026-06-20",
-      "end": null,
-      "endType": "",
+      "end": "2026-12-29",
+      "endType": "lost",
       "vs": "Sayaka Kurara",
       "venue": "Yoyogi National Gymnasium No. 2",
       "defences": [
@@ -3884,6 +3892,16 @@
         "note": ""
        }
       ]
+     },
+     {
+      "n": 23,
+      "champ": "Rina",
+      "won": "2026-12-29",
+      "end": null,
+      "endType": "",
+      "vs": "Suzu Suzuki",
+      "venue": "Ryogoku Kokugikan, Tokyo",
+      "defences": []
      }
     ]
    },
@@ -3930,7 +3948,8 @@
      ],
      "Natsupoi": [
       "Natsupoi"
-     ]
+     ],
+     "Hazuki": []
     },
     "reigns": [
      {
@@ -4952,8 +4971,8 @@
       "n": 26,
       "champ": "Hanan",
       "won": "2026-04-26",
-      "end": null,
-      "endType": "",
+      "end": "2026-12-29",
+      "endType": "lost",
       "vs": "Konami",
       "venue": "Yokohama Arena",
       "defences": [
@@ -4988,6 +5007,16 @@
         "note": ""
        }
       ]
+     },
+     {
+      "n": 27,
+      "champ": "Hazuki",
+      "won": "2026-12-29",
+      "end": null,
+      "endType": "",
+      "vs": "Hanan",
+      "venue": "Ryogoku Kokugikan, Tokyo",
+      "defences": []
      }
     ]
    },
@@ -5674,6 +5703,9 @@
      ],
      "Saki Kashima": [
       "Kashima Saki"
+     ],
+     "Ema Maishima": [
+      "Ema Hashijima"
      ]
     },
     "reigns": [
@@ -6520,8 +6552,8 @@
       "n": 28,
       "champ": "Yuna Mizumori",
       "won": "2025-12-24",
-      "end": null,
-      "endType": "",
+      "end": "2026-12-29",
+      "endType": "lost",
       "vs": "Mei Seira",
       "venue": "Korakuen Hall, Tokyo",
       "defences": [
@@ -6568,6 +6600,16 @@
         "note": ""
        }
       ]
+     },
+     {
+      "n": 29,
+      "champ": "Ema Maishima",
+      "won": "2026-12-29",
+      "end": null,
+      "endType": "",
+      "vs": "Yuna Mizumori",
+      "venue": "Ryogoku Kokugikan, Tokyo",
+      "defences": []
      }
     ]
    },
