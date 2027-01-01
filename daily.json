@@ -1,15 +1,24 @@
 {
- "generated": "2026-12-31T06:32:13Z",
+ "generated": "2027-01-01T06:32:23Z",
  "status": {
   "result": "ok",
-  "started": "2026-12-31T06:29:23Z",
-  "finished": "2026-12-31T06:32:13Z",
-  "requests": 41,
+  "started": "2027-01-01T06:29:02Z",
+  "finished": "2027-01-01T06:32:23Z",
+  "requests": 60,
   "schedule": {
    "ok": true,
-   "events": 71,
+   "events": 80,
    "changed": [
-    "20270103-yokohama"
+    "20270103-yokohama",
+    "20270207-shizuoka",
+    "20270211-osaka",
+    "20270216-korakuen",
+    "20270220-koga",
+    "20270221-utsunomiya",
+    "20270223-korakuen",
+    "20270227-otsu",
+    "20270228-osaka",
+    "20270306-hiroshima"
    ],
    "error": ""
   },
@@ -19,58 +28,69 @@
     "world": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-30T06:33:16Z)"
+     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
     },
     "wonder": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-30T06:33:16Z)"
+     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
     },
     "future": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-30T06:33:16Z)"
+     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-30T06:33:16Z)"
+     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
     },
     "goddess": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-30T06:33:16Z)"
+     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
     },
     "highspeed": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-30T06:33:16Z)"
+     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-30T06:33:16Z)"
+     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
     },
     "iwgp": {
      "read": true,
      "changed": false,
-     "note": "Reign 6 (Syuri) and all 6 defences (defCount 6, 5 listed) confirmed against Wikipedia; the 6th defence details are still not stated on the Wikipedia page, so it stays count-only. Wikipedia is the sole source (Cagematch dropped Nov 12, 2026)"
+     "note": "Reign 6 (Syuri) and all 6 defences confirmed against Wikipedia."
     },
     "strong": {
      "read": true,
      "changed": false,
-     "note": "Reign 8 (Alex Windsor) and all 1 defences confirmed against Wikipedia; Wikipedia is the sole source (Cagematch dropped Nov 12, 2026)"
+     "note": "Reign 8 (Alex Windsor) and all 1 defences confirmed against Wikipedia."
     }
    },
    "changed": [],
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: unknown match type kept in Japanese: なつぽい引退試合 スペシャルタッグマッチ",
-    "schedule: unknown match type kept in Japanese: アーティスト・オブ・スターダム選手権次期挑戦者決定戦 1回戦 3WAYバトル",
-    "schedule: unknown match type kept in Japanese: アーティスト・オブ・スターダム選手権次期挑戦者決定戦 1回戦 4WAYバトル",
-    "schedule: unknown match type kept in Japanese: ワンダー・オブ・スターダム次期挑戦者決定4WAYバトル",
-    "schedule: unknown match type kept in Japanese: ワールド・オブ・スターダム次期挑戦者決定4WAYバトル",
+    "schedule: new event 20270207-shizuoka takes its Japanese title (no English title available): STARDOM in SHIZUOKA 2027 Feb.",
+    "schedule: new event 20270207-shizuoka takes its Japanese venue string: ツインメッセ静岡 南館B",
+    "schedule: new event 20270211-osaka takes its Japanese title (no English title available): STARDOM Supreme Fight in OSAKA 2027",
+    "schedule: new event 20270211-osaka takes its Japanese venue string: エディオンアリーナ大阪 第１競技場",
+    "schedule: new event 20270216-korakuen takes its Japanese title (no English title available): STARDOM NIGHTER in KORAKUEN 2027 Feb.",
+    "schedule: new event 20270220-koga takes its Japanese title (no English title available): SPORTS FESTA KOGA presents STARDOM in KOGA 2027 Feb.",
+    "schedule: new event 20270220-koga takes its Japanese venue string: 古河市イーエス中央運動公園はなもも体育館",
+    "schedule: new event 20270221-utsunomiya takes its Japanese title (no English title available): STARDOM in UTSUNOMIYA 2027 Feb.",
+    "schedule: new event 20270221-utsunomiya takes its Japanese venue string: ライトキューブ宇都宮",
+    "schedule: new event 20270223-korakuen takes its Japanese title (no English title available): STARDOM in KORAKUEN 2027 Feb.",
+    "schedule: new event 20270227-otsu takes its Japanese title (no English title available): STARDOM in OTSU 2027 Feb. 〜安納が再び帰ってきたぜ！ただいま滋賀大津〜",
+    "schedule: new event 20270227-otsu takes its Japanese venue string: 瀬田公園体育館",
+    "schedule: new event 20270228-osaka takes its Japanese title (no English title available): STARDOM in OSAKA 2027 Feb.",
+    "schedule: new event 20270228-osaka takes its Japanese venue string: 大阪・ATCホール",
+    "schedule: new event 20270306-hiroshima takes its Japanese title (no English title available): STARDOM SCARLET BLOOM 2027",
+    "schedule: new event 20270306-hiroshima takes its Japanese venue string: 広島サンプラザホール",
     "schedule: unmapped card name kept in Japanese: KAIRI",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
@@ -97,7 +117,7 @@
   "errors": []
  },
  "schedule": {
-  "updated": "2026-12-31T06:31:09Z",
+  "updated": "2027-01-01T06:31:30Z",
   "note": "Times are Japan time (+09:00). own = a Stardom show.",
   "posters": {
    "202611": "https://wwr-stardom.com/wp/wp-content/uploads/2026/09/pos_fix-1.jpg",
@@ -162,7 +182,13 @@
    "20261217-aew": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/12-17_AEW_%E3%82%AA%E3%82%AF%E3%83%A9%E3%83%9B%E3%83%9E_%E5%AF%BE%E6%88%A6%E3%82%AB%E3%83%BC%E3%83%89.jpg",
    "20261220-aew": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/12-20_AEW_Worlds_End_%E5%A5%B3%E5%AD%90%E4%B8%96%E7%95%8C%E7%8E%8B%E5%BA%A7%E6%88%A6.jpeg",
    "20270108-evolution": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20270108_Evolution_HANAKO%E3%83%BB%E6%B5%9C%E8%BE%BA%E7%BA%8F.jpg",
-   "20270111-kyushupro": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20270111_%E4%B9%9D%E5%B7%9E%E3%83%97%E3%83%AD%E3%83%AC%E3%82%B9_%E6%9C%B1%E9%87%8CvsAYANO.jpg"
+   "20270111-kyushupro": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/20270111_%E4%B9%9D%E5%B7%9E%E3%83%97%E3%83%AD%E3%83%AC%E3%82%B9_%E6%9C%B1%E9%87%8CvsAYANO.jpg",
+   "20270207-shizuoka": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/27.2.7%E9%9D%99%E5%B2%A1%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg",
+   "202702": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/27.2.7%E9%9D%99%E5%B2%A1%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg",
+   "20270211-osaka": "https://wwr-stardom.com/wp/wp-content/uploads/2026/10/B2_poster_0211_OL.jpg",
+   "20270227-otsu": "https://wwr-stardom.com/wp/wp-content/uploads/2026/12/270227_anoh_rgb.jpg",
+   "20270306-hiroshima": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/SD_Hiroshima_logo_re_OL.jpg",
+   "202703": "https://wwr-stardom.com/wp/wp-content/uploads/2026/11/SD_Hiroshima_logo_re_OL.jpg"
   },
   "ppv_seen": {
    "i10418": {
@@ -2786,7 +2812,7 @@
       ]
      },
      {
-      "type": "アーティスト・オブ・スターダム選手権次期挑戦者決定戦 1回戦 4WAYバトル",
+      "type": "Artist of Stardom Championship Next Challenger Deciding Match 1st Round 4WAY Battle",
       "sides": [
        "Hanan",
        "Waka Tsukiyama",
@@ -2806,7 +2832,7 @@
       ]
      },
      {
-      "type": "アーティスト・オブ・スターダム選手権次期挑戦者決定戦 1回戦 3WAYバトル",
+      "type": "Artist of Stardom Championship Next Challenger Deciding Match 1st Round 3WAY Battle",
       "sides": [
        "Maika",
        "Utami Hayashishita",
@@ -2826,7 +2852,7 @@
       ]
      },
      {
-      "type": "ワンダー・オブ・スターダム次期挑戦者決定4WAYバトル",
+      "type": "Wonder of Stardom Championship Next Challenger Deciding 4WAY Battle",
       "sides": [
        "Saya Iida",
        "HANAKO",
@@ -2842,7 +2868,7 @@
       ]
      },
      {
-      "type": "ワールド・オブ・スターダム次期挑戦者決定4WAYバトル",
+      "type": "World of Stardom Championship Next Challenger Deciding 4WAY Battle",
       "sides": [
        "Sayaka Kurara",
        "Itsuki Aoki",
@@ -2870,7 +2896,7 @@
       ]
      },
      {
-      "type": "なつぽい引退試合 スペシャルタッグマッチ",
+      "type": "Natsupoi Retirement Match Special Tag Match",
       "sides": [
        "Natsupoi & Saori Anou",
        "KAIRI & Aya Sakura"
@@ -3064,6 +3090,114 @@
     "doors": "2027-02-06T12:15:00+09:00",
     "fc": "2027-02-06T12:00:00+09:00",
     "venue": "Lives NAGOYA"
+   },
+   {
+    "id": "20270207-shizuoka",
+    "own": true,
+    "url": "https://wwr-stardom.com/schedule/20270207_shizuoka/",
+    "poster": "20270207-shizuoka",
+    "title": "STARDOM in SHIZUOKA 2027 Feb.",
+    "short": "STARDOM in SHIZUOKA 2027 Feb.",
+    "start": "2027-02-07T13:00:00+09:00",
+    "doors": "2027-02-07T12:15:00+09:00",
+    "fc": "2027-02-07T12:00:00+09:00",
+    "venue": "ツインメッセ静岡 南館B"
+   },
+   {
+    "id": "20270211-osaka",
+    "own": true,
+    "url": "https://wwr-stardom.com/schedule/20270211_osaka/",
+    "poster": "20270211-osaka",
+    "title": "STARDOM Supreme Fight in OSAKA 2027",
+    "short": "STARDOM Supreme Fight in OSAKA 2027",
+    "start": "2027-02-11T15:00:00+09:00",
+    "doors": "2027-02-11T14:00:00+09:00",
+    "fc": "2027-02-11T13:45:00+09:00",
+    "venue": "エディオンアリーナ大阪 第１競技場"
+   },
+   {
+    "id": "20270216-korakuen",
+    "own": true,
+    "url": "https://wwr-stardom.com/schedule/20270216_korakuen/",
+    "poster": "202702",
+    "title": "STARDOM NIGHTER in KORAKUEN 2027 Feb.",
+    "short": "STARDOM NIGHTER in KORAKUEN 2027 Feb.",
+    "start": "2027-02-16T18:30:00+09:00",
+    "doors": "2027-02-16T17:40:00+09:00",
+    "fc": "2027-02-16T17:30:00+09:00",
+    "venue": "Korakuen Hall, Tokyo"
+   },
+   {
+    "id": "20270220-koga",
+    "own": true,
+    "url": "https://wwr-stardom.com/schedule/20270220_koga/",
+    "poster": "202702",
+    "title": "SPORTS FESTA KOGA presents STARDOM in KOGA 2027 Feb.",
+    "short": "SPORTS FESTA KOGA presents STARDOM in KOGA 2027 Feb.",
+    "start": "2027-02-20T13:00:00+09:00",
+    "doors": "2027-02-20T12:15:00+09:00",
+    "fc": "2027-02-20T12:00:00+09:00",
+    "venue": "古河市イーエス中央運動公園はなもも体育館"
+   },
+   {
+    "id": "20270221-utsunomiya",
+    "own": true,
+    "url": "https://wwr-stardom.com/schedule/20270221_utsunomiya/",
+    "poster": "202702",
+    "title": "STARDOM in UTSUNOMIYA 2027 Feb.",
+    "short": "STARDOM in UTSUNOMIYA 2027 Feb.",
+    "start": "2027-02-21T13:00:00+09:00",
+    "doors": "2027-02-21T12:15:00+09:00",
+    "fc": "2027-02-21T12:00:00+09:00",
+    "venue": "ライトキューブ宇都宮"
+   },
+   {
+    "id": "20270223-korakuen",
+    "own": true,
+    "url": "https://wwr-stardom.com/schedule/20270223_korakuen/",
+    "poster": "202702",
+    "title": "STARDOM in KORAKUEN 2027 Feb.",
+    "short": "STARDOM in KORAKUEN 2027 Feb.",
+    "start": "2027-02-23T11:30:00+09:00",
+    "doors": "2027-02-23T10:45:00+09:00",
+    "fc": "2027-02-23T10:30:00+09:00",
+    "venue": "Korakuen Hall, Tokyo"
+   },
+   {
+    "id": "20270227-otsu",
+    "own": true,
+    "url": "https://wwr-stardom.com/schedule/20270227_otsu/",
+    "poster": "20270227-otsu",
+    "title": "STARDOM in OTSU 2027 Feb. 〜安納が再び帰ってきたぜ！ただいま滋賀大津〜",
+    "short": "STARDOM in OTSU 2027 Feb. 〜安納が再び帰ってきたぜ！ただいま滋賀大津〜",
+    "start": "2027-02-27T13:00:00+09:00",
+    "doors": "2027-02-27T12:15:00+09:00",
+    "fc": "2027-02-27T12:00:00+09:00",
+    "venue": "瀬田公園体育館"
+   },
+   {
+    "id": "20270228-osaka",
+    "own": true,
+    "url": "https://wwr-stardom.com/schedule/20270228_osaka/",
+    "poster": "202702",
+    "title": "STARDOM in OSAKA 2027 Feb.",
+    "short": "STARDOM in OSAKA 2027 Feb.",
+    "start": "2027-02-28T13:00:00+09:00",
+    "doors": "2027-02-28T12:15:00+09:00",
+    "fc": "2027-02-28T12:00:00+09:00",
+    "venue": "大阪・ATCホール"
+   },
+   {
+    "id": "20270306-hiroshima",
+    "own": true,
+    "url": "https://wwr-stardom.com/schedule/20270306_hiroshima/",
+    "poster": "20270306-hiroshima",
+    "title": "STARDOM SCARLET BLOOM 2027",
+    "short": "STARDOM SCARLET BLOOM 2027",
+    "start": "2027-03-06T14:30:00+09:00",
+    "doors": "2027-03-06T13:30:00+09:00",
+    "fc": "2027-03-06T13:15:00+09:00",
+    "venue": "広島サンプラザホール"
    }
   ]
  },
