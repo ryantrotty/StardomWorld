@@ -1,25 +1,14 @@
 {
- "generated": "2027-01-01T06:32:23Z",
+ "generated": "2027-01-02T06:31:59Z",
  "status": {
   "result": "ok",
-  "started": "2027-01-01T06:29:02Z",
-  "finished": "2027-01-01T06:32:23Z",
-  "requests": 60,
+  "started": "2027-01-02T06:29:04Z",
+  "finished": "2027-01-02T06:31:59Z",
+  "requests": 52,
   "schedule": {
    "ok": true,
    "events": 80,
-   "changed": [
-    "20270103-yokohama",
-    "20270207-shizuoka",
-    "20270211-osaka",
-    "20270216-korakuen",
-    "20270220-koga",
-    "20270221-utsunomiya",
-    "20270223-korakuen",
-    "20270227-otsu",
-    "20270228-osaka",
-    "20270306-hiroshima"
-   ],
+   "changed": [],
    "error": ""
   },
   "lineage": {
@@ -28,37 +17,37 @@
     "world": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "wonder": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "future": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "artist": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "goddess": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "highspeed": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "newblood": {
      "read": false,
      "changed": false,
-     "note": "Skipped: No show since last run (2026-12-31T06:32:13Z)"
+     "note": "Skipped: Champion not in any title bout since last run"
     },
     "iwgp": {
      "read": true,
@@ -75,22 +64,6 @@
    "warnings": [
     "Daily job switched Nov 8, 2026 to the Japanese wwr-stardom.com pages (the /en/ section returns 404) using the user's Japanese name map plus the verified supplement (Dark Silueta, Valkyria, Julia Hart, Skye Blue).",
     "Event URLs in the schedule now point at the Japanese /schedule/ pages; the /en/ URLs are dead.",
-    "schedule: new event 20270207-shizuoka takes its Japanese title (no English title available): STARDOM in SHIZUOKA 2027 Feb.",
-    "schedule: new event 20270207-shizuoka takes its Japanese venue string: ツインメッセ静岡 南館B",
-    "schedule: new event 20270211-osaka takes its Japanese title (no English title available): STARDOM Supreme Fight in OSAKA 2027",
-    "schedule: new event 20270211-osaka takes its Japanese venue string: エディオンアリーナ大阪 第１競技場",
-    "schedule: new event 20270216-korakuen takes its Japanese title (no English title available): STARDOM NIGHTER in KORAKUEN 2027 Feb.",
-    "schedule: new event 20270220-koga takes its Japanese title (no English title available): SPORTS FESTA KOGA presents STARDOM in KOGA 2027 Feb.",
-    "schedule: new event 20270220-koga takes its Japanese venue string: 古河市イーエス中央運動公園はなもも体育館",
-    "schedule: new event 20270221-utsunomiya takes its Japanese title (no English title available): STARDOM in UTSUNOMIYA 2027 Feb.",
-    "schedule: new event 20270221-utsunomiya takes its Japanese venue string: ライトキューブ宇都宮",
-    "schedule: new event 20270223-korakuen takes its Japanese title (no English title available): STARDOM in KORAKUEN 2027 Feb.",
-    "schedule: new event 20270227-otsu takes its Japanese title (no English title available): STARDOM in OTSU 2027 Feb. 〜安納が再び帰ってきたぜ！ただいま滋賀大津〜",
-    "schedule: new event 20270227-otsu takes its Japanese venue string: 瀬田公園体育館",
-    "schedule: new event 20270228-osaka takes its Japanese title (no English title available): STARDOM in OSAKA 2027 Feb.",
-    "schedule: new event 20270228-osaka takes its Japanese venue string: 大阪・ATCホール",
-    "schedule: new event 20270306-hiroshima takes its Japanese title (no English title available): STARDOM SCARLET BLOOM 2027",
-    "schedule: new event 20270306-hiroshima takes its Japanese venue string: 広島サンプラザホール",
     "schedule: unmapped card name kept in Japanese: KAIRI",
     "Kawaii title has no public source and was copied unchanged from the baseline per spec.",
     "Cagematch cross-checks for the New Japan titles were dropped Nov 12, 2026 (user decision); Wikipedia is the sole source for IWGP Women's and STRONG Women's."
